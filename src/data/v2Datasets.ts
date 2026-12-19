@@ -10,6 +10,8 @@ import {
 
 export const DEFAULT_FEATURE_FLAGS_V2: FeatureFlagsMap = {
   dashboard: true,
+  admin_center: true,
+  gov_hub: true,
   crowdfunding: true,
   wallet: true,
   marketplace: true,

@@ -221,7 +221,7 @@ export const CivicReportSigModule: React.FC<Props> = ({
             <h3 style={{ marginTop: 6, fontSize: '1.1rem' }}>
               Jumeau Numérique Territorial — {instance.flag} {instance.pilotRegion}
             </h3>
-            <div style={{ fontSize: '0.76rem', color: '#A5B4D4', marginTop: 2 }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--nenyo-muted)', marginTop: 2 }}>
               Cliquez n’importe où sur la carte satellite pour placer un point GPS précis ({pinnedCoords.lat}, {pinnedCoords.lng}).
             </div>
           </div>
@@ -329,8 +329,8 @@ export const CivicReportSigModule: React.FC<Props> = ({
                 style={{
                   padding: 12,
                   borderRadius: 12,
-                  background: 'rgba(13, 13, 43, 0.65)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  background: 'var(--nenyo-surface-soft)',
+                  border: '1px solid var(--nenyo-border)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -348,13 +348,13 @@ export const CivicReportSigModule: React.FC<Props> = ({
                   </select>
                 </div>
                 <strong style={{ display: 'block', marginTop: 6, fontSize: '0.9rem' }}>{r.title}</strong>
-                <p style={{ fontSize: '0.8rem', color: '#D2DDF5', marginTop: 4 }}>{r.description}</p>
+                <p style={{ fontSize: '0.8rem', color: 'var(--nenyo-text-secondary)', marginTop: 4 }}>{r.description}</p>
                 {r.e2eeCiphertext && (
                   <div className="mono" style={{ color: '#FCA5A5', marginTop: 4 }}>
                     E2EE: {r.e2eeCiphertext.slice(0, 48)}...
                   </div>
                 )}
-                <div style={{ fontSize: '0.73rem', color: '#A5B4D4', marginTop: 6 }}>
+                <div style={{ fontSize: '0.73rem', color: 'var(--nenyo-muted)', marginTop: 6 }}>
                   {r.reporterLabel} • GPS {r.lat.toFixed(4)}, {r.lng.toFixed(4)}
                 </div>
               </div>
@@ -372,18 +372,18 @@ export const CivicReportSigModule: React.FC<Props> = ({
         </div>
         <div className="grid-3">
           {instIot.map((a) => (
-            <div key={a.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid rgba(255,255,255,0.09)' }}>
+            <div key={a.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid var(--nenyo-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className={`badge ${a.status === 'optimal' ? 'badge-emerald' : 'badge-orange'}`}>
                   <CheckCircle2 size={12} /> {a.status.toUpperCase()}
                 </span>
-                <span style={{ fontSize: '0.76rem', color: '#A5B4D4' }}>{a.householdsServed} foyers</span>
+                <span style={{ fontSize: '0.76rem', color: 'var(--nenyo-muted)' }}>{a.householdsServed} foyers</span>
               </div>
               <strong style={{ display: 'block', marginTop: 8 }}>{a.name}</strong>
-              <div style={{ fontSize: '0.82rem', color: '#6EE7B7', marginTop: 4 }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--nenyo-emerald)', marginTop: 4 }}>
                 {a.metricLabel} : <strong>{a.metricValue}</strong>
               </div>
-              <div style={{ fontSize: '0.78rem', color: '#A5B4D4', marginTop: 6 }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-muted)', marginTop: 6 }}>
                 Cagnotte entretien : <strong>{formatFcfa(a.maintenanceFund, instance.currency)}</strong>
               </div>
             </div>

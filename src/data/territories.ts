@@ -357,6 +357,8 @@ export const INITIAL_DIRECTORIES: DirectoryEntry[] = [
 
 export const DEFAULT_FEATURE_FLAGS: FeatureFlagsMap = {
   dashboard: true,
+  admin_center: true,
+  gov_hub: true,
   crowdfunding: true,
   wallet: true,
   marketplace: true,

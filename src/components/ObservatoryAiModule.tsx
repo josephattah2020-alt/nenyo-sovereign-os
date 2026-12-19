@@ -127,21 +127,21 @@ export const ObservatoryAiModule: React.FC<Props> = ({ instance, entities, proje
                 <span className="badge badge-violet">SWI {y.swi.toFixed(2)} • Sol {y.soilMoisturePct}%</span>
               </div>
               <strong style={{ display: 'block', marginTop: 8, fontSize: '0.96rem' }}>{y.crop}</strong>
-              <div style={{ fontSize: '0.76rem', color: '#A5B4D4', marginTop: 2 }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--nenyo-muted)', marginTop: 2 }}>
                 {y.canton} • {y.village}
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#D8B4FE', marginTop: 6 }}>🌦️ {y.acmadWeather}</div>
+              <div style={{ fontSize: '0.76rem', color: 'var(--nenyo-violet-deep)', marginTop: 6 }}>🌦️ {y.acmadWeather}</div>
               <div className="grid-2" style={{ marginTop: 10 }}>
-                <div style={{ padding: 8, borderRadius: 8, background: 'rgba(255,255,255,0.04)' }}>
-                  <div style={{ fontSize: '0.68rem', color: '#A5B4D4' }}>Rendement J+90</div>
-                  <strong style={{ color: '#6EE7B7' }}>{y.forecastJ90TonsHa} t/ha</strong>
+                <div style={{ padding: 8, borderRadius: 8, background: 'var(--nenyo-surface-soft)' }}>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--nenyo-muted)' }}>Rendement J+90</div>
+                  <strong style={{ color: 'var(--nenyo-emerald)' }}>{y.forecastJ90TonsHa} t/ha</strong>
                 </div>
-                <div style={{ padding: 8, borderRadius: 8, background: 'rgba(255,255,255,0.04)' }}>
-                  <div style={{ fontSize: '0.68rem', color: '#A5B4D4' }}>Prix Optimal</div>
-                  <strong style={{ color: '#FF8C61' }}>{y.optimalPriceFcfaKg} FCFA/kg</strong>
+                <div style={{ padding: 8, borderRadius: 8, background: 'var(--nenyo-surface-soft)' }}>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--nenyo-muted)' }}>Prix Optimal</div>
+                  <strong style={{ color: 'var(--nenyo-orange)' }}>{y.optimalPriceFcfaKg} FCFA/kg</strong>
                 </div>
               </div>
-              <p style={{ fontSize: '0.76rem', color: '#D2DDF5', marginTop: 8 }}>{y.advice}</p>
+              <p style={{ fontSize: '0.76rem', color: 'var(--nenyo-text-secondary)', marginTop: 8 }}>{y.advice}</p>
             </div>
           ))}
         </div>
@@ -166,7 +166,7 @@ export const ObservatoryAiModule: React.FC<Props> = ({ instance, entities, proje
 
         <div className="grid-3">
           {instEntities.map((ent) => (
-            <div key={ent.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <div key={ent.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid var(--nenyo-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className="badge badge-violet">{ent.typeLabel}</span>
                 <strong style={{ color: ent.scorecard >= 85 ? '#6EE7B7' : '#FFB396' }}>{ent.scorecard}/100</strong>
@@ -175,7 +175,7 @@ export const ObservatoryAiModule: React.FC<Props> = ({ instance, entities, proje
               <div className="progress-track">
                 <div className="progress-fill" style={{ width: `${ent.scorecard}%` }} />
               </div>
-              <div style={{ fontSize: '0.78rem', color: '#A5B4D4' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-muted)' }}>
                 Population : {ent.population.toLocaleString('fr-FR')} • Budget : {formatFcfa(ent.budgetFcfa, instance.currency)}
               </div>
             </div>
@@ -205,17 +205,17 @@ export const ObservatoryAiModule: React.FC<Props> = ({ instance, entities, proje
           ))}
 
           <div className="grid-3" style={{ marginTop: 12 }}>
-            <div style={{ background: 'rgba(13,13,43,0.75)', padding: 10, borderRadius: 10 }}>
+            <div style={{ background: 'var(--nenyo-surface-soft)', padding: 10, borderRadius: 10 }}>
               <div className="kpi-label">SROI Projeté</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#6EE7B7' }}>{projectedSroi}x</div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--nenyo-emerald)' }}>{projectedSroi}x</div>
             </div>
-            <div style={{ background: 'rgba(13,13,43,0.75)', padding: 10, borderRadius: 10 }}>
+            <div style={{ background: 'var(--nenyo-surface-soft)', padding: 10, borderRadius: 10 }}>
               <div className="kpi-label">Vies impactées</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 800 }}>{projectedLives.toLocaleString('fr-FR')}</div>
             </div>
-            <div style={{ background: 'rgba(13,13,43,0.75)', padding: 10, borderRadius: 10 }}>
+            <div style={{ background: 'var(--nenyo-surface-soft)', padding: 10, borderRadius: 10 }}>
               <div className="kpi-label">Emplois locaux</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#FF8C61' }}>{projectedJobs}</div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--nenyo-orange)' }}>{projectedJobs}</div>
             </div>
           </div>
         </div>

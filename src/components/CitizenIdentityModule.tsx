@@ -143,11 +143,11 @@ export const CitizenIdentityModule: React.FC<Props> = ({ instance, profile, chal
             </div>
             <div style={{ flex: 1, minWidth: 200 }}>
               <h3 style={{ fontSize: '1.18rem' }}>{profile.fullName}</h3>
-              <div style={{ fontSize: '0.84rem', color: '#FF8C61', fontWeight: 700, marginTop: 2 }}>
+              <div style={{ fontSize: '0.84rem', color: 'var(--nenyo-orange)', fontWeight: 700, marginTop: 2 }}>
                 {ROLE_LABELS[profile.role].label} • {ROLE_LABELS[profile.role].tier}
               </div>
-              <div className="mono" style={{ color: '#6EE7B7', marginTop: 5, fontSize: '0.74rem' }}>{profile.did}</div>
-              <div className="mono" style={{ color: '#D8B4FE', marginTop: 3, fontSize: '0.72rem' }}>
+              <div className="mono" style={{ color: 'var(--nenyo-emerald)', marginTop: 5, fontSize: '0.74rem' }}>{profile.did}</div>
+              <div className="mono" style={{ color: 'var(--nenyo-violet-deep)', marginTop: 3, fontSize: '0.72rem' }}>
                 Scope ABAC ltree : {profile.scopeLtree || ROLE_LABELS[profile.role].defaultScope}
               </div>
               <div style={{ marginTop: 10 }}>
@@ -164,7 +164,7 @@ export const CitizenIdentityModule: React.FC<Props> = ({ instance, profile, chal
 
           {/* Calculateur Trust Score Généalogique (20 + 30 + 50 = 100) */}
           <div style={{ marginTop: 12, padding: 10, borderRadius: 10, background: 'rgba(13,13,43,0.68)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#6EE7B7' }}>
+            <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--nenyo-emerald)' }}>
               Pondération Trust Score Généalogique (pilote le taux de micro-crédit 1 % / 1,5 % / 2 %)
             </div>
             <div>
@@ -305,7 +305,7 @@ export const CitizenIdentityModule: React.FC<Props> = ({ instance, profile, chal
               <button className="btn btn-violet" style={{ fontSize: '0.78rem' }} onClick={handleExportCnpd}>
                 <Download size={14} /> Droit d’Accès &amp; Portabilité (JSON)
               </button>
-              <span style={{ fontSize: '0.74rem', color: '#A5B4D4', alignSelf: 'center' }}>
+              <span style={{ fontSize: '0.74rem', color: 'var(--nenyo-muted)', alignSelf: 'center' }}>
                 Rétention légale : {cnpd.retentionDays} jours • Chiffrement AES-256-GCM
               </span>
             </div>
@@ -321,14 +321,14 @@ export const CitizenIdentityModule: React.FC<Props> = ({ instance, profile, chal
         </div>
         <div className="grid-3">
           {challenges.map((ch, idx) => (
-            <div key={ch.id} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.68)', border: idx === 0 ? '1px solid #FF8C61' : '1px solid rgba(255,255,255,0.08)' }}>
+            <div key={ch.id} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.68)', border: idx === 0 ? '1px solid #FF8C61' : '1px solid var(--nenyo-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className="badge badge-orange">#{idx + 1} • {ch.points} pts</span>
-                <span style={{ fontSize: '0.74rem', color: '#6EE7B7', fontWeight: 700 }}>{ch.transparencyRate} % transparence</span>
+                <span style={{ fontSize: '0.74rem', color: 'var(--nenyo-emerald)', fontWeight: 700 }}>{ch.transparencyRate} % transparence</span>
               </div>
               <strong style={{ display: 'block', marginTop: 8 }}>{ch.canton}</strong>
-              <div style={{ fontSize: '0.75rem', color: '#A5B4D4' }}>{ch.commune} • {ch.resolvedReports} alertes résolues</div>
-              <div style={{ fontSize: '0.76rem', color: '#D8B4FE', marginTop: 6, fontWeight: 600 }}>{ch.badge}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--nenyo-muted)' }}>{ch.commune} • {ch.resolvedReports} alertes résolues</div>
+              <div style={{ fontSize: '0.76rem', color: 'var(--nenyo-violet-deep)', marginTop: 6, fontWeight: 600 }}>{ch.badge}</div>
             </div>
           ))}
         </div>

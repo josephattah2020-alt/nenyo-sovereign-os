@@ -49,7 +49,7 @@ export const CommunityFinanceModule: React.FC<Props> = ({
           <ShieldCheck size={20} color="#6EE7B7" />
           <div>
             <strong>Trust Score Généalogique &amp; Ancrage Coutumier : {trustScore}/100</strong>
-            <div style={{ fontSize: '0.78rem', color: '#A5B4D4' }}>
+            <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-muted)' }}>
               Arbre généalogique validé : <strong>{bd.genealogyTreePoints}/20</strong> • Ancrage village :{' '}
               <strong>{bd.villageAnchorPoints}/30</strong> • Validation Chef de Canton :{' '}
               <strong>{bd.cantonChiefValidationPoints}/50</strong>
@@ -72,16 +72,16 @@ export const CommunityFinanceModule: React.FC<Props> = ({
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {instTontines.map((t) => (
-              <div key={t.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.7)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div key={t.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.7)', border: '1px solid var(--nenyo-border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <strong>{t.name}</strong>
                   <span className="badge badge-emerald">Cycle #{t.currentCycle}</span>
                 </div>
-                <div style={{ fontSize: '0.82rem', color: '#D2DDF5', marginTop: 6 }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--nenyo-text-secondary)', marginTop: 6 }}>
                   Cotisation : <strong>{formatFcfa(t.contributionAmount, instance.currency)}</strong> • {t.membersCount} membres • Cagnotte :{' '}
-                  <strong style={{ color: '#6EE7B7' }}>{formatFcfa(t.potAmount, instance.currency)}</strong>
+                  <strong style={{ color: 'var(--nenyo-emerald)' }}>{formatFcfa(t.potAmount, instance.currency)}</strong>
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#A5B4D4', marginTop: 4 }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>
                   Prochain bénéficiaire vérifié : {t.nextBeneficiary}
                 </div>
                 <button className="btn btn-primary" style={{ marginTop: 10 }} onClick={() => onPayTontine(t.id)}>
@@ -101,7 +101,7 @@ export const CommunityFinanceModule: React.FC<Props> = ({
             </div>
             <span className="badge badge-emerald">Taux actif : {rate.toFixed(1)} % / mois</span>
           </div>
-          <p style={{ fontSize: '0.82rem', color: '#A5B4D4', marginBottom: 12 }}>
+          <p style={{ fontSize: '0.82rem', color: 'var(--nenyo-muted)', marginBottom: 12 }}>
             Votre Trust Score Généalogique (<strong>{trustScore}/100</strong>) vous ouvre un plafond communautaire de{' '}
             <strong>{formatFcfa(maxEligible, instance.currency)}</strong> sans garantie bancaire lourde.
           </p>
@@ -140,7 +140,7 @@ export const CommunityFinanceModule: React.FC<Props> = ({
             <div className="grid-2">
               <div style={{ background: 'rgba(13,13,43,0.72)', padding: 10, borderRadius: 10 }}>
                 <div className="kpi-label">Mensualité estimée</div>
-                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#6EE7B7' }}>
+                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--nenyo-emerald)' }}>
                   {formatFcfa(monthlyPayment, instance.currency)}
                 </div>
               </div>
@@ -173,7 +173,7 @@ export const CommunityFinanceModule: React.FC<Props> = ({
           {instDeals.map((d) => {
             const pct = Math.min(100, Math.round((d.raisedCapital / d.targetCapital) * 100));
             return (
-              <div key={d.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div key={d.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid var(--nenyo-border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className="badge badge-violet">{d.sector}</span>
                   <span className="badge badge-emerald">{d.projectedYield}</span>
@@ -182,7 +182,7 @@ export const CommunityFinanceModule: React.FC<Props> = ({
                 <div className="progress-track">
                   <div className="progress-fill" style={{ width: `${pct}%` }} />
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#A5B4D4', marginBottom: 10 }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-muted)', marginBottom: 10 }}>
                   {formatFcfa(d.raisedCapital, instance.currency)} / {formatFcfa(d.targetCapital, instance.currency)} ({pct} %) • Part :{' '}
                   <strong>{formatFcfa(d.sharePrice, instance.currency)}</strong>
                 </div>

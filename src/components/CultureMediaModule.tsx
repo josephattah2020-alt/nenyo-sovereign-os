@@ -52,7 +52,7 @@ export const CultureMediaModule: React.FC<Props> = ({
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
             {instMedia.map((m) => (
-              <div key={m.id} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.7)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div key={m.id} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.7)', border: '1px solid var(--nenyo-border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span className="badge badge-orange">{m.kind}</span>
                   <button
@@ -64,8 +64,8 @@ export const CultureMediaModule: React.FC<Props> = ({
                   </button>
                 </div>
                 <strong style={{ display: 'block', marginTop: 6 }}>{m.title}</strong>
-                <p style={{ fontSize: '0.82rem', color: '#D2DDF5', marginTop: 4 }}>{m.summary}</p>
-                <div style={{ fontSize: '0.73rem', color: '#A5B4D4', marginTop: 5 }}>
+                <p style={{ fontSize: '0.82rem', color: 'var(--nenyo-text-secondary)', marginTop: 4 }}>{m.summary}</p>
+                <div style={{ fontSize: '0.73rem', color: 'var(--nenyo-muted)', marginTop: 5 }}>
                   {m.author} • {m.langLabel} • {m.timestamp}
                 </div>
               </div>
@@ -101,15 +101,15 @@ export const CultureMediaModule: React.FC<Props> = ({
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {instGen.map((g) => (
-                <div key={g.id} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.68)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <div key={g.id} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.68)', border: '1px solid var(--nenyo-border)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <strong>{g.clanName}</strong>
                     <span className="badge badge-emerald">{g.generationCount} générations</span>
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#D2DDF5', marginTop: 4 }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--nenyo-text-secondary)', marginTop: 4 }}>
                     {g.village} • {g.patriarchOrMatriarch}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#A5B4D4', marginTop: 4 }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>
                     Validé par {g.verifiedElders} anciens / gardiens de la mémoire
                   </div>
                 </div>
@@ -126,7 +126,7 @@ export const CultureMediaModule: React.FC<Props> = ({
               <span>Vos Points d’Impact ({profile.fullName}) :</span>
               <span className="badge badge-orange">{profile.impactPoints} pts • Rang Bâtisseur Or</span>
             </div>
-            <div style={{ fontSize: '0.8rem', color: '#D2DDF5' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--nenyo-text-secondary)' }}>
               Chaque contribution Escrow (+25 pts), validation Proof-of-Impact (+10 pts), vote participatif (+15 pts) ou signalement vérifié (+10 pts) augmente votre rang et votre Trust Score.
             </div>
           </div>

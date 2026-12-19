@@ -148,7 +148,7 @@ export const RuralInclusionMode: React.FC<Props> = ({ lang, instance, onNavigate
               Fermer
             </button>
           </div>
-          <div className="mono" style={{ background: '#111132', padding: 14, borderRadius: 10, color: '#6EE7B7', lineHeight: 1.6 }}>
+          <div className="mono" style={{ background: '#111132', padding: 14, borderRadius: 10, color: 'var(--nenyo-emerald)', lineHeight: 1.6 }}>
             {ussdStep === 'root' && (
               <>
                 NENYO {instance.countryCode} (*855#)<br />

@@ -17,6 +17,8 @@ interface Props {
 
 const FLAG_LABELS: Record<ModuleKey, string> = {
   dashboard: 'Navigateur Danyi & Territoires (ltree)',
+  admin_center: 'Espaces d’Administration Multi-Niveaux',
+  gov_hub: 'Hub Écosystèmes Gouvernementaux (X-Road)',
   crowdfunding: 'Crowdfunding Escrow & 3-Nœuds',
   wallet: 'Wallet 12 Rails & Double-Entrée',
   marketplace: 'Marketplace B2B/B2C & Logistique',
@@ -115,7 +117,7 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
 
         <div className="grid-3">
           {SCALING_ROADMAP.map((r) => (
-            <div key={r.phase} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.7)', border: r.status === 'ACTIVE' ? '1px solid #00966E' : '1px solid rgba(255,255,255,0.08)' }}>
+            <div key={r.phase} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.7)', border: r.status === 'ACTIVE' ? '1px solid #00966E' : '1px solid var(--nenyo-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <strong>{r.phase}</strong>
                 <span className={`badge ${r.status === 'ACTIVE' ? 'badge-emerald' : r.status === 'PILOT' ? 'badge-orange' : 'badge-violet'}`}>
@@ -123,7 +125,7 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
                 </span>
               </div>
               <div style={{ fontSize: '0.8rem', color: '#F4F7FF', marginTop: 6 }}>{r.scope}</div>
-              <div style={{ fontSize: '0.74rem', color: '#A5B4D4', marginTop: 4 }}>
+              <div style={{ fontSize: '0.74rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>
                 Capacité : {r.users} • <span className="mono">{r.cell}</span>
               </div>
             </div>
@@ -146,15 +148,15 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
                   padding: 12,
                   borderRadius: 12,
                   cursor: 'pointer',
-                  background: inst.id === activeInstance.id ? 'rgba(0,150,110,0.22)' : 'rgba(13,13,43,0.65)',
-                  border: inst.id === activeInstance.id ? '1px solid #00966E' : '1px solid rgba(255,255,255,0.08)',
+                  background: inst.id === activeInstance.id ? 'rgba(0,150,110,0.22)' : 'var(--nenyo-surface-soft)',
+                  border: inst.id === activeInstance.id ? '1px solid #00966E' : '1px solid var(--nenyo-border)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <strong>{inst.flag} {inst.countryName}</strong>
                   <span className="badge badge-violet">{inst.isolatedDbName}</span>
                 </div>
-                <div style={{ fontSize: '0.76rem', color: '#A5B4D4', marginTop: 4 }}>
+                <div style={{ fontSize: '0.76rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>
                   {inst.hierarchyLabels.join(' → ')} • {inst.currency}
                 </div>
               </div>
@@ -201,7 +203,7 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
             </div>
             <span className="badge badge-orange">{pendingSyncCount} en file IndexedDB</span>
           </div>
-          <p style={{ fontSize: '0.8rem', color: '#A5B4D4', marginBottom: 12 }}>
+          <p style={{ fontSize: '0.8rem', color: 'var(--nenyo-muted)', marginBottom: 12 }}>
             Architecture Offline-First (IndexedDB + USSD *855#). Connectez votre base PostgreSQL / Supabase dédiée pour activer la réplication temps réel de la cellule <strong>{activeInstance.isolatedDbName}</strong>.
           </p>
 
@@ -252,8 +254,8 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
                   alignItems: 'center',
                   padding: '10px 12px',
                   borderRadius: 12,
-                  background: 'rgba(13,13,43,0.65)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  background: 'var(--nenyo-surface-soft)',
+                  border: '1px solid var(--nenyo-border)',
                   gap: 8,
                 }}
               >

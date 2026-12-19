@@ -57,7 +57,7 @@ export const EgovParticipatoryModule: React.FC<Props> = ({
           <FileCheck2 size={20} color="#6EE7B7" />
           <h3 style={{ fontSize: '1.1rem' }}>E-Gouvernement &amp; Actes Civils Signés (ECDSA)</h3>
         </div>
-        <p style={{ fontSize: '0.82rem', color: '#A5B4D4', marginBottom: 12 }}>
+        <p style={{ fontSize: '0.82rem', color: 'var(--nenyo-muted)', marginBottom: 12 }}>
           Déposez une demande d’acte auprès de votre mairie. Chaque récépissé est scellé par empreinte SHA-256 et signature asymétrique ECDSA vérifiable par QR code.
         </p>
 
@@ -88,15 +88,15 @@ export const EgovParticipatoryModule: React.FC<Props> = ({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {instActs.map((a) => (
-            <div key={a.id} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.7)', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <div key={a.id} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.7)', border: '1px solid var(--nenyo-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <strong style={{ fontSize: '0.88rem' }}>{a.actType}</strong>
                 <span className="badge badge-emerald">Signé ECDSA</span>
               </div>
-              <div style={{ fontSize: '0.78rem', color: '#D2DDF5', marginTop: 4 }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-text-secondary)', marginTop: 4 }}>
                 {a.applicantName} • {a.municipality} • {a.createdAt}
               </div>
-              <div className="mono" style={{ color: '#6EE7B7', marginTop: 4 }}>
+              <div className="mono" style={{ color: 'var(--nenyo-emerald)', marginTop: 4 }}>
                 Cert SHA-256: {a.sha256Cert.slice(0, 38)}...
               </div>
             </div>
@@ -110,7 +110,7 @@ export const EgovParticipatoryModule: React.FC<Props> = ({
           <Vote size={20} color="#FF6B35" />
           <h3 style={{ fontSize: '1.1rem' }}>Budget Participatif Citoyen (1 DID = 1 Vote)</h3>
         </div>
-        <p style={{ fontSize: '0.82rem', color: '#A5B4D4', marginBottom: 14 }}>
+        <p style={{ fontSize: '0.82rem', color: 'var(--nenyo-muted)', marginBottom: 14 }}>
           Votre identité souveraine <span className="mono">{profile.did}</span> garantit l’unicité anti-doublon de chaque vote communal.
         </p>
 
@@ -118,10 +118,10 @@ export const EgovParticipatoryModule: React.FC<Props> = ({
           {instProposals.map((p) => {
             const pct = Math.round((p.votes / totalVotes) * 100);
             return (
-              <div key={p.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid rgba(255,255,255,0.09)' }}>
+              <div key={p.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid var(--nenyo-border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span className="badge badge-violet">{p.sector}</span>
-                  <span style={{ fontSize: '0.8rem', color: '#FF8C61', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--nenyo-orange)', fontWeight: 700 }}>
                     {formatFcfa(p.estimatedBudget, instance.currency)}
                   </span>
                 </div>
@@ -130,7 +130,7 @@ export const EgovParticipatoryModule: React.FC<Props> = ({
                   <div className="progress-fill" style={{ width: `${pct}%` }} />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-                  <span style={{ fontSize: '0.8rem', color: '#A5B4D4' }}>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--nenyo-muted)' }}>
                     {p.votes} votes ({pct} %)
                   </span>
                   <button

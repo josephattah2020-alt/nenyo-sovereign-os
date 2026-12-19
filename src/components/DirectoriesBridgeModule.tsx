@@ -61,7 +61,7 @@ export const DirectoriesBridgeModule: React.FC<Props> = ({ instance, entries }) 
 
         <div className="grid-2">
           {filtered.map((item) => (
-            <div key={item.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <div key={item.id} style={{ padding: 14, borderRadius: 14, background: 'rgba(13,13,43,0.68)', border: '1px solid var(--nenyo-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className="badge badge-violet">{item.group}</span>
                 {item.verified && (
@@ -71,8 +71,8 @@ export const DirectoriesBridgeModule: React.FC<Props> = ({ instance, entries }) 
                 )}
               </div>
               <strong style={{ display: 'block', marginTop: 8, fontSize: '0.96rem' }}>{item.name}</strong>
-              <div style={{ fontSize: '0.82rem', color: '#D2DDF5', marginTop: 4 }}>{item.specialty}</div>
-              <div style={{ fontSize: '0.78rem', color: '#A5B4D4', marginTop: 6 }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--nenyo-text-secondary)', marginTop: 4 }}>{item.specialty}</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-muted)', marginTop: 6 }}>
                 📍 {item.location} • ✉️ {item.contact}
               </div>
             </div>
@@ -85,7 +85,7 @@ export const DirectoriesBridgeModule: React.FC<Props> = ({ instance, entries }) 
         <div style={{ maxWidth: 720 }}>
           <span className="badge badge-orange">INTEROPÉRABILITÉ ÉCOSYSTÈME INDÉPENDANT</span>
           <h3 style={{ marginTop: 8, fontSize: '1.1rem' }}>Passerelle Approvisionnement &amp; Portail Groupe</h3>
-          <p style={{ fontSize: '0.84rem', color: '#D2DDF5', marginTop: 6 }}>
+          <p style={{ fontSize: '0.84rem', color: 'var(--nenyo-text-secondary)', marginTop: 6 }}>
             <strong>nenyo</strong> fonctionne de manière 100 % autonome (base souveraine dédiée). Pour les chantiers communautaires nécessitant des pompes solaires, groupes électrogènes ou matériaux industriels, les collectivités peuvent basculer directement vers <strong>EQUIPMALL</strong> ou rejoindre le portail <strong>HorizonXpert</strong>.
           </p>
         </div>

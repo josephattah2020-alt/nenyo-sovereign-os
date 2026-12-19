@@ -111,9 +111,87 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
           <span className="badge badge-emerald">✓ Université de Lomé</span>
           <span className="badge badge-emerald">✓ Préfecture de Danyi</span>
         </div>
-        <span className="mono" style={{ color: '#6EE7B7', fontSize: '0.75rem' }}>
+        <span className="mono" style={{ color: 'var(--nenyo-emerald)', fontSize: '0.75rem' }}>
           Merkle Root : {merkleRoot ? `${merkleRoot.slice(0, 32)}...` : 'Calcul...'}
         </span>
+      </div>
+
+      {/* Vitrine Visuelle Proof-of-Impact — Chantier École EPP Danyi-Wétropé */}
+      <div className="card card-highlight" style={{ padding: 20 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+          <div>
+            <span className="badge badge-emerald">✓ Dossier Pilote Audité — Danyi-Wétropé</span>
+            <h3 style={{ marginTop: 6, fontSize: '1.15rem', fontWeight: 800 }}>
+              Pièces Justificatives Terrain &amp; Comparateur SHA-256 (EPP Danyi-Wétropé)
+            </h3>
+          </div>
+          <span className="badge badge-violet">GPS : 6.6421° N, 0.7423° E • 3 Nœuds OK</span>
+        </div>
+        <div className="grid-3">
+          {[
+            {
+              step: '1',
+              title: 'Preuve #1 — Achat de ciment (Quincaillerie Wétropé)',
+              img: '/images/preuve-ciment-wetrope.jpg',
+              meta: '50 sacs CPJ 45 • 325 000 FCFA • Reçu N° 000145',
+              hash: '0x8f7a2b4c6d9e1f3a7b5c8d2e4f6a9b1c3d5e7f9a0b2c4d6e8f1a3b5c7d9e1f3a',
+            },
+            {
+              step: '2',
+              title: 'Preuve #2 — Liste d’émargement des ouvriers',
+              img: '/images/preuve-emargement-wetrope.jpg',
+              meta: '5 maçons & manœuvres • 80 000 FCFA signés',
+              hash: '0x4c91e3a8b7d2f05619a8c4e2d6f8b0a1c3e5d7f9a2b4c6d8e0f1a3b5c7d9e2b1',
+            },
+            {
+              step: '3',
+              title: 'Preuve #3 — Avancement gros œuvre & toiture',
+              img: '/images/chantier-danyi-wetrope.jpg',
+              meta: 'Inspection terrain • Préfecture de Danyi & UL',
+              hash: '0x9a3d7e1f5b8c2a4d6e0f1b3c5d7e9f2a4b6c8d0e1f3a5b7c9d2e4f6a8b0c1d3e',
+            },
+          ].map((item) => (
+            <div
+              key={item.step}
+              style={{
+                borderRadius: 14,
+                overflow: 'hidden',
+                border: '1px solid var(--nenyo-border)',
+                background: 'var(--nenyo-surface)',
+              }}
+            >
+              <img
+                src={item.img}
+                alt={item.title}
+                style={{ width: '100%', height: 155, objectFit: 'cover', display: 'block' }}
+              />
+              <div style={{ padding: 12 }}>
+                <div style={{ fontWeight: 800, fontSize: '0.86rem', marginBottom: 4 }}>
+                  {item.title}
+                </div>
+                <div style={{ fontSize: '0.77rem', color: 'var(--nenyo-muted)', marginBottom: 8 }}>
+                  {item.meta}
+                </div>
+                <div
+                  style={{
+                    padding: '7px 9px',
+                    borderRadius: 9,
+                    background: 'var(--nenyo-surface-soft)',
+                    border: '1px solid var(--nenyo-border)',
+                    fontSize: '0.7rem',
+                  }}
+                >
+                  <div className="mono" style={{ color: 'var(--nenyo-muted)' }}>
+                    Hash : {item.hash.slice(0, 26)}...
+                  </div>
+                  <div style={{ color: 'var(--nenyo-emerald)', fontWeight: 800, marginTop: 3 }}>
+                    ✓ Hash enregistré = Hash recalculé (Intégrité 100 %)
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="grid-3">
@@ -127,23 +205,23 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                   <span className="badge badge-emerald">SROI {p.sroiRatio}x</span>
                 </div>
                 <h3 style={{ marginTop: 10, fontSize: '1.05rem' }}>{p.title}</h3>
-                <div style={{ fontSize: '0.78rem', color: '#A5B4D4', marginTop: 4 }}>{p.entityName}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>{p.entityName}</div>
                 {p.ltreePath && (
-                  <div className="mono" style={{ fontSize: '0.68rem', color: '#D8B4FE', marginTop: 2 }}>
+                  <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--nenyo-violet-deep)', marginTop: 2 }}>
                     {p.ltreePath}
                   </div>
                 )}
-                <p style={{ fontSize: '0.85rem', color: '#D2DDF5', marginTop: 8 }}>{p.summary}</p>
+                <p style={{ fontSize: '0.85rem', color: 'var(--nenyo-text-secondary)', marginTop: 8 }}>{p.summary}</p>
 
                 <div style={{ marginTop: 12 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700 }}>
                     <span>{formatFcfa(p.raisedAmount, instance.currency)}</span>
-                    <span style={{ color: '#FF8C61' }}>{pct}%</span>
+                    <span style={{ color: 'var(--nenyo-orange)' }}>{pct}%</span>
                   </div>
                   <div className="progress-track">
                     <div className="progress-fill" style={{ width: `${pct}%` }} />
                   </div>
-                  <div style={{ fontSize: '0.76rem', color: '#A5B4D4' }}>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--nenyo-muted)' }}>
                     Objectif : {formatFcfa(p.targetAmount, instance.currency)} • {p.beneficiaries.toLocaleString('fr-FR')} bénéficiaires
                   </div>
                 </div>
@@ -159,7 +237,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                         fontSize: '0.75rem',
                         padding: '6px 8px',
                         borderRadius: 8,
-                        background: 'rgba(13, 13, 43, 0.55)',
+                        background: 'var(--nenyo-surface-soft)',
                       }}
                     >
                       <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -170,7 +248,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                         )}
                         {m.title}
                       </span>
-                      <span style={{ color: '#A5B4D4', whiteSpace: 'nowrap' }}>
+                      <span style={{ color: 'var(--nenyo-muted)', whiteSpace: 'nowrap' }}>
                         {formatFcfa(m.amount, instance.currency)}
                       </span>
                     </div>
@@ -279,7 +357,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 300, overflowY: 'auto' }}>
             {proofs.map((pr) => (
-              <div key={pr.id} style={{ padding: 12, borderRadius: 12, background: 'rgba(13, 13, 43, 0.65)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div key={pr.id} style={{ padding: 12, borderRadius: 12, background: 'var(--nenyo-surface-soft)', border: '1px solid var(--nenyo-border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <strong style={{ fontSize: '0.86rem' }}>{pr.milestoneTitle}</strong>
                   <button className="btn btn-ghost" style={{ padding: '4px 9px', fontSize: '0.75rem' }} onClick={() => onVerifyProof(pr.id)}>
@@ -297,14 +375,14 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                     {pr.validatorNodes?.prefectureDanyi ? '✓' : '⏳'} Préf. Danyi
                   </span>
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#D2DDF5', marginTop: 4 }}>{pr.description}</div>
-                <div className="mono" style={{ color: '#6EE7B7', marginTop: 6, fontSize: '0.72rem' }}>SHA-256: {pr.sha256}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-text-secondary)', marginTop: 4 }}>{pr.description}</div>
+                <div className="mono" style={{ color: 'var(--nenyo-emerald)', marginTop: 6, fontSize: '0.72rem' }}>SHA-256: {pr.sha256}</div>
                 {pr.ecdsaSignature && (
-                  <div className="mono" style={{ color: '#D8B4FE', marginTop: 3, fontSize: '0.72rem' }}>
+                  <div className="mono" style={{ color: 'var(--nenyo-violet-deep)', marginTop: 3, fontSize: '0.72rem' }}>
                     ECDSA P-256: {pr.ecdsaSignature.slice(0, 44)}...
                   </div>
                 )}
-                <div style={{ fontSize: '0.72rem', color: '#A5B4D4', marginTop: 4 }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>
                   {pr.fileName} • GPS {pr.gpsLat.toFixed(4)}, {pr.gpsLng.toFixed(4)} • {pr.timestampUtc}
                 </div>
               </div>

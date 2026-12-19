@@ -1,9 +1,9 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "3.0.0",
+  "version": "4.0.0",
   "type": "module",
-  "description": "NENYO V3.0 — Danyi-First & Universal Polymorphic Territorial Sovereign OS (ltree, 3-Node Proof-of-Impact, Double-Entry Escrow, B2B/B2C Marketplace & Logistics, Yield Oracle, Trust Score, CNPD Togo)",
+  "description": "NENYO V4.0 — Continental Sovereign Territorial Ecosystem (Danyi-First ltree, Multi-Level Admin Portals, Alibaba-Grade B2B/B2C Marketplace with RFQ & Seller Center, X-Road Gov Interop Hub, 3-Node Proof-of-Impact, Yield Oracle)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -84,15 +84,15 @@ export const WalletMobileMoneyModule: React.FC<Props> = ({
           </div>
 
           <div className="grid-2" style={{ marginBottom: 14 }}>
-            <div style={{ background: 'rgba(13,13,43,0.65)', padding: 12, borderRadius: 12 }}>
+            <div style={{ background: 'var(--nenyo-surface-soft)', padding: 12, borderRadius: 12 }}>
               <div className="kpi-label">Volume certifié ({instance.countryCode})</div>
               <div style={{ fontSize: '1.3rem', fontWeight: 800, marginTop: 4 }}>
                 {formatFcfa(totalVolume, instance.currency)}
               </div>
             </div>
-            <div style={{ background: 'rgba(13,13,43,0.65)', padding: 12, borderRadius: 12 }}>
+            <div style={{ background: 'var(--nenyo-surface-soft)', padding: 12, borderRadius: 12 }}>
               <div className="kpi-label">Plafond Micro-Crédit ({(microRate * 100).toFixed(1)} %)</div>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, marginTop: 4, color: '#FF8C61' }}>
+              <div style={{ fontSize: '1.3rem', fontWeight: 800, marginTop: 4, color: 'var(--nenyo-orange)' }}>
                 {formatFcfa(microcreditCap, instance.currency)}
               </div>
             </div>
@@ -153,7 +153,7 @@ export const WalletMobileMoneyModule: React.FC<Props> = ({
               }}
             >
               <span>Commission ({(feeRate * 100).toFixed(1)}%) : <strong>{formatFcfa(feeAmount, instance.currency)}</strong></span>
-              <span style={{ color: '#6EE7B7' }}>Net garanti : <strong>{formatFcfa(netAmount, instance.currency)}</strong></span>
+              <span style={{ color: 'var(--nenyo-emerald)' }}>Net garanti : <strong>{formatFcfa(netAmount, instance.currency)}</strong></span>
             </div>
 
             <button className="btn btn-primary" type="submit">
@@ -174,18 +174,18 @@ export const WalletMobileMoneyModule: React.FC<Props> = ({
                 style={{
                   padding: 12,
                   borderRadius: 12,
-                  background: 'rgba(13, 13, 43, 0.65)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  background: 'var(--nenyo-surface-soft)',
+                  border: '1px solid var(--nenyo-border)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <strong style={{ fontSize: '0.88rem' }}>{tx.label}</strong>
                   <span className="badge badge-emerald">{formatFcfa(tx.grossAmount, tx.currency)}</span>
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#A5B4D4', marginTop: 4 }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>
                   {tx.rail} • Frais : {formatFcfa(tx.feeAmount, tx.currency)} • Net : {formatFcfa(tx.netAmount, tx.currency)} • {tx.timestamp}
                 </div>
-                <div className="mono" style={{ color: '#D8B4FE', marginTop: 5, display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.72rem' }}>
+                <div className="mono" style={{ color: 'var(--nenyo-violet-deep)', marginTop: 5, display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.72rem' }}>
                   <ShieldCheck size={13} /> {tx.receiptSha256.slice(0, 36)}...
                 </div>
               </div>
@@ -209,7 +209,7 @@ export const WalletMobileMoneyModule: React.FC<Props> = ({
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
             <thead>
-              <tr style={{ textAlign: 'left', borderBottom: '1px solid rgba(255,255,255,0.12)', color: '#A5B4D4' }}>
+              <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--nenyo-border)', color: 'var(--nenyo-muted)' }}>
                 <th style={{ padding: '8px 6px' }}>Réf.</th>
                 <th style={{ padding: '8px 6px' }}>Compte Comptable</th>
                 <th style={{ padding: '8px 6px' }}>Libellé</th>
@@ -219,10 +219,10 @@ export const WalletMobileMoneyModule: React.FC<Props> = ({
             </thead>
             <tbody>
               {ledgerEntries.slice(0, 12).map((row) => (
-                <tr key={row.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                  <td className="mono" style={{ padding: '7px 6px', color: '#D8B4FE' }}>{row.txRef}</td>
+                <tr key={row.id} style={{ borderBottom: '1px solid var(--nenyo-surface-soft)' }}>
+                  <td className="mono" style={{ padding: '7px 6px', color: 'var(--nenyo-violet-deep)' }}>{row.txRef}</td>
                   <td className="mono" style={{ padding: '7px 6px' }}>{row.accountCode}</td>
-                  <td style={{ padding: '7px 6px', color: '#D2DDF5' }}>{row.label}</td>
+                  <td style={{ padding: '7px 6px', color: 'var(--nenyo-text-secondary)' }}>{row.label}</td>
                   <td style={{ padding: '7px 6px', textAlign: 'right', color: row.side === 'DEBIT' ? '#FF8C61' : '#556' }}>
                     {row.side === 'DEBIT' ? formatFcfa(row.amount, row.currency) : '—'}
                   </td>

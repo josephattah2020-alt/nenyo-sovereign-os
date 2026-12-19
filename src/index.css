@@ -1,16 +1,42 @@
 :root {
+  /* Palette officielle NENYO (Charte Graphique) */
   --nenyo-violet-deep: #5B2D8E;
   --nenyo-violet-electric: #8E2DE2;
   --nenyo-orange: #FF6B35;
   --nenyo-emerald: #00966E;
   --nenyo-navy: #0D0D2B;
-  --nenyo-surface: #141438;
-  --nenyo-surface-soft: #1C1C48;
-  --nenyo-border: rgba(255, 255, 255, 0.11);
-  --nenyo-text: #F8FAFC;
-  --nenyo-muted: #A5B4D4;
+
+  /* Thème Clair Institutionnel Authentique (par défaut) */
+  --nenyo-bg: #F6F5FB;
+  --nenyo-surface: #FFFFFF;
+  --nenyo-surface-soft: #F2EFF9;
+  --nenyo-surface-hover: #EAE4F7;
+  --nenyo-border: #E4DFF2;
+  --nenyo-border-strong: #CFC6E8;
+  --nenyo-text: #0D0D2B;
+  --nenyo-text-secondary: #323552;
+  --nenyo-muted: #5C607B;
+  --nenyo-shadow-sm: 0 2px 8px rgba(13, 13, 43, 0.05);
+  --nenyo-shadow-md: 0 10px 28px rgba(91, 45, 142, 0.08);
+  --nenyo-shadow-lg: 0 18px 42px rgba(13, 13, 43, 0.12);
   --nenyo-gradient: linear-gradient(135deg, #5B2D8E 0%, #8E2DE2 60%, #FF6B35 100%);
+  --nenyo-gradient-violet: linear-gradient(135deg, #5B2D8E 0%, #8E2DE2 100%);
   --nenyo-radius: 16px;
+}
+
+[data-theme="dark"] {
+  --nenyo-bg: #0D0D2B;
+  --nenyo-surface: #15153A;
+  --nenyo-surface-soft: #1D1D4A;
+  --nenyo-surface-hover: #26265C;
+  --nenyo-border: rgba(255, 255, 255, 0.12);
+  --nenyo-border-strong: rgba(255, 255, 255, 0.22);
+  --nenyo-text: #F8FAFC;
+  --nenyo-text-secondary: #DCE3F5;
+  --nenyo-muted: #A5B4D4;
+  --nenyo-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --nenyo-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --nenyo-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.48);
 }
 
 * {
@@ -20,14 +46,18 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
-  background: radial-gradient(circle at 12% 8%, rgba(142, 45, 226, 0.22), transparent 40%),
-              radial-gradient(circle at 88% 12%, rgba(255, 107, 53, 0.14), transparent 36%),
-              var(--nenyo-navy);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--nenyo-bg);
   color: var(--nenyo-text);
   min-height: 100vh;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 button, input, select, textarea {
@@ -36,32 +66,35 @@ button, input, select, textarea {
 }
 
 a {
-  color: #FF8C61;
+  color: var(--nenyo-violet-deep);
   text-decoration: none;
+}
+
+[data-theme="dark"] a {
+  color: #FF8C61;
 }
 
 .nenyo-shell {
   max-width: 1380px;
   margin: 0 auto;
-  padding: 14px 16px 64px;
+  padding: 12px 18px 0;
 }
 
-/* Header */
+/* Header institutionnel épuré */
 .nenyo-topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 18px;
-  background: rgba(20, 20, 56, 0.88);
-  backdrop-filter: blur(14px);
+  padding: 12px 20px;
+  background: var(--nenyo-surface);
   border: 1px solid var(--nenyo-border);
-  border-radius: 20px;
+  border-radius: 18px;
   position: sticky;
   top: 10px;
-  z-index: 40;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  z-index: 50;
+  box-shadow: var(--nenyo-shadow-md);
 }
 
 .nenyo-controls {
@@ -75,15 +108,16 @@ a {
   background: var(--nenyo-surface-soft);
   border: 1px solid var(--nenyo-border);
   border-radius: 10px;
-  padding: 7px 10px;
-  font-size: 0.84rem;
+  padding: 7px 11px;
+  font-size: 0.83rem;
   font-weight: 600;
+  color: var(--nenyo-text);
   cursor: pointer;
 }
 
 .nenyo-ux-pills {
   display: inline-flex;
-  background: rgba(13, 13, 43, 0.75);
+  background: var(--nenyo-surface-soft);
   border: 1px solid var(--nenyo-border);
   border-radius: 12px;
   padding: 3px;
@@ -94,7 +128,7 @@ a {
   border: none;
   background: transparent;
   color: var(--nenyo-muted);
-  padding: 5px 9px;
+  padding: 5px 10px;
   border-radius: 9px;
   font-size: 0.76rem;
   font-weight: 700;
@@ -103,8 +137,79 @@ a {
 }
 
 .nenyo-ux-pill.active {
-  background: var(--nenyo-gradient);
-  color: #fff;
+  background: var(--nenyo-gradient-violet);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(91, 45, 142, 0.28);
+}
+
+/* Hero immersif Plateau de Danyi */
+.nenyo-hero {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 410px;
+  display: flex;
+  align-items: center;
+  padding: 44px 40px;
+  color: #FFFFFF;
+  box-shadow: var(--nenyo-shadow-lg);
+  background: #1C1036;
+}
+
+.nenyo-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+
+.nenyo-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(56, 20, 102, 0.96) 0%,
+    rgba(91, 45, 142, 0.86) 44%,
+    rgba(13, 13, 43, 0.35) 100%
+  );
+  z-index: 1;
+}
+
+.nenyo-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 660px;
+}
+
+/* Bannière Territoire (Préfecture de Danyi) */
+.nenyo-territory-banner {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 28px 30px;
+  color: #FFFFFF;
+  box-shadow: var(--nenyo-shadow-md);
+  background: #1D123A;
+}
+
+.nenyo-territory-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 13, 43, 0.25) 0%,
+    rgba(13, 13, 43, 0.78) 100%
+  );
+  z-index: 1;
 }
 
 /* Navigation */
@@ -112,59 +217,84 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 16px 0 20px;
+  margin: 14px 0 18px;
 }
 
 .nenyo-nav-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 10px 14px;
+  padding: 9px 14px;
   border-radius: 12px;
   border: 1px solid var(--nenyo-border);
-  background: rgba(20, 20, 56, 0.75);
-  color: var(--nenyo-muted);
-  font-size: 0.88rem;
+  background: var(--nenyo-surface);
+  color: var(--nenyo-text-secondary);
+  font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.16s ease;
+  box-shadow: var(--nenyo-shadow-sm);
 }
 
 .nenyo-nav-btn:hover {
-  border-color: rgba(142, 45, 226, 0.65);
-  color: #fff;
+  border-color: var(--nenyo-violet-electric);
+  color: var(--nenyo-violet-deep);
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] .nenyo-nav-btn:hover {
+  color: #FFFFFF;
 }
 
 .nenyo-nav-btn.active {
-  background: linear-gradient(135deg, #5B2D8E, #8E2DE2);
-  border-color: rgba(255, 107, 53, 0.5);
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(142, 45, 226, 0.35);
+  background: var(--nenyo-gradient-violet);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(91, 45, 142, 0.28);
 }
 
 /* Cards & Grids */
 .card {
-  background: rgba(20, 20, 56, 0.85);
+  background: var(--nenyo-surface);
   border: 1px solid var(--nenyo-border);
   border-radius: var(--nenyo-radius);
-  padding: 18px;
+  padding: 20px;
+  box-shadow: var(--nenyo-shadow-sm);
+  color: var(--nenyo-text);
 }
 
 .card-highlight {
-  background: linear-gradient(145deg, rgba(91, 45, 142, 0.42), rgba(20, 20, 56, 0.92));
-  border: 1px solid rgba(142, 45, 226, 0.45);
+  background: linear-gradient(145deg, rgba(91, 45, 142, 0.07), var(--nenyo-surface) 75%);
+  border: 1px solid rgba(91, 45, 142, 0.25);
+  box-shadow: var(--nenyo-shadow-md);
+}
+
+[data-theme="dark"] .card-highlight {
+  background: linear-gradient(145deg, rgba(91, 45, 142, 0.38), rgba(21, 21, 58, 0.94));
+  border-color: rgba(142, 45, 226, 0.45);
+}
+
+.card-interactive {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  cursor: pointer;
+}
+
+.card-interactive:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--nenyo-shadow-md);
+  border-color: var(--nenyo-violet-electric);
 }
 
 .grid-4 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .grid-2 {
@@ -174,7 +304,7 @@ a {
 }
 
 .kpi-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--nenyo-muted);
@@ -182,16 +312,26 @@ a {
 }
 
 .kpi-value {
-  font-size: 1.65rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.72rem;
   font-weight: 800;
   margin-top: 6px;
-  color: #fff;
+  color: var(--nenyo-violet-deep);
+}
+
+[data-theme="dark"] .kpi-value {
+  color: #FFFFFF;
 }
 
 .kpi-sub {
-  font-size: 0.8rem;
-  color: #7CE5C5;
+  font-size: 0.82rem;
+  color: var(--nenyo-emerald);
+  font-weight: 600;
   margin-top: 4px;
+}
+
+[data-theme="dark"] .kpi-sub {
+  color: #6EE7B7;
 }
 
 /* Buttons */
@@ -200,13 +340,17 @@ a {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 10px 15px;
-  border-radius: 11px;
+  padding: 10px 16px;
+  border-radius: 12px;
   border: none;
   font-weight: 700;
   font-size: 0.88rem;
   cursor: pointer;
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, opacity 0.14s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
 }
 
 .btn:active {
@@ -215,23 +359,38 @@ a {
 
 .btn-primary {
   background: linear-gradient(135deg, #FF6B35, #E84E1B);
-  color: #fff;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(255, 107, 53, 0.32);
 }
 
 .btn-violet {
   background: linear-gradient(135deg, #5B2D8E, #8E2DE2);
-  color: #fff;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(91, 45, 142, 0.28);
 }
 
 .btn-emerald {
   background: linear-gradient(135deg, #00966E, #00B584);
-  color: #fff;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(0, 150, 110, 0.28);
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--nenyo-surface-soft);
   border: 1px solid var(--nenyo-border);
   color: var(--nenyo-text);
+}
+
+.btn-ghost:hover {
+  background: var(--nenyo-surface-hover);
+  border-color: var(--nenyo-border-strong);
+}
+
+.btn-hero-glass {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: #FFFFFF !important;
+  backdrop-filter: blur(8px);
 }
 
 /* Inputs */
@@ -239,23 +398,25 @@ a {
   display: block;
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--nenyo-muted);
+  color: var(--nenyo-text-secondary);
   margin-bottom: 5px;
 }
 
 .input {
   width: 100%;
-  background: rgba(13, 13, 43, 0.78);
-  border: 1px solid var(--nenyo-border);
-  border-radius: 10px;
-  padding: 10px 12px;
+  background: var(--nenyo-surface);
+  border: 1.5px solid var(--nenyo-border);
+  border-radius: 11px;
+  padding: 10px 13px;
   font-size: 0.9rem;
-  color: #fff;
+  color: var(--nenyo-text);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .input:focus {
   outline: none;
-  border-color: var(--nenyo-orange);
+  border-color: var(--nenyo-violet-deep);
+  box-shadow: 0 0 0 3px rgba(91, 45, 142, 0.12);
 }
 
 /* Badges & Progress */
@@ -263,21 +424,60 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 700;
 }
 
-.badge-violet { background: rgba(142, 45, 226, 0.22); color: #D8B4FE; border: 1px solid rgba(142, 45, 226, 0.4); }
-.badge-orange { background: rgba(255, 107, 53, 0.2); color: #FFB396; border: 1px solid rgba(255, 107, 53, 0.4); }
-.badge-emerald { background: rgba(0, 150, 110, 0.22); color: #6EE7B7; border: 1px solid rgba(0, 150, 110, 0.45); }
-.badge-red { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.45); }
+.badge-violet {
+  background: rgba(91, 45, 142, 0.11);
+  color: #5B2D8E;
+  border: 1px solid rgba(91, 45, 142, 0.24);
+}
+[data-theme="dark"] .badge-violet {
+  background: rgba(142, 45, 226, 0.22);
+  color: #D8B4FE;
+  border-color: rgba(142, 45, 226, 0.42);
+}
+
+.badge-orange {
+  background: rgba(255, 107, 53, 0.12);
+  color: #C94414;
+  border: 1px solid rgba(255, 107, 53, 0.3);
+}
+[data-theme="dark"] .badge-orange {
+  background: rgba(255, 107, 53, 0.22);
+  color: #FFB396;
+  border-color: rgba(255, 107, 53, 0.42);
+}
+
+.badge-emerald {
+  background: rgba(0, 150, 110, 0.12);
+  color: #007A59;
+  border: 1px solid rgba(0, 150, 110, 0.3);
+}
+[data-theme="dark"] .badge-emerald {
+  background: rgba(0, 150, 110, 0.22);
+  color: #6EE7B7;
+  border-color: rgba(0, 150, 110, 0.45);
+}
+
+.badge-red {
+  background: rgba(220, 38, 38, 0.1);
+  color: #B91C1C;
+  border: 1px solid rgba(220, 38, 38, 0.28);
+}
+[data-theme="dark"] .badge-red {
+  background: rgba(239, 68, 68, 0.22);
+  color: #FCA5A5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
 
 .progress-track {
   width: 100%;
-  height: 9px;
-  background: rgba(255, 255, 255, 0.1);
+  height: 10px;
+  background: var(--nenyo-surface-soft);
   border-radius: 999px;
   overflow: hidden;
   margin: 8px 0;
@@ -286,7 +486,7 @@ a {
 .progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #8E2DE2, #FF6B35, #00966E);
+  background: linear-gradient(90deg, #5B2D8E 0%, #8E2DE2 50%, #FF6B35 100%);
 }
 
 .mono {
@@ -312,13 +512,14 @@ a {
   gap: 12px;
   padding: 28px 18px;
   border-radius: 22px;
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  background: linear-gradient(155deg, rgba(91, 45, 142, 0.5), rgba(13, 13, 43, 0.92));
-  color: #fff;
+  border: 2px solid var(--nenyo-border-strong);
+  background: linear-gradient(155deg, #5B2D8E, #2C1554);
+  color: #FFFFFF;
   font-size: 1.08rem;
   font-weight: 800;
   cursor: pointer;
   min-height: 165px;
+  box-shadow: var(--nenyo-shadow-md);
   transition: transform 0.16s ease, border-color 0.16s ease;
 }
 
@@ -327,23 +528,35 @@ a {
   border-color: var(--nenyo-orange);
 }
 
-/* Footer */
-.nenyo-footer {
-  margin-top: 36px;
-  padding: 18px;
-  border-top: 1px solid var(--nenyo-border);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  color: var(--nenyo-muted);
-  font-size: 0.82rem;
+/* Footer Institutionnel Bleu Nuit (#0D0D2B) */
+.nenyo-footer-dark {
+  margin-top: 48px;
+  background: #0D0D2B;
+  color: #E2E8F0;
+  padding: 42px 24px 28px;
+  border-top: 4px solid #5B2D8E;
 }
 
-@media (max-width: 700px) {
+.nenyo-footer-inner {
+  max-width: 1344px;
+  margin: 0 auto;
+}
+
+.nenyo-footer-dark a {
+  color: #CBD5E1;
+}
+
+.nenyo-footer-dark a:hover {
+  color: #FF6B35;
+}
+
+@media (max-width: 720px) {
   .nenyo-topbar {
     padding: 10px 12px;
+  }
+  .nenyo-hero {
+    padding: 28px 20px;
+    min-height: 340px;
   }
   .grid-2 {
     grid-template-columns: 1fr;

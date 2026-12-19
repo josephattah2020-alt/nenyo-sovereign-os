@@ -4,6 +4,8 @@ export type UxLevel = 1 | 2 | 3 | 4;
 
 export type LifecycleStatus = 'ACTIVE' | 'PILOT' | 'STAGING' | 'PLANNED';
 
+export type WorkspaceMode = 'citizen_territory' | 'marketplace_pro' | 'admin_governance' | 'gov_ecosystem';
+
 export type RbacRole =
   | 'citizen'
   | 'diaspora'
@@ -26,9 +28,11 @@ export type RbacRole =
 
 export type ModuleKey =
   | 'dashboard'
+  | 'admin_center'
+  | 'marketplace'
+  | 'gov_hub'
   | 'crowdfunding'
   | 'wallet'
-  | 'marketplace'
   | 'sig_reports'
   | 'egov'
   | 'community_finance'
@@ -245,14 +249,53 @@ export interface MarketplaceProduct {
   vendorName: string;
   vendorNif: string;
   vendorRccm: string;
+  vendorTier?: 'GOLD_EXPORT' | 'VERIFIED_COOP' | 'STANDARD';
+  rating?: number;
+  reviewsCount?: number;
+  leadTimeDays?: number;
+  certifications?: string[];
   title: string;
   category: 'Café & Cacao' | 'Épices & Bio' | 'Miel & Forêt' | 'Artisanat' | 'Agro-Transfo';
   unitLabel: string;
   b2cPrice: number;
   b2bMoq: number;
   b2bUnitPrice: number;
+  b2bBulkMoq?: number;
+  b2bBulkPrice?: number;
   stockQty: number;
   verified: boolean;
+}
+
+export interface CartItem {
+  product: MarketplaceProduct;
+  quantity: number;
+  mode: 'B2C' | 'B2B';
+}
+
+export interface RfqQuote {
+  id: string;
+  sellerName: string;
+  sellerNif: string;
+  unitPriceFcfa: number;
+  totalPriceFcfa: number;
+  leadTimeDays: number;
+  notes: string;
+  accepted: boolean;
+}
+
+export interface RfqRequest {
+  id: string;
+  instanceId: string;
+  buyerName: string;
+  buyerCountry: string;
+  title: string;
+  category: string;
+  targetQty: string;
+  targetBudgetFcfa: number;
+  incoterm: string;
+  deadline: string;
+  status: 'OPEN' | 'QUOTED' | 'AWARDED';
+  quotes: RfqQuote[];
 }
 
 export interface B2BInvoice {
@@ -287,6 +330,42 @@ export interface LogisticsShipment {
   eta: string;
 }
 
+export interface KybApplication {
+  id: string;
+  businessName: string;
+  nif: string;
+  rccm: string;
+  canton: string;
+  ltreePath: string;
+  requestedTier: 'VERIFIED_COOP' | 'GOLD_EXPORT';
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  submittedAt: string;
+}
+
+export interface GovConnector {
+  id: string;
+  scope: 'Togo National' | 'Afrique de l’Ouest (CEDEAO/UEMOA)' | 'Continental & Bailleurs';
+  countryFlag: string;
+  institution: string;
+  serviceName: string;
+  protocol: string;
+  officialUrl: string;
+  status: 'CONNECTED' | 'SANDBOX' | 'PLANNED';
+  description: string;
+  sampleEndpoint: string;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  actorName: string;
+  actorRole: string;
+  scopeLtree: string;
+  action: string;
+  target: string;
+  timestamp: string;
+  sha256: string;
+}
+
 export interface YieldOracleParcel {
   id: string;
   instanceId: string;
@@ -313,9 +392,9 @@ export interface VillageChallenge {
 }
 
 export interface TrustScoreBreakdown {
-  genealogyTreePoints: number; // max 20
-  villageAnchorPoints: number; // max 30
-  cantonChiefValidationPoints: number; // max 50
+  genealogyTreePoints: number;
+  villageAnchorPoints: number;
+  cantonChiefValidationPoints: number;
 }
 
 export interface CnpdConsentState {

@@ -133,7 +133,7 @@ export const TerritorialNavigator: React.FC<Props> = ({
             padding: '10px 14px',
             borderRadius: 12,
             background: 'rgba(13,13,43,0.72)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            border: '1px solid var(--nenyo-border)',
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
@@ -146,7 +146,7 @@ export const TerritorialNavigator: React.FC<Props> = ({
                   onClick={() => onSelectNode(b.id)}
                   style={{
                     background: b.id === selectedNode.id ? 'rgba(0,150,110,0.28)' : 'transparent',
-                    border: '1px solid rgba(255,255,255,0.12)',
+                    border: '1px solid var(--nenyo-border)',
                     color: '#F4F7FF',
                     borderRadius: 8,
                     padding: '4px 9px',
@@ -162,12 +162,12 @@ export const TerritorialNavigator: React.FC<Props> = ({
             ))}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: '0.76rem', color: '#A5B4D4', alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: '0.76rem', color: 'var(--nenyo-muted)', alignItems: 'center' }}>
             <span>
-              Sous-site : <strong className="mono" style={{ color: '#6EE7B7' }}>nenyo.africa{selectedNode.subsiteRoute}</strong>
+              Sous-site : <strong className="mono" style={{ color: 'var(--nenyo-emerald)' }}>nenyo.africa{selectedNode.subsiteRoute}</strong>
             </span>
             <span>
-              Chemin PostgreSQL <code className="mono">ltree</code> : <strong className="mono" style={{ color: '#D8B4FE' }}>{selectedNode.ltreePath}</strong>
+              Chemin PostgreSQL <code className="mono">ltree</code> : <strong className="mono" style={{ color: 'var(--nenyo-violet-deep)' }}>{selectedNode.ltreePath}</strong>
             </span>
             <span>
               Cellule : <strong className="mono">{selectedNode.cellId}</strong>
@@ -182,30 +182,30 @@ export const TerritorialNavigator: React.FC<Props> = ({
             <div style={{ padding: 10, borderRadius: 10, background: 'rgba(255,255,255,0.03)' }}>
               <div className="kpi-label">Population ({selectedNode.levelLabel})</div>
               <div style={{ fontSize: '1.08rem', fontWeight: 800 }}>{rollup.population.toLocaleString('fr-FR')}</div>
-              <div style={{ fontSize: '0.72rem', color: '#A5B4D4' }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--nenyo-muted)' }}>
                 {selectedNode.chiefTown ? `Chef-lieu : ${selectedNode.chiefTown}` : `${rollup.activeSubNodes}/${rollup.totalSubNodes} nœuds actifs`}
               </div>
             </div>
             <div style={{ padding: 10, borderRadius: 10, background: 'rgba(255,255,255,0.03)' }}>
               <div className="kpi-label">Budget Consolidé</div>
-              <div style={{ fontSize: '1.08rem', fontWeight: 800, color: '#6EE7B7' }}>
+              <div style={{ fontSize: '1.08rem', fontWeight: 800, color: 'var(--nenyo-emerald)' }}>
                 {rollup.budget > 0 ? formatFcfa(rollup.budget, currency) : 'En pré-câblage'}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#A5B4D4' }}>Agrégation closure table</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--nenyo-muted)' }}>Agrégation closure table</div>
             </div>
             <div style={{ padding: 10, borderRadius: 10, background: 'rgba(255,255,255,0.03)' }}>
               <div className="kpi-label">Scorecard Transparence</div>
-              <div style={{ fontSize: '1.08rem', fontWeight: 800, color: '#FF8C61' }}>
+              <div style={{ fontSize: '1.08rem', fontWeight: 800, color: 'var(--nenyo-orange)' }}>
                 {selectedNode.scorecard > 0 ? `${selectedNode.scorecard}/100` : '—'}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#A5B4D4' }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--nenyo-muted)' }}>
                 {rollup.projects} projets • {rollup.proofs} preuves 3-nœuds
               </div>
             </div>
             <div style={{ padding: 10, borderRadius: 10, background: 'rgba(255,255,255,0.03)' }}>
               <div className="kpi-label">Action Territoriale</div>
               {selectedNode.lifecycleStatus === 'ACTIVE' ? (
-                <div style={{ fontSize: '0.82rem', color: '#6EE7B7', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, marginTop: 4 }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--nenyo-emerald)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, marginTop: 4 }}>
                   <CheckCircle2 size={15} /> Sous-site 100 % ouvert
                 </div>
               ) : (
@@ -234,8 +234,8 @@ export const TerritorialNavigator: React.FC<Props> = ({
                 style={{
                   padding: 14,
                   borderRadius: 14,
-                  background: isSelectedCommune ? 'rgba(0,150,110,0.18)' : 'rgba(13,13,43,0.65)',
-                  border: isSelectedCommune ? '1px solid #00966E' : '1px solid rgba(255,255,255,0.08)',
+                  background: isSelectedCommune ? 'rgba(0,150,110,0.18)' : 'var(--nenyo-surface-soft)',
+                  border: isSelectedCommune ? '1px solid #00966E' : '1px solid var(--nenyo-border)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -247,7 +247,7 @@ export const TerritorialNavigator: React.FC<Props> = ({
                   </button>
                   <span className="badge badge-emerald">Score {commune.scorecard}/100</span>
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#A5B4D4', marginTop: 3 }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--nenyo-muted)', marginTop: 3 }}>
                   Chef-lieu : <strong style={{ color: '#F4F7FF' }}>{commune.chiefTown}</strong> • {commune.population.toLocaleString('fr-FR')} hab. • {commune.villagesCount} villages
                 </div>
 
@@ -272,12 +272,12 @@ export const TerritorialNavigator: React.FC<Props> = ({
                           >
                             <MapPin size={13} color="#FF8C61" /> {canton.name}
                           </button>
-                          <span style={{ fontSize: '0.74rem', color: '#6EE7B7', fontWeight: 700 }}>
+                          <span style={{ fontSize: '0.74rem', color: 'var(--nenyo-emerald)', fontWeight: 700 }}>
                             {canton.villagesCount} villages • {canton.scorecard}/100
                           </span>
                         </div>
                         {canton.villagesList && (
-                          <div style={{ fontSize: '0.73rem', color: '#A5B4D4', marginTop: 4 }}>
+                          <div style={{ fontSize: '0.73rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>
                             Villages : {canton.villagesList.join(' • ')}
                           </div>
                         )}
@@ -316,8 +316,8 @@ export const TerritorialNavigator: React.FC<Props> = ({
                 padding: 12,
                 borderRadius: 12,
                 cursor: 'pointer',
-                background: pref.lifecycleStatus === 'ACTIVE' ? 'rgba(0,150,110,0.18)' : 'rgba(13,13,43,0.65)',
-                border: pref.lifecycleStatus === 'ACTIVE' ? '1px solid #00966E' : '1px solid rgba(255,255,255,0.08)',
+                background: pref.lifecycleStatus === 'ACTIVE' ? 'rgba(0,150,110,0.18)' : 'var(--nenyo-surface-soft)',
+                border: pref.lifecycleStatus === 'ACTIVE' ? '1px solid #00966E' : '1px solid var(--nenyo-border)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
@@ -326,10 +326,10 @@ export const TerritorialNavigator: React.FC<Props> = ({
                   {pref.lifecycleStatus}
                 </span>
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#A5B4D4', marginTop: 4 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>
                 Chef-lieu : {pref.chiefTown} • {pref.population.toLocaleString('fr-FR')} hab.
               </div>
-              <div className="mono" style={{ fontSize: '0.7rem', color: '#D8B4FE', marginTop: 4 }}>
+              <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--nenyo-violet-deep)', marginTop: 4 }}>
                 {pref.subsiteRoute}
               </div>
             </div>
@@ -348,18 +348,18 @@ export const TerritorialNavigator: React.FC<Props> = ({
                 padding: 12,
                 borderRadius: 12,
                 cursor: 'pointer',
-                background: reg.lifecycleStatus === 'PILOT' || reg.lifecycleStatus === 'ACTIVE' ? 'rgba(255,107,53,0.16)' : 'rgba(13,13,43,0.65)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                background: reg.lifecycleStatus === 'PILOT' || reg.lifecycleStatus === 'ACTIVE' ? 'rgba(255,107,53,0.16)' : 'var(--nenyo-surface-soft)',
+                border: '1px solid var(--nenyo-border)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <strong>{reg.name}</strong>
                 <span className={`badge ${STATUS_STYLE[reg.lifecycleStatus].badge}`}>{reg.lifecycleStatus}</span>
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#A5B4D4', marginTop: 4 }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--nenyo-muted)', marginTop: 4 }}>
                 Chef-lieu : {reg.chiefTown} • {reg.population.toLocaleString('fr-FR')} hab.
               </div>
-              <div className="mono" style={{ fontSize: '0.72rem', color: '#6EE7B7', marginTop: 4 }}>
+              <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--nenyo-emerald)', marginTop: 4 }}>
                 {reg.ltreePath}
               </div>
             </div>
@@ -377,7 +377,7 @@ export const TerritorialNavigator: React.FC<Props> = ({
                 padding: 14,
                 borderRadius: 14,
                 background: sc.countryCode === 'TG' ? 'rgba(0,150,110,0.18)' : 'rgba(13,13,43,0.68)',
-                border: sc.countryCode === 'TG' ? '1px solid #00966E' : '1px solid rgba(255,255,255,0.08)',
+                border: sc.countryCode === 'TG' ? '1px solid #00966E' : '1px solid var(--nenyo-border)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
@@ -386,14 +386,14 @@ export const TerritorialNavigator: React.FC<Props> = ({
                 </strong>
                 <span className={`badge ${STATUS_STYLE[sc.lifecycleStatus].badge}`}>{sc.lifecycleStatus}</span>
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#6EE7B7', marginTop: 6, fontWeight: 600 }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--nenyo-emerald)', marginTop: 6, fontWeight: 600 }}>
                 {sc.levels.join(' → ')}
               </div>
-              <div style={{ fontSize: '0.74rem', color: '#D2DDF5', marginTop: 6 }}>{sc.adminSummary}</div>
-              <div style={{ fontSize: '0.71rem', color: '#A5B4D4', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <div style={{ fontSize: '0.74rem', color: 'var(--nenyo-text-secondary)', marginTop: 6 }}>{sc.adminSummary}</div>
+              <div style={{ fontSize: '0.71rem', color: 'var(--nenyo-muted)', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <ShieldCheck size={12} color="#D8B4FE" /> {sc.cnpdAuthority}
               </div>
-              <div className="mono" style={{ fontSize: '0.7rem', color: '#FF8C61', marginTop: 4 }}>
+              <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--nenyo-orange)', marginTop: 4 }}>
                 <Globe2 size={11} style={{ display: 'inline', marginRight: 4 }} />
                 {sc.cellId} • {sc.phaseLabel}
               </div>
@@ -404,7 +404,7 @@ export const TerritorialNavigator: React.FC<Props> = ({
 
       {/* Enfants directs si drill-down dans un sous-nœud */}
       {viewScope !== 'africa' && viewScope !== 'danyi' && children.length > 0 && (
-        <div style={{ fontSize: '0.76rem', color: '#A5B4D4' }}>
+        <div style={{ fontSize: '0.76rem', color: 'var(--nenyo-muted)' }}>
           Cliquez sur un territoire ci-dessus ou dans le fil d’Ariane pour inspecter son sous-site souverain et son chemin <code className="mono">ltree</code>.
         </div>
       )}
