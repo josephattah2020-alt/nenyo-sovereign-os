@@ -4,8 +4,10 @@ import 'leaflet/dist/leaflet.css';
 import {
   AlertTriangle,
   Building2,
+  Camera,
   CheckCircle2,
   Clock,
+  Crosshair,
   MapPin,
   QrCode,
   Send,
@@ -20,6 +22,7 @@ import {
   PUBLIC_SERVICES_CATALOG,
 } from '../../data/nenyoCanonicalData';
 import { enqueueOfflineMutation } from '../../services/offlineSyncEngine';
+import { prepareFieldEvidenceFile } from '../../services/supabaseClient';
 import { AdministrativeUnit, CitizenReportRecord, InfrastructureAsset } from '../../types/nenyo';
 import { QrPassportSvg } from './QrPassportSvg';
 import { StatusBadge } from './StatusBadge';
@@ -62,6 +65,11 @@ export const TerritoryExplorerView: React.FC<Props> = ({
   const [reportCategory, setReportCategory] = useState('Eau / Forage');
   const [reportAssetQr, setReportAssetQr] = useState('');
   const [reportDesc, setReportDesc] = useState('');
+  const [reportGps, setReportGps] = useState('');
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoHash, setPhotoHash] = useState<string | null>(null);
+  const [photoSizeKb, setPhotoSizeKb] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -145,10 +153,39 @@ export const TerritoryExplorerView: React.FC<Props> = ({
       (activeUnit.id === 'tg-danyi' && (s.unitId === 'tg-danyi-1' || s.unitId === 'tg-danyi-2'))
   );
 
+  const handleCaptureGps = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setReportGps(`${activeUnit.lat.toFixed(4)}, ${activeUnit.lng.toFixed(4)} (repère territoire)`);
+      return;
+    }
+    setGpsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setReportGps(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)} (±${Math.round(pos.coords.accuracy)} m)`);
+        setGpsLoading(false);
+      },
+      () => {
+        setReportGps(`${activeUnit.lat.toFixed(4)}, ${activeUnit.lng.toFixed(4)} (GPS refusé — repère unité)`);
+        setGpsLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
+  const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const prepared = await prepareFieldEvidenceFile(file);
+    setPhotoPreview(prepared.dataUrl);
+    setPhotoHash(prepared.sha256Hex);
+    setPhotoSizeKb(prepared.sizeKb);
+  };
+
   const handleReportFromAsset = (asset: InfrastructureAsset) => {
     setSelectedPassport(null);
     setReportLocality(asset.locality);
     setReportAssetQr(asset.qrCode);
+    setReportGps(`${asset.lat.toFixed(4)}, ${asset.lng.toFixed(4)}`);
     setReportCategory(
       asset.category === 'eau'
         ? 'Eau / Forage'
@@ -171,6 +208,8 @@ export const TerritoryExplorerView: React.FC<Props> = ({
       locality: reportLocality,
       category: reportCategory,
       asset_qr_code: reportAssetQr || null,
+      gps_coords: reportGps || null,
+      sha256_hash: photoHash || null,
       description: reportDesc.trim(),
       provenance_status: 'declared',
     });
@@ -183,6 +222,9 @@ export const TerritoryExplorerView: React.FC<Props> = ({
       category: reportCategory,
       description: reportDesc.trim(),
       assetQrCode: reportAssetQr || undefined,
+      gpsCoords: reportGps || undefined,
+      photoDataUrl: photoPreview || undefined,
+      sha256Hash: photoHash || undefined,
       createdAt: queued.createdAt,
       syncStatus: 'queued',
       provenanceStatus: 'declared',
@@ -191,8 +233,12 @@ export const TerritoryExplorerView: React.FC<Props> = ({
     onReportCreated(newRecord);
     setReportDesc('');
     setReportAssetQr('');
+    setReportGps('');
+    setPhotoPreview(null);
+    setPhotoHash(null);
+    setPhotoSizeKb(null);
     setFeedback(
-      `Signalement enregistré en file hors-ligne idempotente (${queued.idempotencyKey.slice(0, 18)}…). Statut : Déclaré, en attente de synchronisation et de vérification locale.`
+      `Signalement enregistré en file hors-ligne idempotente (${queued.idempotencyKey.slice(0, 18)}…). Statut : Déclaré, en attente de vérification locale.`
     );
   };
 
@@ -420,7 +466,7 @@ export const TerritoryExplorerView: React.FC<Props> = ({
           <form className="v6-card v6-form" onSubmit={handleSubmitReport}>
             <h3>Signaler un incident ou un besoin terrain</h3>
             <p className="v6-muted">
-              Votre signalement est sauvegardé localement avec une clé d’idempotence unique (fonctionne même sans connexion) et reste marqué <strong>Déclaré</strong> jusqu’à vérification locale.
+              Sauvegarde hors-ligne idempotente avec capture GPS réelle et empreinte photo <strong>SHA-256</strong>. Statut initial : <strong>Déclaré</strong>.
             </p>
 
             {reportAssetQr && (
@@ -450,6 +496,25 @@ export const TerritoryExplorerView: React.FC<Props> = ({
                 <option value="Électricité / Solaire">Électricité / Solaire</option>
               </select>
             </label>
+
+            <div className="v6-field">
+              <span>Position GPS & Photo terrain (optionnel · compressée 2G/3G)</span>
+              <div className="v6-btn-row">
+                <button type="button" className="btn-secondary" onClick={handleCaptureGps} disabled={gpsLoading}>
+                  <Crosshair size={14} /> {gpsLoading ? 'Localisation...' : 'Capturer ma position GPS'}
+                </button>
+                <label className="btn-secondary" style={{ cursor: 'pointer' }}>
+                  <Camera size={14} /> Joindre photo (SHA-256)
+                  <input type="file" accept="image/*" capture="environment" onChange={handlePhotoSelect} style={{ display: 'none' }} />
+                </label>
+              </div>
+              {reportGps && <div className="v6-provenance-line">GPS capturé : <strong>{reportGps}</strong></div>}
+              {photoHash && (
+                <div className="v6-provenance-line">
+                  Photo prête ({photoSizeKb} Ko) · SHA-256 : <code>{photoHash.slice(0, 24)}…</code>
+                </div>
+              )}
+            </div>
 
             <label className="v6-field">
               <span>Description précise</span>
@@ -486,6 +551,10 @@ export const TerritoryExplorerView: React.FC<Props> = ({
                       <strong>{r.category} · {r.locality}</strong>
                       {r.assetQrCode && <div className="v6-qr-code" style={{ marginTop: 4 }}>{r.assetQrCode}</div>}
                       <p className="v6-muted">{r.description}</p>
+                      {r.gpsCoords && <div className="v6-provenance-line">GPS : {r.gpsCoords}</div>}
+                      {r.sha256Hash && (
+                        <div className="v6-provenance-line">SHA-256 : <code>{r.sha256Hash.slice(0, 20)}…</code></div>
+                      )}
                       <span className="v6-provenance-line">
                         Sync : {r.syncStatus === 'synced' ? 'Synchronisé' : 'En file hors-ligne'}
                       </span>

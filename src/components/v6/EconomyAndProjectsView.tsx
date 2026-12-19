@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { enqueueOfflineMutation, generateIdempotencyKey } from '../../services/offlineSyncEngine';
+import { invokeCreatePaymentIntent } from '../../services/supabaseClient';
 import {
   AdministrativeUnit,
   CountryConfig,
@@ -111,7 +112,7 @@ export const EconomyAndProjectsView: React.FC<Props> = ({
   const filteredListings =
     category === 'all' ? listings : listings.filter((l) => l.category === category);
 
-  const handleRequestContribution = (e: React.FormEvent) => {
+  const handleRequestContribution = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProject) return;
     const numericAmount = Math.max(500, Number(amount) || 0);
@@ -131,7 +132,17 @@ export const EconomyAndProjectsView: React.FC<Props> = ({
     };
 
     onCreatePaymentIntent(intent);
+    const serverRes = await invokeCreatePaymentIntent({
+      idempotencyKey,
+      projectId: selectedProject.id,
+      amount: numericAmount,
+      currency: activeCountry.currency,
+      provider,
+    });
     setIntentFeedback(
+      serverRes.ok
+        ? `${serverRes.message} (${numericAmount.toLocaleString('fr-FR')} ${activeCountry.currency}, réf. ${idempotencyKey.slice(0, 18)}…).`
+        : 
       `Intention de contribution créée (${numericAmount.toLocaleString('fr-FR')} ${activeCountry.currency} via ${provider}, réf. ${idempotencyKey.slice(0, 18)}…). Statut : EN_ATTENTE_PSP.`
     );
   };

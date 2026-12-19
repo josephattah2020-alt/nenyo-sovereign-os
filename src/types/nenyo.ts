@@ -1,4 +1,4 @@
-// NENYO V6.1 — Modèles métier canoniques (Propriété d'HorizonXpert)
+// NENYO V6.2 — Modèles métier canoniques (Propriété d'HorizonXpert)
 
 export type DataVerificationStatus =
   | 'official'
@@ -107,6 +107,7 @@ export interface ProjectProofItem {
   location: string;
   gps: string;
   imageUrl?: string;
+  sha256Hash?: string;
   status: DataVerificationStatus;
   note: string;
 }
@@ -227,9 +228,22 @@ export interface CitizenReportRecord {
   category: string;
   description: string;
   assetQrCode?: string;
+  gpsCoords?: string;
+  photoDataUrl?: string;
+  sha256Hash?: string;
   createdAt: string;
   syncStatus: 'queued' | 'synced' | 'conflict' | 'failed';
   provenanceStatus: DataVerificationStatus;
+}
+
+export interface AuditDecisionRecord {
+  id: string;
+  entityType: 'civic_reports' | 'projects' | 'economy_listings';
+  entityId: string;
+  entityTitle: string;
+  decision: 'verified' | 'rejected';
+  reviewer: string;
+  timestamp: string;
 }
 
 export interface AuthSession {

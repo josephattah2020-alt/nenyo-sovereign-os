@@ -1,9 +1,9 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "6.1.0",
+  "version": "6.2.0",
   "type": "module",
-  "description": "NENYO V6.0 — Infrastructure Numérique Territoriale Panafricaine (Propriété d'HorizonXpert). Architecture fédérée, pilote Préfecture de Danyi (Togo), sécurité RLS, paiements PSP conformes et expérience mobile-first.",
+  "description": "NENYO V6.2 — Infrastructure Numérique Territoriale Panafricaine (Propriété d'HorizonXpert). Architecture fédérée, pilote Préfecture de Danyi (Togo), sécurité RLS, paiements PSP HMAC-SHA256, terrain GPS/SHA-256 et expérience mobile-first FR/EN.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -20,8 +20,11 @@
     "@types/leaflet": "^1.9.12",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^4.3.1",
-    "typescript": "^5.5.4",
-    "vite": "^5.4.10"
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  },
+  "overrides": {
+    "esbuild": "^0.25.4"
   }
 }

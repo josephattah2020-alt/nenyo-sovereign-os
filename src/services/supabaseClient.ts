@@ -1,4 +1,10 @@
-import { AuthSession } from '../types/nenyo';
+import {
+  AuthSession,
+  CitizenReportRecord,
+  CommunityPostRecord,
+  EconomyListing,
+  ProjectRecord,
+} from '../types/nenyo';
 import { listQueueItems, updateQueueItem } from './offlineSyncEngine';
 
 const ACCESS_TOKEN_KEY = 'nenyo_v6_access_token';
@@ -38,7 +44,6 @@ export function loadSavedSession(): AuthSession {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return getAnonymousSession();
     const parsed = JSON.parse(raw) as AuthSession;
-    // Sécurité : en mode bac à sable local, interdiction absolue d'élévation de privilège
     if (parsed.mode === 'local_sandbox' && parsed.role !== 'citizen') {
       return getAnonymousSession();
     }
@@ -90,7 +95,6 @@ export async function signInSupabase(
 
     const meta = (data.user.user_metadata || {}) as Record<string, string>;
     const appMeta = (data.user.app_metadata || {}) as Record<string, string>;
-    // Rôle issu uniquement des app_metadata signées côté serveur (jamais du client)
     const serverRole = (appMeta.nenyo_role as AuthSession['role']) || 'citizen';
 
     const session: AuthSession = {
@@ -119,8 +123,7 @@ export async function signUpSupabase(
   if (!cfg.configured) {
     return {
       ok: false,
-      error:
-        "Le serveur d'authentification Supabase n'est pas encore configuré sur cet environnement.",
+      error: "Le serveur d'authentification Supabase n'est pas encore configuré sur cet environnement.",
     };
   }
   try {
@@ -130,11 +133,7 @@ export async function signUpSupabase(
         apikey: cfg.supabaseAnonKey,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        email,
-        password,
-        data: { full_name: fullName },
-      }),
+      body: JSON.stringify({ email, password, data: { full_name: fullName } }),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -168,6 +167,187 @@ export async function signOutAll(): Promise<AuthSession> {
   const anon = getAnonymousSession();
   persistSession(anon, null);
   return anon;
+}
+
+/**
+ * Charge les données temps réel depuis Supabase PostgreSQL si configuré.
+ * Retourne null en cas d'absence de configuration ou de panne réseau (fallback canonique).
+ */
+export async function fetchLiveTerritorialBundle(): Promise<{
+  projects: ProjectRecord[];
+  listings: EconomyListing[];
+  posts: CommunityPostRecord[];
+  reports: CitizenReportRecord[];
+} | null> {
+  const cfg = getCloudRuntime();
+  if (!cfg.configured) return null;
+
+  const headers = {
+    apikey: cfg.supabaseAnonKey,
+    Accept: 'application/json',
+  };
+
+  try {
+    const [pRes, lRes, cRes] = await Promise.all([
+      fetch(`${cfg.supabaseUrl}/rest/v1/projects?select=*&order=created_at.desc&limit=30`, { headers }),
+      fetch(`${cfg.supabaseUrl}/rest/v1/economy_listings?select=*&order=created_at.desc&limit=40`, { headers }),
+      fetch(`${cfg.supabaseUrl}/rest/v1/community_posts?select=*&order=created_at.desc&limit=30`, { headers }),
+    ]);
+
+    if (!pRes.ok || !lRes.ok || !cRes.ok) return null;
+
+    const rawProjects = (await pRes.json()) as Array<Record<string, unknown>>;
+    const rawListings = (await lRes.json()) as Array<Record<string, unknown>>;
+    const rawPosts = (await cRes.json()) as Array<Record<string, unknown>>;
+
+    const projects: ProjectRecord[] = rawProjects.map((r) => ({
+      id: String(r.id),
+      unitId: String(r.unit_id || 'tg-danyi'),
+      locality: String(r.locality || ''),
+      title: String(r.title || ''),
+      sector: (String(r.sector || 'Éducation') as ProjectRecord['sector']),
+      carrier: String(r.carrier || ''),
+      stage: (String(r.stage || 'identification') as ProjectRecord['stage']),
+      targetAmount: Number(r.target_amount || 0),
+      mobilizedAmount: Number(r.mobilized_amount || 0),
+      currency: String(r.currency || 'FCFA'),
+      contributorsCount: Number(r.contributors_count || 0),
+      imageUrl: String(r.image_url || '/images/chantier-danyi-wetrope.jpg'),
+      summary: String(r.summary || ''),
+      beneficiaries: String(r.beneficiaries || ''),
+      proofs: [],
+      provenance: {
+        status: (String(r.provenance_status || 'declared') as ProjectRecord['provenance']['status']),
+        source: String(r.provenance_source || 'Base Supabase NENYO'),
+        updatedAt: String(r.updated_at || new Date().toISOString()).slice(0, 10),
+      },
+    }));
+
+    const listings: EconomyListing[] = rawListings.map((r) => ({
+      id: String(r.id),
+      unitId: String(r.unit_id || 'tg-danyi'),
+      locality: String(r.locality || ''),
+      category: (String(r.category || 'product') as EconomyListing['category']),
+      title: String(r.title || ''),
+      providerName: String(r.provider_name || ''),
+      providerVerified: Boolean(r.provider_verified),
+      priceLabel: String(r.price_label || 'Sur devis'),
+      workflowLabel: String(r.workflow_label || 'Prendre contact'),
+      description: String(r.description || ''),
+      imageUrl: r.image_url ? String(r.image_url) : undefined,
+      provenance: {
+        status: (String(r.provenance_status || 'declared') as EconomyListing['provenance']['status']),
+        source: 'Base Supabase NENYO',
+        updatedAt: String(r.created_at || new Date().toISOString()).slice(0, 10),
+      },
+    }));
+
+    const posts: CommunityPostRecord[] = rawPosts.map((r) => ({
+      id: String(r.id),
+      unitId: String(r.unit_id || 'tg-danyi'),
+      authorName: String(r.author_name || 'Membre NENYO'),
+      category: (String(r.category || 'entraide') as CommunityPostRecord['category']),
+      title: String(r.title || ''),
+      body: String(r.body || ''),
+      locality: String(r.locality || ''),
+      createdAt: String(r.created_at || new Date().toISOString()).slice(0, 10),
+      provenanceStatus: (String(r.provenance_status || 'declared') as CommunityPostRecord['provenanceStatus']),
+    }));
+
+    return { projects, listings, posts, reports: [] };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Calcule une empreinte cryptographique SHA-256 réelle côté client (Web Crypto)
+ * et compresse une photo terrain pour les connexions 2G/3G.
+ */
+export async function prepareFieldEvidenceFile(file: File): Promise<{
+  dataUrl: string;
+  sha256Hex: string;
+  sizeKb: number;
+}> {
+  const buf = await file.arrayBuffer();
+  let sha256Hex = 'sha256-indisponible';
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+    sha256Hex = Array.from(new Uint8Array(hashBuf))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  const dataUrl = await new Promise<string>((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 960;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.72));
+        } else {
+          resolve(String(reader.result || ''));
+        }
+      };
+      img.onerror = () => resolve(String(reader.result || ''));
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+
+  return {
+    dataUrl,
+    sha256Hex,
+    sizeKb: Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024)),
+  };
+}
+
+/**
+ * Appelle l'Edge Function create-payment-intent lorsque Supabase est configuré.
+ */
+export async function invokeCreatePaymentIntent(params: {
+  idempotencyKey: string;
+  projectId: string;
+  amount: number;
+  currency: string;
+  provider: string;
+}): Promise<{ ok: boolean; message: string }> {
+  const cfg = getCloudRuntime();
+  if (!cfg.configured) {
+    return {
+      ok: false,
+      message:
+        'Intention enregistrée localement (mode démonstration). Connectez Supabase + PSP_API_KEY pour activer le lien de paiement opérateur.',
+    };
+  }
+  try {
+    const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+    const res = await fetch(`${cfg.supabaseUrl}/functions/v1/create-payment-intent`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        'Content-Type': 'application/json',
+        'Idempotency-Key': params.idempotencyKey,
+      },
+      body: JSON.stringify(params),
+    });
+    const data = (await res.json()) as { message?: string };
+    return {
+      ok: res.ok,
+      message: data.message || (res.ok ? 'Intention créée côté serveur.' : `Erreur PSP (${res.status}).`),
+    };
+  } catch {
+    return { ok: false, message: 'Serveur de paiement momentanément injoignable.' };
+  }
 }
 
 export async function flushOfflineQueue(): Promise<{

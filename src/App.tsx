@@ -3,6 +3,7 @@ import {
   BarChart3,
   Compass,
   FolderKanban,
+  Globe,
   Home,
   MapPin,
   Moon,
@@ -19,9 +20,11 @@ import {
   ECONOMY_LISTINGS,
   PROJECTS_CATALOG,
 } from './data/nenyoCanonicalData';
-import { getCloudRuntime, loadSavedSession } from './services/supabaseClient';
+import { AppLang, UI_COPY } from './services/i18n';
+import { fetchLiveTerritorialBundle, getCloudRuntime, loadSavedSession } from './services/supabaseClient';
 import {
   AppSection,
+  AuditDecisionRecord,
   AuthSession,
   CitizenReportRecord,
   CommunityPostRecord,
@@ -48,6 +51,7 @@ export function App() {
   const [pickerOpen, setPickerOpen] = useState<boolean>(false);
   const [darkMode, setDarkMode] = useState<boolean>(false);
   const [liteMode, setLiteMode] = useState<boolean>(false);
+  const [lang, setLang] = useState<AppLang>('fr');
 
   const [session, setSession] = useState<AuthSession>(() => loadSavedSession());
   const [projects, setProjects] = useState<ProjectRecord[]>(PROJECTS_CATALOG);
@@ -56,8 +60,10 @@ export function App() {
   const [paymentIntents, setPaymentIntents] = useState<PaymentIntentRecord[]>([]);
   const [marketRequests, setMarketRequests] = useState<MarketRequestRecord[]>([]);
   const [reports, setReports] = useState<CitizenReportRecord[]>([]);
+  const [auditDecisions, setAuditDecisions] = useState<AuditDecisionRecord[]>([]);
 
   const cloud = getCloudRuntime();
+  const copy = UI_COPY[lang];
 
   const activeUnit = useMemo(
     () => ADMINISTRATIVE_UNITS.find((u) => u.id === activeUnitId) || ADMINISTRATIVE_UNITS[0],
@@ -77,6 +83,17 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [section]);
 
+  // Chargement live depuis Supabase PostgreSQL si configuré (sans casser le fallback hors-ligne)
+  useEffect(() => {
+    if (!cloud.configured) return;
+    fetchLiveTerritorialBundle().then((bundle) => {
+      if (!bundle) return;
+      if (bundle.projects.length > 0) setProjects(bundle.projects);
+      if (bundle.listings.length > 0) setListings(bundle.listings);
+      if (bundle.posts.length > 0) setCommunityPosts(bundle.posts);
+    });
+  }, [cloud.configured]);
+
   const handleNavigate = (target: AppSection, subTab?: string) => {
     setSection(target);
     if (target === 'territories') {
@@ -88,6 +105,44 @@ export function App() {
     if (target === 'account') {
       setAccountSubTab(subTab === 'community' ? 'community' : 'account');
     }
+  };
+
+  const handleSupervisorDecision = (
+    entityType: 'civic_reports' | 'projects' | 'economy_listings',
+    entityId: string,
+    entityTitle: string,
+    decision: 'verified' | 'rejected'
+  ) => {
+    const nextStatus = decision === 'verified' ? 'verified' : 'declared';
+    if (entityType === 'civic_reports') {
+      setReports((prev) =>
+        prev.map((r) => (r.id === entityId ? { ...r, provenanceStatus: nextStatus } : r))
+      );
+    } else if (entityType === 'projects') {
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === entityId ? { ...p, provenance: { ...p.provenance, status: nextStatus } } : p
+        )
+      );
+    } else if (entityType === 'economy_listings') {
+      setListings((prev) =>
+        prev.map((l) =>
+          l.id === entityId ? { ...l, provenance: { ...l.provenance, status: nextStatus } } : l
+        )
+      );
+    }
+    setAuditDecisions((prev) => [
+      {
+        id: `aud-${Date.now().toString(36)}`,
+        entityType,
+        entityId,
+        entityTitle,
+        decision,
+        reviewer: session.fullName,
+        timestamp: new Date().toISOString(),
+      },
+      ...prev,
+    ]);
   };
 
   const shortUnitLabel =
@@ -104,17 +159,23 @@ export function App() {
       {/* BANDEAU D'ENVIRONNEMENT ULTRA-COMPACT (1 LIGNE SUR MOBILE) */}
       <div className="v6-env-bar">
         <div className="v6-container v6-env-inner">
-          <span className="v6-env-label">
-            {cloud.configured ? 'Connecté · Pilote Danyi' : 'Mode Démo · Pilote Danyi'}
-          </span>
+          <span className="v6-env-label">{cloud.configured ? copy.envLive : copy.envDemo}</span>
           <div className="v6-env-controls">
+            <button
+              type="button"
+              className="v6-env-btn"
+              onClick={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
+              title="Changer de langue (FR / EN)"
+            >
+              <Globe size={12} /> {lang.toUpperCase()}
+            </button>
             <button
               type="button"
               className={`v6-env-btn ${liteMode ? 'active' : ''}`}
               onClick={() => setLiteMode((v) => !v)}
               title="Réduire les images et la carte pour les connexions 2G/3G"
             >
-              <Wifi size={12} /> {liteMode ? '2G : actif' : 'Faible débit'}
+              <Wifi size={12} /> {liteMode ? copy.liteOn : copy.liteOff}
             </button>
             <button
               type="button"
@@ -123,7 +184,7 @@ export function App() {
               aria-label="Changer de thème"
             >
               {darkMode ? <Sun size={12} /> : <Moon size={12} />}
-              <span>{darkMode ? 'Clair' : 'Sombre'}</span>
+              <span>{darkMode ? copy.light : copy.dark}</span>
             </button>
           </div>
         </div>
@@ -140,35 +201,35 @@ export function App() {
               className={`v6-nav-link ${section === 'home' ? 'active' : ''}`}
               onClick={() => handleNavigate('home')}
             >
-              Accueil
+              {copy.navHome}
             </button>
             <button
               type="button"
               className={`v6-nav-link ${section === 'territories' ? 'active' : ''}`}
               onClick={() => handleNavigate('territories', 'overview')}
             >
-              Territoires
+              {copy.navTerritories}
             </button>
             <button
               type="button"
               className={`v6-nav-link ${section === 'economy' ? 'active' : ''}`}
               onClick={() => handleNavigate('economy', 'market')}
             >
-              Marché & Services
+              {copy.navMarket}
             </button>
             <button
               type="button"
               className={`v6-nav-link ${section === 'projects' ? 'active' : ''}`}
               onClick={() => handleNavigate('projects', 'projects')}
             >
-              Projets
+              {copy.navProjects}
             </button>
             <button
               type="button"
               className={`v6-nav-link ${section === 'governance' ? 'active' : ''}`}
               onClick={() => handleNavigate('governance')}
             >
-              Observatoire
+              {copy.navObservatory}
             </button>
           </nav>
 
@@ -190,7 +251,7 @@ export function App() {
             >
               <User size={15} />
               <span className="v6-account-label">
-                {session.authenticated ? 'Mon espace' : 'Connexion'}
+                {session.authenticated ? copy.mySpace : copy.signIn}
               </span>
             </button>
           </div>
@@ -202,6 +263,7 @@ export function App() {
         <div className="v6-container">
           {section === 'home' && (
             <HomePortalView
+              lang={lang}
               activeUnit={activeUnit}
               liteMode={liteMode}
               searchQuery={searchQuery}
@@ -260,8 +322,11 @@ export function App() {
             <GovernanceObservatoryView
               activeUnit={activeUnit}
               session={session}
-              reportsCount={reports.length}
-              projectsCount={projects.length}
+              reports={reports}
+              projects={projects}
+              listings={listings}
+              auditDecisions={auditDecisions}
+              onSupervisorDecision={handleSupervisorDecision}
             />
           )}
         </div>
@@ -272,9 +337,7 @@ export function App() {
         <div className="v6-container v6-footer-grid">
           <div>
             <NenyoBrand compact inverted onClick={() => handleNavigate('home')} />
-            <p className="v6-footer-text">
-              Connecter les territoires. Transformer les vies. Infrastructure numérique territoriale panafricaine, déployée à partir de la Préfecture de Danyi (Togo).
-            </p>
+            <p className="v6-footer-text">{copy.footerTagline}</p>
           </div>
 
           <div>
@@ -304,7 +367,7 @@ export function App() {
         </div>
         <div className="v6-container v6-footer-bottom">
           <span>© 2026 NENYO — Tous droits réservés. Propriété d’HorizonXpert.</span>
-          <span>Architecture territoriale fédérée · Version 6.1</span>
+          <span>Architecture territoriale fédérée · Version 6.2</span>
         </div>
       </footer>
 
@@ -316,7 +379,7 @@ export function App() {
           onClick={() => handleNavigate('home')}
         >
           <Home size={19} />
-          <span>Accueil</span>
+          <span>{copy.navHome}</span>
         </button>
         <button
           type="button"
@@ -324,7 +387,7 @@ export function App() {
           onClick={() => handleNavigate('territories', 'overview')}
         >
           <Compass size={19} />
-          <span>Explorer</span>
+          <span>{copy.navTerritories}</span>
         </button>
         <button
           type="button"
@@ -332,7 +395,7 @@ export function App() {
           onClick={() => handleNavigate('economy', 'market')}
         >
           <ShoppingBag size={19} />
-          <span>Marché</span>
+          <span>{copy.navMarket}</span>
         </button>
         <button
           type="button"
@@ -340,7 +403,7 @@ export function App() {
           onClick={() => handleNavigate('projects', 'projects')}
         >
           <FolderKanban size={19} />
-          <span>Projets</span>
+          <span>{copy.navProjects}</span>
         </button>
         <button
           type="button"
@@ -348,7 +411,7 @@ export function App() {
           onClick={() => handleNavigate('account', 'account')}
         >
           {section === 'governance' ? <BarChart3 size={19} /> : <User size={19} />}
-          <span>Compte</span>
+          <span>{copy.navAccount}</span>
         </button>
       </nav>
 

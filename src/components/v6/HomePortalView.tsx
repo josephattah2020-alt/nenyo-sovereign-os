@@ -20,10 +20,12 @@ import {
   INFRASTRUCTURE_ASSETS,
   PUBLIC_SERVICES_CATALOG,
 } from '../../data/nenyoCanonicalData';
+import { AppLang, UI_COPY } from '../../services/i18n';
 import { AdministrativeUnit, AppSection, EconomyListing, ProjectRecord } from '../../types/nenyo';
 import { StatusBadge } from './StatusBadge';
 
 interface Props {
+  lang: AppLang;
   activeUnit: AdministrativeUnit;
   liteMode: boolean;
   searchQuery: string;
@@ -36,6 +38,7 @@ interface Props {
 }
 
 export const HomePortalView: React.FC<Props> = ({
+  lang,
   activeUnit,
   liteMode,
   searchQuery,
@@ -46,6 +49,7 @@ export const HomePortalView: React.FC<Props> = ({
   onSelectUnit,
   onOpenTerritoryPicker,
 }) => {
+  const copy = UI_COPY[lang];
   const q = searchQuery.trim().toLowerCase();
 
   const searchResults = useMemo(() => {
@@ -92,57 +96,57 @@ export const HomePortalView: React.FC<Props> = ({
     action: () => void;
   }> = [
     {
-      title: 'Explorer les territoires',
-      subtitle: 'Carte, communes, cantons & villages',
+      title: lang === 'en' ? 'Explore territories' : 'Explorer les territoires',
+      subtitle: lang === 'en' ? 'Map, communes, cantons & villages' : 'Carte, communes, cantons & villages',
       icon: <Compass size={20} />,
       accent: 'violet',
       action: () => onNavigate('territories', 'overview'),
     },
     {
-      title: 'Projets & contributions',
-      subtitle: 'Cycle de vie transparent & preuves',
+      title: lang === 'en' ? 'Projects & funding' : 'Projets & contributions',
+      subtitle: lang === 'en' ? 'Transparent lifecycle & proofs' : 'Cycle de vie transparent & preuves',
       icon: <HeartHandshake size={20} />,
       accent: 'orange',
       action: () => onNavigate('projects', 'projects'),
     },
     {
-      title: 'Marché & services',
-      subtitle: 'Produits locaux, artisans & tourisme',
+      title: lang === 'en' ? 'Market & services' : 'Marché & services',
+      subtitle: lang === 'en' ? 'Local goods, artisans & tourism' : 'Produits locaux, artisans & tourisme',
       icon: <ShoppingBag size={20} />,
       accent: 'green',
       action: () => onNavigate('economy', 'market'),
     },
     {
-      title: 'Infrastructures',
-      subtitle: 'Passeports QR & signalements terrain',
+      title: lang === 'en' ? 'Infrastructures' : 'Infrastructures',
+      subtitle: lang === 'en' ? 'QR passports & field reports' : 'Passeports QR & signalements terrain',
       icon: <Wrench size={20} />,
       accent: 'violet',
       action: () => onNavigate('territories', 'infrastructures'),
     },
     {
-      title: 'Emploi & opportunités',
-      subtitle: 'Recrutements & appels à partenaires',
+      title: lang === 'en' ? 'Jobs & opportunities' : 'Emploi & opportunités',
+      subtitle: lang === 'en' ? 'Hiring & partner calls' : 'Recrutements & appels à partenaires',
       icon: <Briefcase size={20} />,
       accent: 'orange',
       action: () => onNavigate('economy', 'jobs'),
     },
     {
-      title: 'Communauté & diaspora',
-      subtitle: 'Fil local, entraide & affiliations',
+      title: lang === 'en' ? 'Community & diaspora' : 'Communauté & diaspora',
+      subtitle: lang === 'en' ? 'Local feed, mutual aid & links' : 'Fil local, entraide & affiliations',
       icon: <Users size={20} />,
       accent: 'green',
       action: () => onNavigate('account', 'community'),
     },
     {
-      title: 'Services publics',
-      subtitle: 'Mairies, santé, écoles & horaires',
+      title: lang === 'en' ? 'Public services' : 'Services publics',
+      subtitle: lang === 'en' ? 'Town halls, health, schools' : 'Mairies, santé, écoles & horaires',
       icon: <Building2 size={20} />,
       accent: 'violet',
       action: () => onNavigate('territories', 'services'),
     },
     {
-      title: 'Observatoire & données',
-      subtitle: 'Indicateurs sourcés & Open Data',
+      title: lang === 'en' ? 'Observatory & data' : 'Observatoire & données',
+      subtitle: lang === 'en' ? 'Sourced KPIs, SoD & Open Data' : 'Indicateurs sourcés, SoD & Open Data',
       icon: <BarChart3 size={20} />,
       accent: 'green',
       action: () => onNavigate('governance', 'observatory'),
@@ -166,14 +170,11 @@ export const HomePortalView: React.FC<Props> = ({
             <MapPin size={14} />
             <span>{activeUnit.name}</span>
             <span className="v6-chip-sep">·</span>
-            <span>Changer</span>
+            <span>{lang === 'en' ? 'Switch' : 'Changer'}</span>
           </button>
 
-          <h1 className="v6-hero-title">Connecter les territoires. Transformer les vies.</h1>
-          <p className="v6-hero-subtitle">
-            L’infrastructure numérique territoriale africaine qui relie habitants, diaspora,
-            entreprises, projets et collectivités — à commencer par la Préfecture de Danyi.
-          </p>
+          <h1 className="v6-hero-title">{copy.heroTitle}</h1>
+          <p className="v6-hero-subtitle">{copy.heroSubtitle}</p>
 
           {/* BARRE DE RECHERCHE GLOBALE */}
           <div className="v6-search-bar" role="search">
@@ -182,7 +183,7 @@ export const HomePortalView: React.FC<Props> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Rechercher un territoire, un projet, une mairie, un service..."
+              placeholder={copy.searchPlaceholder}
               aria-label="Rechercher sur NENYO"
             />
             {searchQuery && (
@@ -192,7 +193,7 @@ export const HomePortalView: React.FC<Props> = ({
                 onClick={() => onSearchChange('')}
                 aria-label="Effacer la recherche"
               >
-                Effacer
+                {lang === 'en' ? 'Clear' : 'Effacer'}
               </button>
             )}
           </div>
@@ -203,7 +204,7 @@ export const HomePortalView: React.FC<Props> = ({
               className="btn-primary"
               onClick={() => onNavigate('territories', 'overview')}
             >
-              Explorer {activeUnit.name}
+              {copy.exploreBtn} {activeUnit.name}
               <ArrowRight size={16} />
             </button>
             <button
@@ -212,7 +213,7 @@ export const HomePortalView: React.FC<Props> = ({
               onClick={() => onNavigate('projects', 'projects')}
             >
               <FolderKanban size={16} />
-              Voir les projets
+              {copy.projectsBtn}
             </button>
           </div>
         </div>
@@ -224,7 +225,7 @@ export const HomePortalView: React.FC<Props> = ({
           <div className="v6-section-head">
             <div>
               <h2>Résultats pour « {searchQuery} »</h2>
-              <p className="v6-muted">{searchResults.total} résultat(s) trouvé(s) dans l’écosystème</p>
+              <p className="v6-muted">{searchResults.total} résultat(s) trouvé(s)</p>
             </div>
           </div>
 
@@ -302,12 +303,12 @@ export const HomePortalView: React.FC<Props> = ({
         </section>
       )}
 
-      {/* ACCÈS PAR BESOINS (8 CARTES PROPRES) */}
+      {/* ACCÈS PAR BESOINS */}
       <section>
         <div className="v6-section-head">
           <div>
-            <h2>Que souhaitez-vous faire ?</h2>
-            <p className="v6-muted">Accès direct aux services de votre territoire, sans complexité technique.</p>
+            <h2>{copy.needsTitle}</h2>
+            <p className="v6-muted">{copy.needsSubtitle}</p>
           </div>
         </div>
         <div className="v6-needs-grid">
@@ -323,7 +324,7 @@ export const HomePortalView: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* FOCUS TERRITOIRE PILOTE : DANYI (2 COMMUNES, 6 CANTONS) */}
+      {/* FOCUS TERRITOIRE PILOTE : DANYI */}
       <section className="v6-split-section">
         <div className="v6-card">
           <div className="v6-card-top">
@@ -385,7 +386,7 @@ export const HomePortalView: React.FC<Props> = ({
               </div>
               <div>
                 <span className="v6-meta-label">Encaissé vérifié PSP</span>
-                <strong>0 {featuredProject.currency}</strong>
+                <strong>{featuredProject.mobilizedAmount.toLocaleString('fr-FR')} {featuredProject.currency}</strong>
               </div>
             </div>
             <button
@@ -400,7 +401,7 @@ export const HomePortalView: React.FC<Props> = ({
         )}
       </section>
 
-      {/* EXPANSION PANAFRICAINE INTERACTIVE (TOUS LES PAYS CLIQUABLES) */}
+      {/* EXPANSION PANAFRICAINE INTERACTIVE */}
       <section className="v6-card">
         <div className="v6-section-head">
           <div>
