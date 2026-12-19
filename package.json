@@ -1,9 +1,9 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "5.2.0",
+  "version": "6.0.0",
   "type": "module",
-  "description": "NENYO V4.0 — Continental Sovereign Territorial Ecosystem (Danyi-First ltree, Multi-Level Admin Portals, Alibaba-Grade B2B/B2C Marketplace with RFQ & Seller Center, X-Road Gov Interop Hub, 3-Node Proof-of-Impact, Yield Oracle)",
+  "description": "NENYO V6.0 — Infrastructure Numérique Territoriale Panafricaine (Propriété d'HorizonXpert). Architecture fédérée, pilote Préfecture de Danyi (Togo), sécurité RLS, paiements PSP conformes et expérience mobile-first.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

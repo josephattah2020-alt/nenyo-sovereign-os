@@ -1,12 +1,12 @@
 import { SyncQueueItem } from '../types/nenyo';
 
-const DB_NAME = 'nenyo_sovereign_idb_v2';
-const STORE_QUEUE = 'sync_queue';
+const DB_NAME = 'nenyo_v6_sync_db';
+const STORE_QUEUE = 'sync_queue_v6';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB unavailable'));
+      reject(new Error('IndexedDB indisponible'));
       return;
     }
     const req = indexedDB.open(DB_NAME, 1);
@@ -21,19 +21,33 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
+export function generateIdempotencyKey(prefix: string): string {
+  const rand =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return `${prefix}_${rand}`;
+}
+
 export async function enqueueOfflineMutation(
   entity: string,
-  action: string,
-  payload: Record<string, unknown>
+  action: 'INSERT' | 'UPDATE',
+  payload: Record<string, unknown>,
+  clientVersion = 1
 ): Promise<SyncQueueItem> {
+  const idempotencyKey = generateIdempotencyKey(entity);
   const item: SyncQueueItem = {
-    id: `sync-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    id: `op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    idempotencyKey,
     entity,
     action,
-    payload,
+    clientVersion,
+    payload: { ...payload, idempotency_key: idempotencyKey, client_version: clientVersion },
     createdAt: new Date().toISOString(),
-    synced: false,
+    status: 'queued',
+    retryCount: 0,
   };
+
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
@@ -43,18 +57,18 @@ export async function enqueueOfflineMutation(
       tx.onerror = () => reject(tx.error);
     });
   } catch {
-    // Graceful degradation
+    // Dégradation silencieuse si IndexedDB est bloqué (navigation privée)
   }
   return item;
 }
 
-export async function listPendingMutations(): Promise<SyncQueueItem[]> {
+export async function listQueueItems(): Promise<SyncQueueItem[]> {
   try {
     const db = await openDb();
     return await new Promise<SyncQueueItem[]>((resolve, reject) => {
       const tx = db.transaction(STORE_QUEUE, 'readonly');
       const req = tx.objectStore(STORE_QUEUE).getAll();
-      req.onsuccess = () => resolve((req.result as SyncQueueItem[]).filter((i) => !i.synced));
+      req.onsuccess = () => resolve((req.result as SyncQueueItem[]) || []);
       req.onerror = () => reject(req.error);
     });
   } catch {
@@ -62,12 +76,12 @@ export async function listPendingMutations(): Promise<SyncQueueItem[]> {
   }
 }
 
-export async function clearSyncedQueue(): Promise<void> {
+export async function updateQueueItem(item: SyncQueueItem): Promise<void> {
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_QUEUE, 'readwrite');
-      tx.objectStore(STORE_QUEUE).clear();
+      tx.objectStore(STORE_QUEUE).put(item);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });

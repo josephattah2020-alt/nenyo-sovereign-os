@@ -1,11 +1,11 @@
-// NENYO V4.0 — Edge API Gateway (Supabase / Deno)
-// Gère l'interopérabilité X-Road, la validation ABAC ltree, les RFQ B2B et le Trade Assurance Escrow.
+// NENYO V6.0 — Edge API Gateway (Propriété d'HorizonXpert)
+// Exige un jeton Bearer authentifié et ne simule jamais une vérification institutionnelle.
 
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-nenyo-scope-ltree',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, idempotency-key',
 };
 
 serve(async (req: Request) => {
@@ -15,48 +15,55 @@ serve(async (req: Request) => {
 
   try {
     const url = new URL(req.url);
-    const scopeLtree = req.headers.get('x-nenyo-scope-ltree') || 'af.wa.tg.plateaux.danyi';
 
     if (url.pathname.endsWith('/health')) {
       return new Response(
         JSON.stringify({
-          service: 'nenyo-api-gateway-v4',
+          service: 'nenyo-api-gateway',
+          version: '6.0.0',
           status: 'OPERATIONAL',
-          cell: 'cell-wa-tg-01',
-          scopeLtree,
           timestamp: new Date().toISOString(),
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    const authHeader = req.headers.get('authorization') || '';
+    if (!authHeader.startsWith('Bearer ') || authHeader.length < 24) {
+      return new Response(
+        JSON.stringify({ error: 'UNAUTHORIZED', message: 'Jeton Bearer requis côté serveur.' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     if (req.method === 'POST' && url.pathname.endsWith('/xroad/verify')) {
-      const body = await req.json();
-      const { connectorId, identifier } = body as { connectorId?: string; identifier?: string };
+      const body = (await req.json()) as { connectorId?: string; identifier?: string };
+      // Aucun connecteur gouvernemental officiel n'est simulé : retourne NON_VERIFIE tant qu'un accord institutionnel n'est pas configuré.
       return new Response(
         JSON.stringify({
-          ok: true,
-          connectorId: connectorId || 'gov-tg-otr',
-          identifier: identifier || 'TG-NIF-100084921',
-          verified: true,
-          protocol: 'X-Road / REST OAuth2',
-          scopeLtree,
+          ok: false,
+          verified: false,
+          status: 'NON_VERIFIE',
+          connectorId: body.connectorId || null,
+          identifier: body.identifier || null,
+          reason:
+            "Aucun connecteur institutionnel officiel n'est configuré sur cet environnement. Une convention d'interopérabilité signée est requise.",
           checkedAt: new Date().toISOString(),
         }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 501, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     return new Response(
       JSON.stringify({
-        service: 'NENYO Sovereign API Gateway V4.0',
+        service: 'NENYO API Gateway',
+        version: '6.0.0',
         endpoints: ['/health', '/xroad/verify'],
-        scopeLtree,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (err) {
-    return new Response(JSON.stringify({ error: String(err) }), {
+    return new Response(JSON.stringify({ error: 'INTERNAL_ERROR', detail: String(err) }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

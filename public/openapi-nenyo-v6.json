@@ -1,0 +1,76 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NENYO Territorial Operating System API",
+    "version": "6.0.0",
+    "description": "Contrat API officiel de NENYO V6.0 (Propriété d'HorizonXpert). Couvre le référentiel territorial canonique, les comptes, les projets, les paiements PSP idempotents, les infrastructures, les signalements hors-ligne et l'Open Data."
+  },
+  "servers": [
+    {
+      "url": "https://api.nenyo.africa/v6",
+      "description": "Serveur de production cible"
+    }
+  ],
+  "paths": {
+    "/territories/countries": {
+      "get": {
+        "summary": "Lister les configurations pays actives",
+        "responses": { "200": { "description": "Liste des pays configurés" } }
+      }
+    },
+    "/territories/units/{unitId}": {
+      "get": {
+        "summary": "Consulter une unité administrative canonique et ses subdivisions",
+        "responses": { "200": { "description": "Fiche territoriale avec provenance explicite" } }
+      }
+    },
+    "/projects": {
+      "get": {
+        "summary": "Lister les projets territoriaux par unité administrative et statut",
+        "responses": { "200": { "description": "Catalogue des projets" } }
+      }
+    },
+    "/payments/intents": {
+      "post": {
+        "summary": "Créer une intention de paiement PSP (Idempotency-Key obligatoire)",
+        "responses": {
+          "201": { "description": "Intention créée en statut EN_ATTENTE_PSP" },
+          "400": { "description": "Clé d'idempotence manquante" }
+        }
+      }
+    },
+    "/payments/webhooks/{provider}": {
+      "post": {
+        "summary": "Réceptionner et vérifier un webhook signé d'un opérateur de paiement agréé",
+        "responses": {
+          "200": { "description": "Événement comptabilisé de manière idempotente" },
+          "401": { "description": "Signature PSP invalide ou absente" }
+        }
+      }
+    },
+    "/infrastructures": {
+      "get": {
+        "summary": "Consulter les passeports d'infrastructures (JSON / GeoJSON)",
+        "responses": { "200": { "description": "Liste des équipements géolocalisés" } }
+      }
+    },
+    "/civic/reports": {
+      "post": {
+        "summary": "Soumettre un signalement terrain idempotent (compatible file hors-ligne)",
+        "responses": {
+          "201": { "description": "Signalement enregistré en statut Déclaré" },
+          "409": { "description": "Conflit de version détecté" }
+        }
+      }
+    },
+    "/xroad/verify": {
+      "post": {
+        "summary": "Vérification institutionnelle via connecteur conventionné (retourne NON_VERIFIE tant que non activé)",
+        "responses": {
+          "200": { "description": "Résultat de vérification officielle" },
+          "501": { "description": "Connecteur institutionnel non configuré" }
+        }
+      }
+    }
+  }
+}

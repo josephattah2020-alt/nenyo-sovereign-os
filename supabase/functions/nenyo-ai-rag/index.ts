@@ -1,13 +1,18 @@
-// Edge Function Template — NENYO Intelligence Layer (RAG Territorial connecté à PostgreSQL)
+// NENYO V6.0 — Service RAG Territorial (Propriété d'HorizonXpert)
+// Ne renvoie jamais de réponse IA simulée lorsque le moteur vectoriel/LLM n'est pas configuré.
+
 export default async function handler(req: Request): Promise<Response> {
-  const { question, territory, metrics } = await req.json();
-  // Brancher ici votre clé GEMINI_API_KEY ou LLM souverain auto-hébergé (Ollama / vLLM)
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'METHOD_NOT_ALLOWED' }), { status: 405 });
+  }
+
   return new Response(
     JSON.stringify({
-      territory,
-      question,
-      answer: `Synthèse IA Souveraine (${territory}) : données analysées (${JSON.stringify(metrics || {})}). Connectez GEMINI_API_KEY dans les secrets Edge pour l'inférence générative complète.`,
+      status: 'NOT_CONFIGURED',
+      message:
+        "Le moteur RAG territorial (index documentaire + clé LLM souveraine) n'est pas encore activé sur cet environnement.",
+      sources: [],
     }),
-    { headers: { 'Content-Type': 'application/json' } }
+    { status: 503, headers: { 'Content-Type': 'application/json' } }
   );
 }

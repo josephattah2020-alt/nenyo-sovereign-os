@@ -1,29 +1,35 @@
-# NENYO Sovereign Territorial OS — V3.0 (« Danyi-First & Ossature Territoriale Universelle »)
+# NENYO V6.0 — Infrastructure Numérique Territoriale Panafricaine
 
-Infrastructure numérique territoriale souveraine africaine, focalisée à 100 % sur la **Préfecture de Danyi (Togo)** pour son déploiement opérationnel immédiat et conçue sur une **ossature territoriale polymorphe** (`territory_schemas` + `territory_nodes` `ltree` + `territory_closure` + Architecture Cell-Based) permettant l'extension progressive sans friction :
+> **Connecter les territoires. Transformer les vies.**  
+> **Propriété intellectuelle** : HorizonXpert  
+> **Version** : `6.0.0`
 
-1. **Phase 1A (`ACTIVE`) — Préfecture de Danyi (Togo)** :
-   - **Commune Danyi 1** (Chef-lieu : **Danyi-Apéyémé**) → 3 Cantons : **Atigba**, **Yikpa**, **Kakpa** (49 villages).
-   - **Commune Danyi 2** (Chef-lieu : **Danyi-Elavagnon**) → 3 Cantons : **Danyi-Elavagnon**, **Ahlon**, **Danyi-Kpéto-Evita** (incluant **Danyi-Wétropé**).
-2. **Phase 1B (`STAGING`) — Région des Plateaux** (12 Préfectures).
-3. **Phase 2 (`PLANNED`) — Togo National** (5 Régions, 39 Préfectures, 117 Communes).
-4. **Phase 3 (`PILOT`) — Afrique de l'Ouest** (**Mali** : 19 Régions, 156 Cercles, 703 Communes ; Bénin, Ghana, Côte d'Ivoire, Sénégal).
-5. **Phase 4 — Fédération Continentale ZLECAf (54 pays)**.
+NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
-## Innovations & Modules Intégrés (V3.0)
-- **Navigateur Territorial Polymorphe (`TerritorialNavigator`)** : drill-down hiérarchique, routes de sous-sites (`/tg/plateaux/danyi/danyi-2/elavagnon/wetrope`), chemins `ltree`, agrégation ascendante automatique et activation en 1 clic.
-- **Proof-of-Impact 3 Nœuds Indépendants** : SHA-256 + ECDSA P-256 + consensus **NENYO • Université de Lomé • Préfecture de Danyi**.
-- **Wallet 12 Rails & Grand-Livre Escrow en Partie Double** : Mixx by Yas (Tmoney), Moov Money (Flooz), MTN MoMo, Orange Money, Wave, Airtel Money, M-Pesa, PAPSS, Onafriq, Stripe, PayPal, Wise.
-- **Marketplace B2C & B2B + Facturation NIF/RCCM/QR + Logistique** : tarification MOQ dégressive, factures fiscales signées SHA-256 + QR, suivi transporteurs (Moto-Cargo locale, Bus Plateaux–Lomé, DHL Express, FedEx).
-- **Yield Oracle IA** : Sentinel-2 NDVI/SWI + IoT sol + Météo ACMAD + prédiction rendement J+90 & prix optimal bord-champ.
-- **Trust Score Généalogique (0–100)** : Arbre validé (20 pts) + Ancrage village (30 pts) + Validation Chef de Canton (50 pts) pilotant les taux de micro-crédit (`1,0 % / 1,5 % / 2,0 %`).
-- **18 Rôles RBAC + ABAC `ltree`, Conformité IPDCP / CNPD Togo (Loi n° 2019-014), Gamification des 6 Cantons & Mode Hors-Ligne IndexedDB + USSD `*855#`**.
+## Ce que corrige la refonte V6.0
 
-## Déploiement Cloudflare Workers
-`public/_redirects` a été supprimé (cause de l'erreur `Infinite loop detected`). Le routage SPA est géré nativement par `wrangler.jsonc` (`not_found_handling: "single-page-application"`).
+1. **UX/UI Application-First (Mobile & Desktop)** :
+   - Header 1 ligne compact sans débordement horizontal (`overflow-x: hidden`), sélecteur de territoire en modal propre, barre mobile basse 5 onglets.
+   - Accueil centré sur les besoins utilisateurs (recherche globale temps réel + 8 accès directs) plutôt qu'une brochure statique.
+   - Suppression totale du jargon interne en façade publique (`V4.0`, `V5.2TOS`, `P0/P1/P2`, `Sync: 0`, sélecteur `N1–N4`).
+2. **Sécurité & Authentification réelles** :
+   - Suppression de l'identité privilégiée `Préfet` pré-connectée par défaut et du changement de rôle libre.
+   - Authentification via **Supabase Auth** (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`) avec rôle lu uniquement depuis les `app_metadata` signées côté serveur.
+3. **Paiements & Conformité financière** :
+   - Aucune contribution n'est créditée depuis le navigateur. Chaque demande crée un `PaymentIntent` avec `Idempotency-Key` en attente de webhook signé PSP (`mobile-money-webhook`).
+   - Le suivi financier est strictement non-dépositaire ; la généalogie est facultative, privée et indépendante de tout service financier.
+4. **Données honnêtes & SQL RLS complet** :
+   - Migration `006_nenyo_v6_canonical_hardening.sql` : RLS activé sur 100 % des tables sensibles, suppression de `USING (TRUE)` sur les RFQ B2B, provenance explicite (`Officiel`, `Vérifié`, `Déclaré`, `Estimé`, `Démonstration`).
+   - File hors-ligne transactionnelle (`src/services/offlineSyncEngine.ts`) avec `idempotencyKey` et gestion des conflits (`409`).
+
+## Démarrage & Build
 
 ```bash
 npm install
 npm run build
-npx wrangler deploy
 ```
+
+## Variables d'environnement (optionnelles pour activer le backend Supabase)
+
+- `VITE_SUPABASE_URL` : URL de votre projet Supabase
+- `VITE_SUPABASE_ANON_KEY` : Clé publique anonyme Supabase
