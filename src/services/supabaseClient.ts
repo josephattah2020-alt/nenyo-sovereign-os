@@ -424,3 +424,163 @@ export async function flushOfflineQueue(): Promise<{
     message: `${synced} synchronisée(s), ${conflicts} conflit(s), ${remaining} en attente.`,
   };
 }
+
+// ============================================================================
+// NENYO V8.1 — PERSISTANCE TEMPS RÉEL SUPABASE (TABLES V6.4 & V7.0)
+// Envoie apikey uniquement (compatible sb_publishable_*), + Bearer si connecté.
+// ============================================================================
+
+function buildRestHeaders(includeWrite = false): Record<string, string> | null {
+  const cfg = getCloudRuntime();
+  if (!cfg.configured) return null;
+  const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+  return {
+    apikey: cfg.supabaseAnonKey,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    'Content-Type': 'application/json',
+    ...(includeWrite ? { Prefer: 'return=minimal' } : {}),
+  };
+}
+
+export async function fetchExtendedTerritorialState(): Promise<{
+  unitThemes: Record<string, { portalTheme?: Record<string, unknown>; featureFlags?: Record<string, boolean>; historyText?: string }>;
+  needs: Array<{
+    id: string;
+    unitId: string;
+    relatedUnitIds?: string[];
+    requesterName: string;
+    requesterType: 'cooperative' | 'commune' | 'association' | 'entreprise' | 'citoyen';
+    category: 'equipement' | 'financement' | 'expertise' | 'partenariat' | 'infrastructure' | 'foncier';
+    title: string;
+    description: string;
+    budgetRange?: string;
+    urgency: 'normale' | 'prioritaire' | 'urgente';
+    createdAt: string;
+    status: 'ouvert' | 'en_mise_en_relation' | 'resolu';
+  }>;
+  events: Array<{
+    id: string;
+    unitId: string;
+    relatedUnitIds?: string[];
+    title: string;
+    category: 'reunion' | 'festival' | 'formation' | 'diaspora' | 'sport' | 'ceremonie';
+    dateLabel: string;
+    location: string;
+    organizer: string;
+    summary: string;
+    attendeesCount: number;
+    provenanceStatus: 'official' | 'verified' | 'pending_verification' | 'declared' | 'estimated' | 'demo';
+  }>;
+  media: Array<{
+    id: string;
+    unitId: string;
+    relatedUnitIds?: string[];
+    title: string;
+    mediaType: 'article' | 'webradio' | 'podcast' | 'webtv' | 'archive';
+    editorialSource: 'officiel' | 'journalistique' | 'communautaire';
+    authorOrStation: string;
+    publishedAt: string;
+    durationOrReadTime: string;
+    summary: string;
+  }>;
+} | null> {
+  const cfg = getCloudRuntime();
+  const headers = buildRestHeaders(false);
+  if (!cfg.configured || !headers) return null;
+
+  try {
+    const [uRes, nRes, eRes, mRes] = await Promise.all([
+      fetch(`${cfg.supabaseUrl}/rest/v1/administrative_units?select=id,portal_theme,feature_flags,history_text&limit=100`, { headers }),
+      fetch(`${cfg.supabaseUrl}/rest/v1/territorial_needs?select=*&order=created_at.desc&limit=40`, { headers }),
+      fetch(`${cfg.supabaseUrl}/rest/v1/territorial_events?select=*&order=created_at.desc&limit=40`, { headers }),
+      fetch(`${cfg.supabaseUrl}/rest/v1/territorial_media?select=*&order=created_at.desc&limit=40`, { headers }),
+    ]);
+
+    const unitThemes: Record<string, { portalTheme?: Record<string, unknown>; featureFlags?: Record<string, boolean>; historyText?: string }> = {};
+    if (uRes.ok) {
+      const rows = (await uRes.json()) as Array<Record<string, unknown>>;
+      for (const r of rows) {
+        if (r.id) {
+          unitThemes[String(r.id)] = {
+            portalTheme: (r.portal_theme as Record<string, unknown>) || undefined,
+            featureFlags: (r.feature_flags as Record<string, boolean>) || undefined,
+            historyText: r.history_text ? String(r.history_text) : undefined,
+          };
+        }
+      }
+    }
+
+    const needs = nRes.ok
+      ? ((await nRes.json()) as Array<Record<string, unknown>>).map((r) => ({
+          id: String(r.id),
+          unitId: String(r.unit_id),
+          relatedUnitIds: Array.isArray(r.related_unit_ids) ? (r.related_unit_ids as string[]) : [],
+          requesterName: String(r.requester_name || 'Acteur local'),
+          requesterType: (r.requester_type as 'cooperative' | 'commune' | 'association' | 'entreprise' | 'citoyen') || 'cooperative',
+          category: (r.category as 'equipement' | 'financement' | 'expertise' | 'partenariat' | 'infrastructure' | 'foncier') || 'equipement',
+          title: String(r.title || ''),
+          description: String(r.description || ''),
+          budgetRange: r.budget_range ? String(r.budget_range) : undefined,
+          urgency: (r.urgency as 'normale' | 'prioritaire' | 'urgente') || 'prioritaire',
+          createdAt: String(r.created_at || new Date().toISOString()).slice(0, 10),
+          status: (r.status as 'ouvert' | 'en_mise_en_relation' | 'resolu') || 'ouvert',
+        }))
+      : [];
+
+    const events = eRes.ok
+      ? ((await eRes.json()) as Array<Record<string, unknown>>).map((r) => ({
+          id: String(r.id),
+          unitId: String(r.unit_id),
+          relatedUnitIds: Array.isArray(r.related_unit_ids) ? (r.related_unit_ids as string[]) : [],
+          title: String(r.title || ''),
+          category: (r.category as 'reunion' | 'festival' | 'formation' | 'diaspora' | 'sport' | 'ceremonie') || 'reunion',
+          dateLabel: String(r.date_label || ''),
+          location: String(r.location || ''),
+          organizer: String(r.organizer || ''),
+          summary: String(r.summary || ''),
+          attendeesCount: Number(r.attendees_count || 1),
+          provenanceStatus: (r.provenance_status as 'declared') || 'declared',
+        }))
+      : [];
+
+    const media = mRes.ok
+      ? ((await mRes.json()) as Array<Record<string, unknown>>).map((r) => ({
+          id: String(r.id),
+          unitId: String(r.unit_id),
+          relatedUnitIds: Array.isArray(r.related_unit_ids) ? (r.related_unit_ids as string[]) : [],
+          title: String(r.title || ''),
+          mediaType: (r.media_type as 'article' | 'webradio' | 'podcast' | 'webtv' | 'archive') || 'article',
+          editorialSource: (r.editorial_source as 'officiel' | 'journalistique' | 'communautaire') || 'communautaire',
+          authorOrStation: String(r.author_or_station || ''),
+          publishedAt: String(r.created_at || new Date().toISOString()).slice(0, 10),
+          durationOrReadTime: r.duration_or_read_time ? String(r.duration_or_read_time) : '3 min',
+          summary: String(r.summary || ''),
+        }))
+      : [];
+
+    return { unitThemes, needs, events, media };
+  } catch {
+    return null;
+  }
+}
+
+export async function persistToSupabaseTable(
+  table: string,
+  payload: Record<string, unknown>,
+  method: 'POST' | 'PATCH' = 'POST',
+  filterQuery = ''
+): Promise<{ ok: boolean; status?: number }> {
+  const cfg = getCloudRuntime();
+  const headers = buildRestHeaders(true);
+  if (!cfg.configured || !headers) return { ok: false };
+  try {
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/${table}${filterQuery}`, {
+      method,
+      headers,
+      body: JSON.stringify(payload),
+    });
+    return { ok: res.ok, status: res.status };
+  } catch {
+    return { ok: false };
+  }
+}

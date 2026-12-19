@@ -15,7 +15,12 @@ import {
   ChevronRight,
   Compass,
   FolderKanban,
+  FileText,
+  GraduationCap,
+  HeartPulse,
   Globe,
+  Mic,
+  Quote,
   Landmark,
   Layers,
   MapPin,
@@ -425,6 +430,58 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
 
   const qrAsset = qrModalAssetId ? INFRASTRUCTURE_ASSETS.find((a) => a.id === qrModalAssetId) : null;
 
+  const levelEditorial = useMemo(() => {
+    const code = activeUnit.levelCode;
+    if (code === 'prefecture') {
+      return {
+        authorityRole: 'Mot de l’Autorité Préfectorale',
+        authorityBadge: 'Portail Officiel Préfectoral',
+        authorityQuote:
+          `Bienvenue sur le portail numérique officiel de la ${activeUnit.name}. Cet espace fédère nos communes, cantons et villages autour de la transparence des projets, de l’attractivité économique et du lien permanent avec notre diaspora.`,
+        primaryCta: { label: 'Proposer un Projet Préfectoral', action: 'projects' as const },
+        secondaryCta: { label: 'Demander un Document / Service', action: 'services' as const },
+      };
+    }
+    if (code === 'commune') {
+      return {
+        authorityRole: 'Mot de la Mairie & du Conseil Municipal',
+        authorityBadge: 'Portail Officiel Communal',
+        authorityQuote:
+          `La ${activeUnit.name} met le numérique au service de chaque citoyen : suivi public des chantiers, démarches de proximité, valorisation de nos cantons et accueil des investisseurs locaux et internationaux.`,
+        primaryCta: { label: 'Proposer un Projet Communal', action: 'projects' as const },
+        secondaryCta: { label: 'Services Mairie & État Civil', action: 'services' as const },
+      };
+    }
+    if (code === 'canton') {
+      return {
+        authorityRole: 'Mot de la Chefferie Cantonale',
+        authorityBadge: 'Portail Cantonal & Traditionnel',
+        authorityQuote:
+          `Au cœur du ${activeUnit.name}, nos villages unissent traditions, agriculture et solidarité. Chaque initiative publiée ici est traçable et ouverte à la mobilisation de nos ressortissants partout dans le monde.`,
+        primaryCta: { label: 'Soutenir les Projets du Canton', action: 'projects' as const },
+        secondaryCta: { label: 'Coopératives & Produits Locaux', action: 'economy' as const },
+      };
+    }
+    if (code === 'village') {
+      return {
+        authorityRole: 'Mot du Chef de Village & du CVD',
+        authorityBadge: 'Vitrine Officielle de Localité',
+        authorityQuote:
+          `Unis pour le développement de ${activeUnit.name} : suivez nos cagnottes transparentes avec preuves terrain, découvrez nos producteurs locaux et restez reliés à vos familles et à notre communauté.`,
+        primaryCta: { label: 'Contribuer aux Projets du Village', action: 'projects' as const },
+        secondaryCta: { label: 'Marketplace du Village (B2C/B2B)', action: 'economy' as const },
+      };
+    }
+    return {
+      authorityRole: `Vision & Gouvernance — ${activeUnit.name}`,
+      authorityBadge: `Portail Territorial · ${activeUnit.levelLabel}`,
+      authorityQuote:
+        `${activeUnit.name} fédère ses territoires rattachés au sein de l’infrastructure souveraine NENYO : données vérifiées, opportunités d’investissement, marchés B2B et transparence des projets.`,
+      primaryCta: { label: 'Dossier Investisseur & Projets', action: 'invest' as const },
+      secondaryCta: { label: 'Marchés & Économie (8 Marketplaces)', action: 'economy' as const },
+    };
+  }, [activeUnit]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* BARRE DE RETOUR + SÉLECTEUR RAPIDE 4 NIVEAUX + FIL D'ARIANE */}
@@ -807,136 +864,322 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         />
       )}
 
-      {/* ONGLET 1 : DÉCOUVRIR, HISTOIRE & CARTE */}
+      {/* ONGLET 1 : VITRINE PRESTIGE DU SOUS-SITE (V8.3) */}
       {subTab === 'overview' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* VITRINE 2 COLONNES (FIDÈLE À LA MAQUETTE : À PROPOS + GALERIE | CHIFFRES CLÉS 2x2) */}
-          <div className="v8-portal-split">
-            <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div className="v6-row-between">
-                <span className="v6-kicker" style={{ margin: 0 }}>À PROPOS DE {activeUnit.name.toUpperCase()}</span>
-                <StatusBadge status={activeUnit.provenance.status} title={activeUnit.provenance.source} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {/* 1. BARRE D'ACTIONS CITOYENNES & INSTITUTIONNELLES ADAPTÉE AU NIVEAU */}
+          <div className="v83-action-hero-row">
+            <button
+              type="button"
+              className="v83-big-cta v83-big-cta-orange"
+              onClick={() =>
+                levelEditorial.primaryCta.action === 'projects'
+                  ? onOpenProjectSection()
+                  : setSubTab(levelEditorial.primaryCta.action)
+              }
+            >
+              <FolderKanban size={20} />
+              <div>
+                <div className="v83-big-cta-title">{levelEditorial.primaryCta.label}</div>
+                <div className="v83-big-cta-sub">Suivi transparent · Preuves SHA-256</div>
               </div>
-              <p style={{ fontSize: '0.9rem', lineHeight: 1.65 }}>{activeUnit.summary}</p>
-              {resolved.history && (
-                <p className="v6-muted" style={{ fontSize: '0.84rem', lineHeight: 1.6 }}>{resolved.history}</p>
-              )}
-              {!liteMode && (
-                <div>
-                  <div className="v6-kicker" style={{ marginTop: 4 }}>GALERIE PHOTOS DU TERRITOIRE</div>
-                  <div className="v8-gallery-grid">
-                    {[
-                      {
-                        src: resolved.bannerUrl || '/images/danyi-hero-plateau.jpg',
-                        caption: activeUnit.name,
-                      },
-                      {
-                        src: '/images/danyi-village.jpg',
-                        caption: 'Cadre de vie & villages',
-                      },
-                      {
-                        src: '/images/danyi-marche.jpg',
-                        caption: 'Marchés & économie locale',
-                      },
-                    ].map((img) => (
-                      <div key={img.caption} className="v8-gallery-item">
-                        <img src={img.src} alt={img.caption} loading="lazy" />
-                        <div className="v8-gallery-caption">{img.caption}</div>
-                      </div>
-                    ))}
-                  </div>
+              <ChevronRight size={18} style={{ marginLeft: 'auto' }} />
+            </button>
+            <button
+              type="button"
+              className="v83-big-cta v83-big-cta-purple"
+              onClick={() =>
+                levelEditorial.secondaryCta.action === 'economy'
+                  ? onOpenEconomySection()
+                  : setSubTab(levelEditorial.secondaryCta.action)
+              }
+            >
+              {levelEditorial.secondaryCta.action === 'services' ? <FileText size={20} /> : <ShoppingBag size={20} />}
+              <div>
+                <div className="v83-big-cta-title">{levelEditorial.secondaryCta.label}</div>
+                <div className="v83-big-cta-sub">
+                  {levelEditorial.secondaryCta.action === 'services'
+                    ? 'État civil, rendez-vous & démarches'
+                    : 'Produits locaux, gros B2B & export'}
                 </div>
-              )}
+              </div>
+              <ChevronRight size={18} style={{ marginLeft: 'auto' }} />
+            </button>
+          </div>
+
+          {/* 2. ANNUAIRE RAPIDE 4 ICÔNES PRESTIGE */}
+          <div className="v83-directory-strip">
+            <button type="button" className="v83-dir-tile" onClick={() => setSubTab('infrastructures')}>
+              <span className="v83-dir-icon" style={{ background: 'rgba(91,45,142,0.12)', color: '#5B2D8E' }}>
+                <GraduationCap size={20} />
+              </span>
+              <strong>Écoles & Savoir</strong>
+              <span>Équipements & projets</span>
+            </button>
+            <button type="button" className="v83-dir-tile" onClick={() => setSubTab('services')}>
+              <span className="v83-dir-icon" style={{ background: 'rgba(220,38,38,0.12)', color: '#DC2626' }}>
+                <HeartPulse size={20} />
+              </span>
+              <strong>Santé & Soins</strong>
+              <span>USP, dispensaires & urgences</span>
+            </button>
+            <button type="button" className="v83-dir-tile" onClick={() => setSubTab('services')}>
+              <span className="v83-dir-icon" style={{ background: 'rgba(2,132,199,0.12)', color: '#0284C7' }}>
+                <Landmark size={20} />
+              </span>
+              <strong>Mairie & Services</strong>
+              <span>Démarches & annuaire</span>
+            </button>
+            <button type="button" className="v83-dir-tile" onClick={() => onOpenEconomySection()}>
+              <span className="v83-dir-icon" style={{ background: 'rgba(0,150,110,0.12)', color: '#00966E' }}>
+                <ShoppingBag size={20} />
+              </span>
+              <strong>Coopératives & Marché</strong>
+              <span>8 Marketplaces · B2B</span>
+            </button>
+          </div>
+
+          {/* 3. MOT DE L'AUTORITÉ LOCALE + QR CODE OFFICIEL DE LA VITRINE */}
+          <div className="v83-authority-grid">
+            <div className="v6-card v83-authority-card" style={{ borderLeft: `5px solid ${resolved.accentColor}` }}>
+              <div className="v6-row-between" style={{ marginBottom: 8 }}>
+                <span className="v6-kicker" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Quote size={14} /> {levelEditorial.authorityRole}
+                </span>
+                <span className="v6-badge v6-badge-info">{levelEditorial.authorityBadge}</span>
+              </div>
+              <p className="v83-authority-quote">« {levelEditorial.authorityQuote} »</p>
+              <div className="v6-row-between" style={{ marginTop: 10, flexWrap: 'wrap', gap: 8 }}>
+                <span className="v6-muted" style={{ fontSize: '0.78rem' }}>
+                  Espace officiel personnalisable par l’administrateur territorial de {activeUnit.name}
+                </span>
+                <button
+                  type="button"
+                  className="v6-link-btn"
+                  style={{ fontSize: '0.78rem' }}
+                  onClick={() => setCustomizerOpen(true)}
+                >
+                  <Sliders size={12} /> Éditer cette vitrine
+                </button>
+              </div>
             </div>
 
-            <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div className="v6-kicker" style={{ margin: 0 }}>CHIFFRES CLÉS DU PORTAIL</div>
-              <div className="v8-kpi-grid">
-                <div className="v8-kpi-tile">
-                  <div className="v8-kpi-icon" style={{ background: 'rgba(91,45,142,0.12)', color: '#5B2D8E' }}>
-                    <Layers size={18} />
-                  </div>
-                  <div>
-                    <div className="v8-kpi-val">{directChildren.length}</div>
-                    <div className="v8-kpi-lbl">Subdivisions</div>
-                  </div>
-                </div>
-                <div className="v8-kpi-tile">
-                  <div className="v8-kpi-icon" style={{ background: 'rgba(0,150,110,0.12)', color: '#00966E' }}>
-                    <FolderKanban size={18} />
-                  </div>
-                  <div>
-                    <div className="v8-kpi-val">{scopedProjects.length}</div>
-                    <div className="v8-kpi-lbl">Projets actifs</div>
-                  </div>
-                </div>
-                <div className="v8-kpi-tile">
-                  <div className="v8-kpi-icon" style={{ background: 'rgba(255,107,53,0.14)', color: '#EA580C' }}>
-                    <ShoppingBag size={18} />
-                  </div>
-                  <div>
-                    <div className="v8-kpi-val">{scopedListings.length}</div>
-                    <div className="v8-kpi-lbl">Offres marchés</div>
-                  </div>
-                </div>
-                <div className="v8-kpi-tile">
-                  <div className="v8-kpi-icon" style={{ background: 'rgba(2,132,199,0.12)', color: '#0284C7' }}>
-                    <Lightbulb size={18} />
-                  </div>
-                  <div>
-                    <div className="v8-kpi-val">{scopedNeeds.length}</div>
-                    <div className="v8-kpi-lbl">Besoins ouverts</div>
-                  </div>
-                </div>
-              </div>
-              <div className="v6-tabs-row">
-                <button type="button" className="v6-btn v6-btn-primary" style={{ flex: 1 }} onClick={() => setSubTab('invest')}>
-                  <TrendingUp size={14} /> Dossier Investisseur
-                </button>
-                <button type="button" className="v6-btn v6-btn-ghost" style={{ flex: 1 }} onClick={() => setSubTab('needs')}>
-                  <Lightbulb size={14} /> Besoins ({scopedNeeds.length})
+            <div className="v6-card v83-qr-showcase">
+              <QrPassportSvg code={`https://nenyo.africa/#/site/${activeUnit.slug}`} size={92} />
+              <div style={{ flex: 1 }}>
+                <div className="v6-kicker" style={{ margin: 0 }}>PASSEPORT QR OFFICIEL</div>
+                <strong style={{ fontSize: '0.9rem', display: 'block', margin: '2px 0' }}>{activeUnit.name}</strong>
+                <p className="v6-muted" style={{ fontSize: '0.76rem', lineHeight: 1.45 }}>
+                  Imprimable sur panneaux de village, courriers officiels et affiches diaspora pour accéder directement à ce portail.
+                </p>
+                <button
+                  type="button"
+                  className="v6-link-btn"
+                  style={{ fontSize: '0.76rem', marginTop: 4 }}
+                  onClick={handleCopyPortalUrl}
+                >
+                  <Share2 size={12} /> {copiedUrl ? 'Lien copié !' : `Copier #/site/${activeUnit.slug}`}
                 </button>
               </div>
             </div>
           </div>
+
+          {/* 4. CAGNOTTES & PROJETS EN COURS SUR CE TERRITOIRE */}
+          {scopedProjects.length > 0 && (
+            <div className="v6-card">
+              <div className="v6-row-between" style={{ marginBottom: 12 }}>
+                <div>
+                  <div className="v6-kicker" style={{ margin: 0 }}>DÉVELOPPEMENT & TRANSPARENCE</div>
+                  <h3 className="v6-h3">Projets & Cagnottes en cours — {activeUnit.name}</h3>
+                </div>
+                <button type="button" className="v6-link-btn" onClick={onOpenProjectSection}>
+                  Voir tous les projets ({scopedProjects.length}) →
+                </button>
+              </div>
+              <div className="v6-grid-2">
+                {scopedProjects.slice(0, 2).map((prj) => (
+                  <div key={prj.id} className="v83-magazine-card">
+                    {!liteMode && (
+                      <div className="v83-magazine-img-wrap">
+                        <img
+                          src={prj.imageUrl || '/images/chantier-danyi-wetrope.jpg'}
+                          alt={prj.title}
+                          loading="lazy"
+                        />
+                        <span className="v83-magazine-tag">{prj.sector}</span>
+                      </div>
+                    )}
+                    <div className="v83-magazine-body">
+                      <div className="v6-row-between" style={{ gap: 6 }}>
+                        <StatusBadge status={prj.provenance.status} />
+                        <span className="v6-muted" style={{ fontSize: '0.75rem' }}>{prj.locality}</span>
+                      </div>
+                      <strong style={{ fontSize: '0.96rem', lineHeight: 1.35 }}>{prj.title}</strong>
+                      <p className="v6-muted" style={{ fontSize: '0.8rem', lineHeight: 1.45 }}>{prj.summary}</p>
+                      <div className="v6-row-between" style={{ fontSize: '0.78rem', marginTop: 4 }}>
+                        <span>Objectif : <strong>{prj.targetAmount.toLocaleString('fr-FR')} {prj.currency}</strong></span>
+                        <span>{prj.proofs.length} preuve(s) SHA-256</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="v6-btn"
+                        style={{ background: '#FF6B35', color: '#FFFFFF', border: 'none', marginTop: 6 }}
+                        onClick={onOpenProjectSection}
+                      >
+                        Contribuer & Voir les preuves
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 5. MARKETPLACE DU TERRITOIRE + WEBRADIO / ACTUALITÉS */}
+          <div className="v8-portal-split">
+            <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="v6-row-between">
+                <div>
+                  <div className="v6-kicker" style={{ margin: 0 }}>ÉCONOMIE LOCALE & EXPORT B2B</div>
+                  <h3 className="v6-h3">Marketplace de {activeUnit.name}</h3>
+                </div>
+                <button type="button" className="v6-link-btn" onClick={onOpenEconomySection}>
+                  Tout voir ({scopedListings.length}) →
+                </button>
+              </div>
+              {scopedListings.length === 0 ? (
+                <p className="v6-muted" style={{ fontSize: '0.84rem' }}>
+                  Aucune offre encore publiée sur ce territoire. Publiez le premier produit ou service local.
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {scopedListings.slice(0, 3).map((item) => (
+                    <div key={item.id} className="v83-mini-market-row">
+                      {!liteMode && (
+                        <img
+                          src={item.imageUrl || '/images/danyi-marche.jpg'}
+                          alt={item.title}
+                          className="v83-mini-thumb"
+                          loading="lazy"
+                        />
+                      )}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <strong style={{ fontSize: '0.86rem', display: 'block' }}>{item.title}</strong>
+                        <span className="v6-muted" style={{ fontSize: '0.76rem' }}>
+                          {item.providerName} · <strong>{item.priceLabel}</strong>
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="v6-btn v6-btn-primary"
+                        style={{ padding: '6px 10px', fontSize: '0.76rem' }}
+                        onClick={onOpenEconomySection}
+                      >
+                        Ouvrir
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="v6-card v83-webradio-card">
+              <div className="v6-row-between">
+                <div>
+                  <div className="v6-kicker" style={{ margin: 0, color: '#FDE68A' }}>RADIOREPORTER & VOIX LOCALE</div>
+                  <h3 className="v6-h3" style={{ color: '#FFFFFF' }}>WebRadio & Actualités — {activeUnit.name}</h3>
+                </div>
+                <span className="v83-live-pill">
+                  <Mic size={12} /> Antenne locale
+                </span>
+              </div>
+              <p style={{ fontSize: '0.83rem', color: 'rgba(255,255,255,0.88)', lineHeight: 1.5, margin: '6px 0 10px' }}>
+                {scopedMedia[0]
+                  ? `${scopedMedia[0].title} — ${scopedMedia[0].summary}`
+                  : `Suivez les bulletins communautaires, reportages terrain des ambassadeurs et l’agenda des événements de ${activeUnit.name}.`}
+              </p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 'auto' }}>
+                <button
+                  type="button"
+                  className="v6-btn"
+                  style={{ background: '#FFFFFF', color: '#0D0D2B', border: 'none' }}
+                  onClick={() => setSubTab('transversal')}
+                >
+                  <Radio size={14} /> Écouter & Lire ({scopedMedia.length + scopedEvents.length})
+                </button>
+                <button
+                  type="button"
+                  className="v6-btn"
+                  style={{ background: 'rgba(255,255,255,0.16)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.35)' }}
+                  onClick={() => setSubTab('report')}
+                >
+                  <Camera size={14} /> Envoyer un reportage
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 6. EXPLORER LES PORTAILS RATTACHÉS EN CARTES PHOTO PRESTIGE */}
           {directChildren.length > 0 && (
             <div className="v6-card">
-              <div className="v6-row-between" style={{ marginBottom: 10 }}>
-                <h3 className="v6-h3">
-                  Explorer les portails rattachés à {activeUnit.name} ({directChildren.length})
-                </h3>
+              <div className="v6-row-between" style={{ marginBottom: 12 }}>
+                <div>
+                  <div className="v6-kicker" style={{ margin: 0 }}>ARBORESCENCE TERRITORIALE SOUVERAINE</div>
+                  <h3 className="v6-h3">
+                    Sous-sites officiels rattachés à {activeUnit.name} ({directChildren.length})
+                  </h3>
+                </div>
                 <button type="button" className="v6-link-btn" onClick={() => setAddVillageOpen((v) => !v)}>
                   <Plus size={14} /> Ajouter une localité
                 </button>
               </div>
-              <div className="v6-grid-2">
-                {directChildren.map((child) => {
+              <div className="v83-subsites-grid">
+                {directChildren.map((child, idx) => {
                   const childCfg = getResolvedPortalConfig(units, child.id);
                   const childProjCount = projects.filter((p) =>
                     matchesTerritoryScope(units, child.id, p.unitId, p.relatedUnitIds)
                   ).length;
+                  const childListCount = listings.filter((l) =>
+                    matchesTerritoryScope(units, child.id, l.unitId, l.relatedUnitIds)
+                  ).length;
+                  const fallbackImgs = [
+                    '/images/danyi-hero-plateau.jpg',
+                    '/images/danyi-village.jpg',
+                    '/images/danyi-marche.jpg',
+                    '/images/region-plateaux.jpg',
+                  ];
+                  const thumb = childCfg.bannerUrl || fallbackImgs[idx % fallbackImgs.length];
                   return (
                     <button
                       key={child.id}
                       type="button"
-                      className="v6-subcard"
-                      style={{
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                        borderLeft: `4px solid ${childCfg.accentColor}`,
-                      }}
+                      className="v83-subsite-card"
                       onClick={() => onSelectUnit(child.id)}
                     >
-                      <div className="v6-row-between">
-                        <strong>{child.name}</strong>
-                        <span className="v6-badge v6-badge-info">{child.levelLabel}</span>
-                      </div>
-                      <p className="v6-muted" style={{ fontSize: '0.82rem', margin: '6px 0' }}>
-                        {child.summary}
-                      </p>
-                      <div className="v6-meta-row" style={{ color: childCfg.accentColor, fontWeight: 600 }}>
-                        <span>Ouvrir la vitrine →</span>
-                        <span>• {childProjCount} projet(s)</span>
+                      {!liteMode && (
+                        <div className="v83-subsite-cover">
+                          <img src={thumb} alt={child.name} loading="lazy" />
+                          <span
+                            className="v83-subsite-level"
+                            style={{ background: childCfg.accentColor }}
+                          >
+                            {child.levelLabel}
+                          </span>
+                        </div>
+                      )}
+                      <div className="v83-subsite-body">
+                        <div className="v6-row-between">
+                          <strong style={{ fontSize: '0.94rem' }}>{child.name}</strong>
+                          <ChevronRight size={15} className="v6-muted" />
+                        </div>
+                        <p className="v6-muted" style={{ fontSize: '0.78rem', lineHeight: 1.4 }}>
+                          {childCfg.motto}
+                        </p>
+                        <div className="v83-subsite-stats">
+                          <span>{childProjCount} projet(s)</span>
+                          <span>·</span>
+                          <span>{childListCount} offre(s)</span>
+                        </div>
                       </div>
                     </button>
                   );
@@ -991,41 +1234,85 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
             </form>
           )}
 
-          <div className="v6-grid-2">
-            <div className="v6-card">
-              <div className="v6-row-between" style={{ marginBottom: 8 }}>
-                <h3 className="v6-h3">Histoire, identité & repères</h3>
-                <StatusBadge status={activeUnit.provenance.status} />
+          {/* 7. À PROPOS, GALERIE PHOTO, CHIFFRES CLÉS & CARTE INTERACTIVE */}
+          <div className="v8-portal-split">
+            <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="v6-row-between">
+                <span className="v6-kicker" style={{ margin: 0 }}>IDENTITÉ, HISTOIRE & GALERIE</span>
+                <StatusBadge status={activeUnit.provenance.status} title={activeUnit.provenance.source} />
               </div>
-              <p className="v6-muted" style={{ fontSize: '0.86rem', lineHeight: 1.55 }}>
-                {resolved.history || activeUnit.summary}
-              </p>
-              {resolved.geographyAndClimate && (
-                <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 8 }}>
-                  <strong>Géographie & climat :</strong> {resolved.geographyAndClimate}
-                </p>
+              <p style={{ fontSize: '0.88rem', lineHeight: 1.6 }}>{activeUnit.summary}</p>
+              {resolved.history && (
+                <p className="v6-muted" style={{ fontSize: '0.83rem', lineHeight: 1.55 }}>{resolved.history}</p>
               )}
-              <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 6 }}>
-                <strong>Langues :</strong> {resolved.languagesSpoken.join(', ')}
-              </p>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                <strong>Langues parlées :</strong> {resolved.languagesSpoken.join(', ')}
+              </div>
+              {!liteMode && (
+                <div className="v8-gallery-grid">
+                  {[
+                    { src: resolved.bannerUrl || '/images/danyi-hero-plateau.jpg', caption: activeUnit.name },
+                    { src: '/images/danyi-village.jpg', caption: 'Villages & patrimoine' },
+                    { src: '/images/danyi-marche.jpg', caption: 'Vie économique locale' },
+                  ].map((img) => (
+                    <div key={img.caption} className="v8-gallery-item">
+                      <img src={img.src} alt={img.caption} loading="lazy" />
+                      <div className="v8-gallery-caption">{img.caption}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
               {resolved.featureFlags.family && (
-                <button
-                  type="button"
-                  className="v6-btn v6-btn-ghost"
-                  style={{ marginTop: 12 }}
-                  onClick={onOpenFamilySection}
-                >
+                <button type="button" className="v6-btn v6-btn-ghost" onClick={onOpenFamilySection}>
                   <TreePine size={15} /> Ouvrir NENYO FAMILY (Familles & origines)
                 </button>
               )}
             </div>
 
-            <div className="v6-card">
-              <div className="v6-row-between" style={{ marginBottom: 8 }}>
-                <h3 className="v6-h3">Carte interactive — {activeUnit.name}</h3>
-                <span className="v6-muted" style={{ fontSize: '0.75rem' }}>
+            <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="v6-row-between">
+                <span className="v6-kicker" style={{ margin: 0 }}>CARTE INTERACTIVE & CHIFFRES CLÉS</span>
+                <span className="v6-muted" style={{ fontSize: '0.74rem' }}>
                   {activeUnit.lat.toFixed(4)}° N, {activeUnit.lng.toFixed(4)}° E
                 </span>
+              </div>
+              <div className="v8-kpi-grid">
+                <div className="v8-kpi-tile">
+                  <div className="v8-kpi-icon" style={{ background: 'rgba(91,45,142,0.12)', color: '#5B2D8E' }}>
+                    <Layers size={18} />
+                  </div>
+                  <div>
+                    <div className="v8-kpi-val">{directChildren.length}</div>
+                    <div className="v8-kpi-lbl">Subdivisions</div>
+                  </div>
+                </div>
+                <div className="v8-kpi-tile">
+                  <div className="v8-kpi-icon" style={{ background: 'rgba(0,150,110,0.12)', color: '#00966E' }}>
+                    <FolderKanban size={18} />
+                  </div>
+                  <div>
+                    <div className="v8-kpi-val">{scopedProjects.length}</div>
+                    <div className="v8-kpi-lbl">Projets actifs</div>
+                  </div>
+                </div>
+                <div className="v8-kpi-tile">
+                  <div className="v8-kpi-icon" style={{ background: 'rgba(255,107,53,0.14)', color: '#EA580C' }}>
+                    <ShoppingBag size={18} />
+                  </div>
+                  <div>
+                    <div className="v8-kpi-val">{scopedListings.length}</div>
+                    <div className="v8-kpi-lbl">Offres marchés</div>
+                  </div>
+                </div>
+                <div className="v8-kpi-tile">
+                  <div className="v8-kpi-icon" style={{ background: 'rgba(2,132,199,0.12)', color: '#0284C7' }}>
+                    <Lightbulb size={18} />
+                  </div>
+                  <div>
+                    <div className="v8-kpi-val">{scopedNeeds.length}</div>
+                    <div className="v8-kpi-lbl">Besoins ouverts</div>
+                  </div>
+                </div>
               </div>
               {liteMode ? (
                 <div className="v6-info-banner">

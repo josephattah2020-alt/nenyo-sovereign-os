@@ -28,6 +28,7 @@ import {
   ProjectContributionRecord,
   ProjectRecord,
 } from '../../types/nenyo';
+import { AlibabaProductMarketplace } from './AlibabaProductMarketplace';
 import { StatusBadge } from './StatusBadge';
 
 interface EconomyAndProjectsViewProps {
@@ -51,18 +52,16 @@ interface EconomyAndProjectsViewProps {
   onSelectUnit: (unitId: string) => void;
 }
 
-const MARKET_TABS: Array<{ id: ListingCategory | 'all'; label: string }> = [
-  { id: 'all', label: 'Tous (10 marchés)' },
-  { id: 'product', label: '1. Produits' },
-  { id: 'service', label: '2. Services' },
-  { id: 'job', label: '3. Emploi' },
-  { id: 'real_estate', label: '4. Immobilier' },
-  { id: 'rental', label: '5. Location' },
-  { id: 'agriculture', label: '6. Agriculture' },
-  { id: 'tourism', label: '7. Tourisme' },
-  { id: 'training', label: '8. Formation' },
-  { id: 'event', label: '9. Événements' },
-  { id: 'opportunity', label: '10. Opportunités B2B' },
+const MARKET_TABS: Array<{ id: ListingCategory | 'all'; label: string; badge?: string }> = [
+  { id: 'all', label: 'Toutes (8 Marketplaces)' },
+  { id: 'product', label: '1. Produits & Export B2B', badge: 'Alibaba' },
+  { id: 'agriculture', label: '2. Agriculture & Coopératives', badge: 'Alibaba' },
+  { id: 'service', label: '3. Services & Artisans' },
+  { id: 'job', label: '4. Emploi & Talents' },
+  { id: 'real_estate', label: '5. Immobilier & Foncier' },
+  { id: 'rental', label: '6. Location & Équipements' },
+  { id: 'tourism', label: '7. Tourisme & Événements' },
+  { id: 'training', label: '8. Formations & Appels B2B' },
 ];
 
 const CONTRIBUTION_TYPES: Array<{ id: ContributionType; label: string; hint: string }> = [
@@ -155,7 +154,13 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
   const filteredListings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return listings.filter((l) => {
-      if (category !== 'all' && l.category !== category) return false;
+      if (category !== 'all') {
+        const matchesGrouped =
+          l.category === category ||
+          (category === 'tourism' && l.category === 'event') ||
+          (category === 'training' && l.category === 'opportunity');
+        if (!matchesGrouped) return false;
+      }
       if (geoScope === 'territory' && !matchesTerritoryScope(units, activeUnit.id, l.unitId, l.relatedUnitIds)) {
         return false;
       }
@@ -543,12 +548,13 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
                   </div>
                 )}
 
-                {/* PREUVES & VÉRIFICATEUR SHA-256 */}
+                {/* PREUVES VISUELLES & VÉRIFICATEUR SHA-256 (FIDÈLE À LA MAQUETTE) */}
                 {p.proofs.length > 0 && (
-                  <div className="v6-subcard" style={{ padding: 10 }}>
+                  <div className="v6-subcard" style={{ padding: 12, gap: 10 }}>
                     <div className="v6-row-between">
-                      <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>
-                        <ShieldCheck size={13} style={{ display: 'inline' }} /> Preuve SHA-256 publiée
+                      <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#047857' }}>
+                        <ShieldCheck size={14} style={{ display: 'inline', marginRight: 4 }} />
+                        Preuves terrain vérifiables SHA-256 ({p.proofs.length})
                       </span>
                       <button
                         type="button"
@@ -558,16 +564,91 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
                           setVerifyHashResult(null);
                         }}
                       >
-                        <FileCheck2 size={13} /> Vérifier le hash
+                        <FileCheck2 size={13} /> Vérifier un fichier local
                       </button>
                     </div>
-                    <div style={{ fontSize: '0.74rem', fontFamily: 'monospace', wordBreak: 'break-all', marginTop: 4 }}>
-                      {p.proofs[0].sha256Hash}
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {p.proofs.map((proof, idx) => (
+                        <div
+                          key={proof.id}
+                          style={{
+                            display: 'flex',
+                            gap: 10,
+                            alignItems: 'flex-start',
+                            padding: 9,
+                            borderRadius: 11,
+                            border: '1px solid var(--nenyo-border)',
+                            background: 'var(--nenyo-surface-alt)',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          {!liteMode && (
+                            <img
+                              src={proof.imageUrl || '/images/preuve-ciment-wetrope.jpg'}
+                              alt={proof.title}
+                              style={{
+                                width: 84,
+                                height: 64,
+                                objectFit: 'cover',
+                                borderRadius: 8,
+                                border: '1px solid var(--nenyo-border)',
+                                flexShrink: 0,
+                              }}
+                            />
+                          )}
+                          <div style={{ flex: 1, minWidth: 180 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                              <span
+                                style={{
+                                  width: 20,
+                                  height: 20,
+                                  borderRadius: '50%',
+                                  background: '#5B2D8E',
+                                  color: '#fff',
+                                  fontSize: '0.7rem',
+                                  fontWeight: 800,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                {idx + 1}
+                              </span>
+                              <strong style={{ fontSize: '0.83rem' }}>{proof.title}</strong>
+                            </div>
+                            <div className="v6-muted" style={{ fontSize: '0.75rem', marginTop: 3 }}>
+                              {proof.location} · {proof.date}
+                            </div>
+                            {proof.sha256Hash && (
+                              <div
+                                style={{
+                                  marginTop: 6,
+                                  padding: '6px 8px',
+                                  borderRadius: 8,
+                                  background: 'rgba(0, 150, 110, 0.09)',
+                                  border: '1px solid rgba(0, 150, 110, 0.25)',
+                                  fontSize: '0.72rem',
+                                }}
+                              >
+                                <div style={{ fontWeight: 700, color: '#047857' }}>
+                                  <CheckCircle2 size={12} style={{ display: 'inline', marginRight: 4 }} />
+                                  Empreinte SHA-256 enregistrée
+                                </div>
+                                <div style={{ fontFamily: 'monospace', wordBreak: 'break-all', marginTop: 2 }}>
+                                  {proof.sha256Hash}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
+
                     {verifyProjectId === p.id && p.proofs[0].sha256Hash && (
-                      <div style={{ marginTop: 8 }}>
+                      <div style={{ marginTop: 4 }}>
                         <label className="v6-btn v6-btn-ghost" style={{ cursor: 'pointer', fontSize: '0.78rem' }}>
-                          Sélectionner un fichier local à contrôler (SHA-256)
+                          Sélectionner la facture / photo originale pour recalculer le SHA-256
                           <input
                             type="file"
                             style={{ display: 'none' }}
@@ -586,13 +667,19 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
 
                 <button
                   type="button"
-                  className="v6-btn v6-btn-primary"
+                  className="v6-btn"
+                  style={{
+                    background: '#FF6B35',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    boxShadow: '0 4px 14px rgba(255, 107, 53, 0.3)',
+                  }}
                   onClick={() => {
                     setContribProject(p);
                     setContribFeedback(null);
                   }}
                 >
-                  <HeartHandshake size={15} /> Contribuer (Financier, Matériel ou Expertise)
+                  <HeartHandshake size={15} /> Faire un don / Contribuer (7 formes)
                 </button>
               </div>
             );
@@ -726,7 +813,7 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
       <div className="v6-card">
         <div className="v6-row-between">
           <div>
-            <div className="v6-kicker">NENYO MARKETS · 10 MARCHÉS SPÉCIALISÉS RELIÉS AUX TERRITOIRES</div>
+            <div className="v6-kicker">NENYO MARKETS · 8 MARKETPLACES SPÉCIALISÉES (PRODUITS B2C/B2B TYPE ALIBABA)</div>
             <h2 className="v6-h2">Économie, Emploi & Opportunités</h2>
             <p className="v6-muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>
               Un moteur commercial commun connecté aux portails de villages, communes, pays et échanges panafricains.
@@ -839,8 +926,25 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
         </form>
       )}
 
-      <div className="v6-grid-2">
-        {filteredListings.map((l) => (
+      {filteredListings.some((l) => l.category === 'product' || l.category === 'agriculture' || Boolean(l.commerce)) && (
+        <AlibabaProductMarketplace
+          listings={filteredListings.filter(
+            (l) => l.category === 'product' || l.category === 'agriculture' || Boolean(l.commerce)
+          )}
+          activeCountry={activeCountry}
+          session={session}
+          liteMode={liteMode}
+          onSelectUnit={onSelectUnit}
+          onPaymentIntentCreated={onPaymentIntentCreated}
+          onMarketRequestCreated={onMarketRequestCreated}
+        />
+      )}
+
+      {filteredListings.some((l) => l.category !== 'product' && l.category !== 'agriculture' && !l.commerce) && (
+        <div className="v6-grid-2">
+          {filteredListings
+            .filter((l) => l.category !== 'product' && l.category !== 'agriculture' && !l.commerce)
+            .map((l) => (
           <div key={l.id} className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div className="v6-row-between">
               <span className="v6-badge v6-badge-info">
@@ -874,7 +978,8 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
             </div>
           </div>
         ))}
-      </div>
+        </div>
+      )}
 
       {marketRequests.length > 0 && (
         <div className="v6-card">

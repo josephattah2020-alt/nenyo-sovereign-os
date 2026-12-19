@@ -237,6 +237,69 @@ export type ListingPublicationType =
   | 'evenement'
   | 'formation';
 
+export interface BulkPriceTier {
+  minQty: number;
+  maxQty?: number;
+  unitPriceFcfa: number;
+  label: string;
+}
+
+export type ShippingCarrierId = 'moto_local' | 'bus_interurbain' | 'dhl_international';
+
+export interface ProductCommerceMeta {
+  basePriceFcfa: number;
+  unitName: string;
+  moq: number;
+  b2bMoq: number;
+  stockQty: number;
+  weightKgPerUnit: number;
+  qrCodeHash: string;
+  sellerNif?: string;
+  sellerRccm?: string;
+  tradeAssurance: boolean;
+  rating: number;
+  reviewsCount: number;
+  responseTimeLabel: string;
+  tiers: BulkPriceTier[];
+  shippingModes: ShippingCarrierId[];
+  originCertLabel?: string;
+}
+
+export interface MarketplaceCartItem {
+  listing: EconomyListing;
+  qty: number;
+}
+
+export interface MarketplaceOrderRecord {
+  id: string;
+  trackingCode: string;
+  createdAt: string;
+  buyerName: string;
+  buyerPhone: string;
+  destinationCity: string;
+  destinationCountry: string;
+  carrierId: ShippingCarrierId;
+  carrierLabel: string;
+  paymentProvider: string;
+  subtotalFcfa: number;
+  shippingFcfa: number;
+  totalFcfa: number;
+  totalWeightKg: number;
+  isB2BContract: boolean;
+  escrowStatus: 'EN_ATTENTE_PSP' | 'ESCROW_ACTIF' | 'EXPEDIE' | 'LIVRE';
+  invoiceSha256: string;
+  items: Array<{
+    listingId: string;
+    title: string;
+    providerName: string;
+    qty: number;
+    unitName: string;
+    unitPriceFcfa: number;
+    lineTotalFcfa: number;
+    qrCodeHash: string;
+  }>;
+}
+
 export interface EconomyListing {
   id: string;
   unitId: string;
@@ -252,6 +315,7 @@ export interface EconomyListing {
   workflowLabel: string;
   description: string;
   imageUrl?: string;
+  commerce?: ProductCommerceMeta;
   provenance: DataProvenance;
 }
 

@@ -27,7 +27,7 @@ import {
   TERRITORIAL_RESOURCES_INITIAL,
 } from './data/nenyoCanonicalData';
 import { AppLang, SUPPORTED_LANGUAGES, UI_COPY } from './services/i18n';
-import { fetchLiveTerritorialBundle, getCloudRuntime, loadSavedSession } from './services/supabaseClient';
+import { fetchExtendedTerritorialState, fetchLiveTerritorialBundle, getCloudRuntime, loadSavedSession, persistToSupabaseTable } from './services/supabaseClient';
 import {
   AdministrativeUnit,
   AppSection,
@@ -242,6 +242,32 @@ export function App() {
       if (bundle.listings.length > 0) setListings(bundle.listings);
       if (bundle.posts.length > 0) setCommunityPosts(bundle.posts);
     });
+    fetchExtendedTerritorialState().then((ext) => {
+      if (!ext) return;
+      if (Object.keys(ext.unitThemes).length > 0) {
+        setUnits((prev) =>
+          prev.map((u) => {
+            const patch = ext.unitThemes[u.id];
+            if (!patch) return u;
+            return {
+              ...u,
+              portalConfig: {
+                ...u.portalConfig,
+                ...(patch.portalTheme || {}),
+                ...(patch.historyText ? { history: patch.historyText } : {}),
+                featureFlags: {
+                  ...u.portalConfig?.featureFlags,
+                  ...(patch.featureFlags || {}),
+                },
+              },
+            };
+          })
+        );
+      }
+      if (ext.needs.length > 0) setNeeds((prev) => [...ext.needs, ...prev.filter((p) => !ext.needs.some((n) => n.id === p.id))]);
+      if (ext.events.length > 0) setEvents((prev) => [...ext.events, ...prev.filter((p) => !ext.events.some((e) => e.id === p.id))]);
+      if (ext.media.length > 0) setMediaItems((prev) => [...ext.media, ...prev.filter((p) => !ext.media.some((m) => m.id === p.id))]);
+    });
   }, [cloud.configured]);
 
   const handleNavigate = (target: AppSection, subTab?: string) => {
@@ -282,6 +308,16 @@ export function App() {
   };
 
   const handleUpdatePortalConfig = (unitId: string, patch: TerritorialPortalConfig) => {
+    void persistToSupabaseTable(
+      'administrative_units',
+      {
+        portal_theme: { accentColor: patch.accentColor, motto: patch.motto },
+        ...(patch.featureFlags ? { feature_flags: patch.featureFlags } : {}),
+        ...(patch.history ? { history_text: patch.history } : {}),
+      },
+      'PATCH',
+      `?id=eq.${encodeURIComponent(unitId)}`
+    );
     setUnits((prev) =>
       prev.map((u) =>
         u.id === unitId
@@ -497,9 +533,50 @@ export function App() {
               resources={resources}
               needs={needs}
               alerts={alerts}
-              onAddNeed={(n) => setNeeds((prev) => [n, ...prev])}
-              onAddEvent={(ev) => setEvents((prev) => [ev, ...prev])}
-              onAddMedia={(m) => setMediaItems((prev) => [m, ...prev])}
+              onAddNeed={(n) => {
+                setNeeds((prev) => [n, ...prev]);
+                void persistToSupabaseTable('territorial_needs', {
+                  id: n.id,
+                  unit_id: n.unitId,
+                  related_unit_ids: n.relatedUnitIds || [],
+                  requester_name: n.requesterName,
+                  requester_type: n.requesterType,
+                  category: n.category,
+                  title: n.title,
+                  description: n.description,
+                  budget_range: n.budgetRange || null,
+                  urgency: n.urgency,
+                  status: n.status,
+                });
+              }}
+              onAddEvent={(ev) => {
+                setEvents((prev) => [ev, ...prev]);
+                void persistToSupabaseTable('territorial_events', {
+                  id: ev.id,
+                  unit_id: ev.unitId,
+                  related_unit_ids: ev.relatedUnitIds || [],
+                  title: ev.title,
+                  category: ev.category,
+                  date_label: ev.dateLabel,
+                  location: ev.location,
+                  organizer: ev.organizer,
+                  summary: ev.summary,
+                  attendees_count: ev.attendeesCount,
+                });
+              }}
+              onAddMedia={(m) => {
+                setMediaItems((prev) => [m, ...prev]);
+                void persistToSupabaseTable('territorial_media', {
+                  id: m.id,
+                  unit_id: m.unitId,
+                  related_unit_ids: m.relatedUnitIds || [],
+                  title: m.title,
+                  media_type: m.mediaType,
+                  editorial_source: m.editorialSource,
+                  author_or_station: m.authorOrStation,
+                  summary: m.summary,
+                });
+              }}
               onRsvpEvent={(id) =>
                 setEvents((prev) =>
                   prev.map((ev) => (ev.id === id ? { ...ev, attendeesCount: ev.attendeesCount + 1 } : ev))
@@ -603,7 +680,7 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 8.0 (Vitrines Institutionnelles & 5 Régions Togo)
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 8.1 (Persistance Supabase + Preuves Visuelles + Simulateur)
           </div>
         </div>
       </footer>

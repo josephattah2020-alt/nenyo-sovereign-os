@@ -1,5 +1,5 @@
-import React from 'react';
-import { BarChart3, CheckCircle2, Download, FileJson, Lock, ShieldCheck, XCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlertTriangle, BarChart3, CheckCircle2, Download, FileJson, FileText, Lightbulb, Lock, ShieldCheck, Sliders, TrendingUp, XCircle } from 'lucide-react';
 import {
   ADMINISTRATIVE_UNITS,
   INFRASTRUCTURE_ASSETS,
@@ -48,6 +48,37 @@ export const GovernanceObservatoryView: React.FC<Props> = ({
   const pendingProjects = projects.filter((p) => p.provenance.status === 'declared' || p.provenance.status === 'pending_verification');
   const pendingListings = listings.filter((l) => l.provenance.status === 'declared' || l.provenance.status === 'pending_verification');
   const totalPending = pendingReports.length + pendingProjects.length + pendingListings.length;
+
+  const [simRate, setSimRate] = useState<number>(10);
+  const [recDecisions, setRecDecisions] = useState<Record<string, 'approved' | 'rejected' | 'simulated'>>({});
+
+  const totalBudgetTarget = projects.reduce((s, p) => s + p.targetAmount, 0);
+  const totalProofsCount = projects.reduce((s, p) => s + p.proofs.length, 0);
+  const simEstimatedGainPct = Math.round(simRate * 0.8);
+  const simEstimatedBudget = Math.round((totalBudgetTarget || 15000000) * (simRate / 100));
+
+  const handleDownloadPrintableReport = (reportTitle: string) => {
+    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"/><title>${reportTitle}</title>
+<style>body{font-family:Inter,Arial,sans-serif;padding:32px;color:#0D0D2B;max-width:860px;margin:auto}h1{color:#5B2D8E}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #E5E7EF;padding:8px 10px;text-align:left;font-size:13px}th{background:#F2F0F7}</style></head>
+<body><h1>NENYO — ${reportTitle}</h1>
+<p><strong>Périmètre :</strong> ${activeUnit.name} (${activeUnit.levelLabel}) · <strong>Date :</strong> ${new Date().toISOString().slice(0, 10)}</p>
+<p><strong>Propriété :</strong> HorizonXpert · Export Open Data non personnel</p>
+<h2>Indicateurs sourcés</h2>
+<table><thead><tr><th>Domaine</th><th>Indicateur</th><th>Valeur</th><th>Statut</th><th>Source</th></tr></thead><tbody>
+${TERRITORIAL_INDICATORS.map((i) => `<tr><td>${i.domain}</td><td>${i.label}</td><td>${i.value}</td><td>${i.provenance.status}</td><td>${i.provenance.source}</td></tr>`).join('')}
+</tbody></table>
+<h2>Projets suivis (${projects.length})</h2>
+<table><thead><tr><th>Projet</th><th>Localité</th><th>Secteur</th><th>Cible</th><th>Encaissé PSP</th><th>Preuves SHA-256</th></tr></thead><tbody>
+${projects.map((p) => `<tr><td>${p.title}</td><td>${p.locality}</td><td>${p.sector}</td><td>${p.targetAmount.toLocaleString('fr-FR')} ${p.currency}</td><td>${p.mobilizedAmount.toLocaleString('fr-FR')} ${p.currency}</td><td>${p.proofs.length}</td></tr>`).join('')}
+</tbody></table></body></html>`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nenyo-${reportTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleExportGeoJson = () => {
     const fc = {
@@ -105,6 +136,182 @@ export const GovernanceObservatoryView: React.FC<Props> = ({
           <p className="v6-muted">
             Chaque indicateur affiche sa source, sa date et son statut de vérification. Les données personnelles sont exclues des exports Open Data.
           </p>
+        </div>
+      </div>
+
+      {/* 4 CARTES KPI COLORÉES (FIDÈLE À LA MAQUETTE OBSERVATOIRE) */}
+      <div className="v8-kpi-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+        <div className="v8-kpi-tile">
+          <div className="v8-kpi-icon" style={{ background: 'rgba(0,150,110,0.14)', color: '#047857' }}>
+            <TrendingUp size={19} />
+          </div>
+          <div>
+            <div className="v8-kpi-val">{projects.length}</div>
+            <div className="v8-kpi-lbl">Projets territoriaux suivis</div>
+          </div>
+        </div>
+        <div className="v8-kpi-tile">
+          <div className="v8-kpi-icon" style={{ background: 'rgba(91,45,142,0.14)', color: '#5B2D8E' }}>
+            <BarChart3 size={19} />
+          </div>
+          <div>
+            <div className="v8-kpi-val">{(totalBudgetTarget / 1000000).toFixed(1)}M FCFA</div>
+            <div className="v8-kpi-lbl">Budget cumulé ciblé</div>
+          </div>
+        </div>
+        <div className="v8-kpi-tile">
+          <div className="v8-kpi-icon" style={{ background: 'rgba(234,88,12,0.14)', color: '#EA580C' }}>
+            <ShieldCheck size={19} />
+          </div>
+          <div>
+            <div className="v8-kpi-val">{totalProofsCount}</div>
+            <div className="v8-kpi-lbl">Preuves SHA-256 publiées</div>
+          </div>
+        </div>
+        <div className="v8-kpi-tile">
+          <div className="v8-kpi-icon" style={{ background: 'rgba(2,132,199,0.14)', color: '#0284C7' }}>
+            <CheckCircle2 size={19} />
+          </div>
+          <div>
+            <div className="v8-kpi-val">{INFRASTRUCTURE_ASSETS.length}</div>
+            <div className="v8-kpi-lbl">Infrastructures QR suivies</div>
+          </div>
+        </div>
+      </div>
+
+      {/* ALERTES PRIORITAIRES & RECOMMANDATIONS DE POLITIQUES PUBLIQUES */}
+      <div className="v8-portal-split">
+        <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="v6-kicker" style={{ color: '#DC2626' }}>
+            <AlertTriangle size={13} style={{ display: 'inline', marginRight: 4 }} /> ALERTES PRIORITAIRES
+          </div>
+          <div style={{ padding: 12, borderRadius: 12, background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.3)' }}>
+            <strong style={{ color: '#B91C1C', fontSize: '0.84rem' }}>VIGILANCE INFRASTRUCTURE :</strong>
+            <p style={{ fontSize: '0.82rem', marginTop: 4 }}>
+              Piste inter-villages Danyi-Elavagnon – Ahlon fortement sollicitée en saison des pluies : priorisation recommandée sur le suivi terrain.
+            </p>
+          </div>
+          <div style={{ padding: 12, borderRadius: 12, background: 'rgba(217,119,6,0.09)', border: '1px solid rgba(217,119,6,0.3)' }}>
+            <strong style={{ color: '#B45309', fontSize: '0.84rem' }}>ATTENTION FILIÈRE AGRICOLE :</strong>
+            <p style={{ fontSize: '0.82rem', marginTop: 4 }}>
+              Besoin d’unité de transformation locale signalé par la coopérative de Dzogbégan pour limiter les pertes post-récolte.
+            </p>
+          </div>
+        </div>
+
+        <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="v6-kicker">
+            <Lightbulb size={13} style={{ display: 'inline', marginRight: 4 }} /> RECOMMANDATIONS D’AIDE À LA DÉCISION
+          </div>
+          {[
+            {
+              id: 'rec-1',
+              title: 'Soutenir l’équipement solaire de transformation café/manioc (Canton de Kakpa)',
+              impact: 'Valorisation locale estimée sur les récoltes coopératives',
+            },
+            {
+              id: 'rec-2',
+              title: 'Prioriser le forage solaire d’Atigba-Centre et l’entretien des points d’eau',
+              impact: 'Sécurisation de l’accès eau potable en saison sèche',
+            },
+          ].map((rec, idx) => (
+            <div key={rec.id} className="v6-subcard" style={{ padding: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className="v6-badge v6-badge-info">{idx + 1}</span>
+                <strong style={{ fontSize: '0.84rem' }}>{rec.title}</strong>
+              </div>
+              <p className="v6-muted" style={{ fontSize: '0.78rem' }}>{rec.impact}</p>
+              <div className="v6-tabs-row">
+                <button
+                  type="button"
+                  className="v6-btn v6-btn-ghost"
+                  style={{ padding: '5px 10px', fontSize: '0.76rem' }}
+                  onClick={() => {
+                    setSimRate(idx === 0 ? 15 : 25);
+                    setRecDecisions((p) => ({ ...p, [rec.id]: 'simulated' }));
+                  }}
+                >
+                  <Sliders size={12} /> Simuler
+                </button>
+                <button
+                  type="button"
+                  className="v6-btn v6-btn-ghost"
+                  style={{ padding: '5px 10px', fontSize: '0.76rem', color: '#047857' }}
+                  onClick={() => setRecDecisions((p) => ({ ...p, [rec.id]: 'approved' }))}
+                >
+                  <CheckCircle2 size={12} /> {recDecisions[rec.id] === 'approved' ? 'Approuvé' : 'Approuver'}
+                </button>
+                <button
+                  type="button"
+                  className="v6-btn v6-btn-ghost"
+                  style={{ padding: '5px 10px', fontSize: '0.76rem', color: '#BE123C' }}
+                  onClick={() => setRecDecisions((p) => ({ ...p, [rec.id]: 'rejected' }))}
+                >
+                  <XCircle size={12} /> {recDecisions[rec.id] === 'rejected' ? 'Rejeté' : 'Rejeter'}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* SIMULATEUR D'IMPACT & RAPPORTS AUTOMATIQUES (FIDÈLE À LA MAQUETTE) */}
+      <div className="v8-portal-split">
+        <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="v6-kicker">SIMULATION D’IMPACT (MODÈLE ILLUSTRATIF)</div>
+          <p className="v6-muted" style={{ fontSize: '0.83rem' }}>
+            « Que se passe-t-il si on co-finance les équipements / intrants locaux à hauteur de <strong>{simRate} %</strong> ? »
+          </p>
+          <input
+            type="range"
+            min={0}
+            max={50}
+            step={5}
+            value={simRate}
+            onChange={(ev) => setSimRate(Number(ev.target.value))}
+            aria-label="Taux de co-financement simulé"
+            style={{ width: '100%', accentColor: '#5B2D8E' }}
+          />
+          <div className="v6-row-between" style={{ fontSize: '0.76rem' }}>
+            <span>0 %</span>
+            <strong>Taux simulé : {simRate} %</strong>
+            <span>50 %</span>
+          </div>
+          <div className="v6-grid-2">
+            <div className="v6-subcard" style={{ background: 'var(--nenyo-surface-alt)' }}>
+              <span className="v6-muted" style={{ fontSize: '0.74rem' }}>Gain de capacité simulé</span>
+              <strong style={{ color: '#047857', fontSize: '1.1rem' }}>+{simEstimatedGainPct} %</strong>
+            </div>
+            <div className="v6-subcard" style={{ background: 'var(--nenyo-surface-alt)' }}>
+              <span className="v6-muted" style={{ fontSize: '0.74rem' }}>Effort budgétaire simulé</span>
+              <strong style={{ fontSize: '1.05rem' }}>{simEstimatedBudget.toLocaleString('fr-FR')} FCFA</strong>
+            </div>
+          </div>
+          <span className="v6-muted" style={{ fontSize: '0.72rem' }}>
+            Simulation illustrative indicative pour l’aide à la décision — ne constitue pas une prévision certifiée.
+          </span>
+        </div>
+
+        <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="v6-kicker">RAPPORTS AUTOMATIQUES (IMPRIMABLES PDF / HTML)</div>
+          {[
+            `Rapport mensuel — ${activeUnit.name}`,
+            `Rapport trimestriel — Projets & Preuves SHA-256`,
+            `Rapport ODD — Progression territoriale`,
+          ].map((title) => (
+            <button
+              key={title}
+              type="button"
+              className="v6-subcard"
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px' }}
+              onClick={() => handleDownloadPrintableReport(title)}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', fontWeight: 600 }}>
+                <FileText size={16} style={{ color: '#5B2D8E' }} /> {title}
+              </span>
+              <Download size={15} style={{ color: '#5B2D8E' }} />
+            </button>
+          ))}
         </div>
       </div>
 
