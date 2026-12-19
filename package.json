@@ -1,9 +1,9 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
-  "description": "NENYO V2.0 — Continental Sovereign Territorial Operating System (Satellite GIS, IndexedDB Offline Sync, ECDSA/AES-GCM/Passkeys, E-Gov, Tontine, IoT, AI Policy)",
+  "description": "NENYO V3.0 — Danyi-First & Universal Polymorphic Territorial Sovereign OS (ltree, 3-Node Proof-of-Impact, Double-Entry Escrow, B2B/B2C Marketplace & Logistics, Yield Oracle, Trust Score, CNPD Togo)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

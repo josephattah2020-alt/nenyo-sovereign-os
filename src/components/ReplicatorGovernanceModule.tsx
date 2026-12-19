@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Globe2, ToggleLeft, ToggleRight, Download, PlusCircle, CloudUpload, Database } from 'lucide-react';
+import { Globe2, ToggleLeft, ToggleRight, Download, PlusCircle, CloudUpload, Database, ShieldCheck, Server } from 'lucide-react';
 import { FeatureFlagsMap, ModuleKey, SovereignInstance } from '../types/nenyo';
 import { downloadTextFile } from '../services/storageEngine';
 import { flushOfflineQueueToSupabase, getCloudConfig, saveCloudConfig } from '../services/supabaseClient';
@@ -16,18 +16,27 @@ interface Props {
 }
 
 const FLAG_LABELS: Record<ModuleKey, string> = {
-  dashboard: 'Cockpit Territorial',
-  crowdfunding: 'Crowdfunding Escrow & Merkle ECDSA',
-  wallet: 'Wallet & Mobile Money Multi-Rails',
-  sig_reports: 'SIG Satellite, Signalements E2EE & IoT',
+  dashboard: 'Navigateur Danyi & Territoires (ltree)',
+  crowdfunding: 'Crowdfunding Escrow & 3-Nœuds',
+  wallet: 'Wallet 12 Rails & Double-Entrée',
+  marketplace: 'Marketplace B2B/B2C & Logistique',
+  sig_reports: 'SIG Satellite, E2EE & IoT',
   egov: 'E-Gouvernement & Budget Participatif',
-  community_finance: 'Tontines, Micro-Crédit & Crowdequity',
-  observatory_ai: 'Observatoire, SROI & Policy IA',
-  culture_media: 'WebRadio, Généalogie & Gamification',
-  directories: 'Annuaires & Passerelle EQUIPMALL',
-  identity: 'Identité W3C DID, Passkeys & 14 RBAC',
-  replicator: 'NENYO Replicator, Cloud & Feature Flags',
+  community_finance: 'Tontines & Trust Score Généalogique',
+  observatory_ai: 'Yield Oracle & Policy Intelligence IA',
+  culture_media: 'WebRadio, Mémoire & Clans',
+  directories: 'Annuaires Territoriaux & Services',
+  identity: 'DID W3C, CNPD Togo & 18 Rôles ABAC',
+  replicator: 'NENYO Replicator & Cellules Souveraines',
 };
+
+const SCALING_ROADMAP = [
+  { phase: 'Phase 1A', scope: 'Préfecture de Danyi (2 Communes, 6 Cantons)', status: 'ACTIVE', users: '42 500 hab. + Diaspora', cell: 'cell-wa-tg-01' },
+  { phase: 'Phase 1B', scope: 'Région des Plateaux (12 Préfectures)', status: 'STAGING', users: '1,63 M hab.', cell: 'cell-wa-tg-01' },
+  { phase: 'Phase 2', scope: 'Togo National (5 Régions, 39 Préf., 117 Comm.)', status: 'PLANNED', users: '8,1 M hab.', cell: 'cell-wa-tg-01' },
+  { phase: 'Phase 3', scope: 'Afrique de l’Ouest (Mali 19 Rég./156 Cercles, BJ, GH, CI, SN)', status: 'PILOT', users: '120 M+ utilisateurs', cell: 'cell-wa-ml-01 / bj / gh' },
+  { phase: 'Phase 4', scope: 'Fédération Continentale ZLECAf (54 Pays)', status: 'PLANNED', users: '500 M+ utilisateurs', cell: '54 Cellules Souveraines' },
+];
 
 export const ReplicatorGovernanceModule: React.FC<Props> = ({
   instances,
@@ -69,7 +78,7 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
       centerLat: 9.5,
       centerLng: 1.5,
       population: 65000,
-      isolatedDbName: `nenyo_sovereign_${code.toLowerCase()}_01`,
+      isolatedDbName: `nenyo_cell_af_${code.toLowerCase()}_01`,
       createdAt: new Date().toISOString(),
     });
     setCountryName('');
@@ -80,7 +89,7 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
   const handleSaveCloud = (e: React.FormEvent) => {
     e.preventDefault();
     saveCloudConfig({ supabaseUrl: supabaseUrl.trim(), supabaseAnonKey: supabaseAnonKey.trim(), aiGatewayUrl: aiGatewayUrl.trim() });
-    setSyncMessage('Configuration Cloud Souverain enregistrée pour cette instance.');
+    setSyncMessage('Configuration Cloud Souverain enregistrée pour cette cellule pays.');
   };
 
   const handleFlushSync = async () => {
@@ -91,11 +100,42 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {/* Feuille de Route Progressive & Cell-Based Security Architecture */}
+      <div className="card card-highlight">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Server size={20} color="#6EE7B7" />
+            <h3 style={{ fontSize: '1.1rem' }}>Architecture Cell-Based (Centaines de Millions d’Utilisateurs) &amp; Montée en Charge</h3>
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <span className="badge badge-emerald"><ShieldCheck size={12} /> Cloudflare Edge + WAF + DDoS</span>
+            <span className="badge badge-violet">Fédération Analytique ZLECAf (Read-Only)</span>
+          </div>
+        </div>
+
+        <div className="grid-3">
+          {SCALING_ROADMAP.map((r) => (
+            <div key={r.phase} style={{ padding: 12, borderRadius: 12, background: 'rgba(13,13,43,0.7)', border: r.status === 'ACTIVE' ? '1px solid #00966E' : '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong>{r.phase}</strong>
+                <span className={`badge ${r.status === 'ACTIVE' ? 'badge-emerald' : r.status === 'PILOT' ? 'badge-orange' : 'badge-violet'}`}>
+                  {r.status}
+                </span>
+              </div>
+              <div style={{ fontSize: '0.8rem', color: '#F4F7FF', marginTop: 6 }}>{r.scope}</div>
+              <div style={{ fontSize: '0.74rem', color: '#A5B4D4', marginTop: 4 }}>
+                Capacité : {r.users} • <span className="mono">{r.cell}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="grid-2">
-        <div className="card card-highlight">
+        <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <Globe2 size={20} color="#6EE7B7" />
-            <h3 style={{ fontSize: '1.1rem' }}>NENYO Replicator — Déploiement Continental Isolé</h3>
+            <h3 style={{ fontSize: '1.08rem' }}>NENYO Replicator — Duplication Souveraine en 3 Étapes</h3>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
             {instances.map((inst) => (
@@ -110,7 +150,7 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
                   border: inst.id === activeInstance.id ? '1px solid #00966E' : '1px solid rgba(255,255,255,0.08)',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <strong>{inst.flag} {inst.countryName}</strong>
                   <span className="badge badge-violet">{inst.isolatedDbName}</span>
                 </div>
@@ -123,8 +163,8 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
 
           <form onSubmit={handleDuplicate} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div className="grid-2">
-              <input className="input" value={countryName} onChange={(e) => setCountryName(e.target.value)} placeholder="Pays (ex : Sénégal)" />
-              <input className="input" maxLength={2} value={countryCode} onChange={(e) => setCountryCode(e.target.value)} placeholder="Code ISO (SN)" />
+              <input className="input" value={countryName} onChange={(e) => setCountryName(e.target.value)} placeholder="Pays (ex : Bénin / Sénégal)" />
+              <input className="input" maxLength={2} value={countryCode} onChange={(e) => setCountryCode(e.target.value)} placeholder="Code ISO (BJ)" />
             </div>
             <div className="grid-2">
               <input className="input" value={pilotRegion} onChange={(e) => setPilotRegion(e.target.value)} placeholder="Territoire pilote" />
@@ -133,7 +173,7 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
             <input className="input" value={hierarchy} onChange={(e) => setHierarchy(e.target.value)} />
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button className="btn btn-primary" type="submit">
-                <PlusCircle size={16} /> Dupliquer ce Pays
+                <PlusCircle size={16} /> Provisionner Cellule Pays
               </button>
               <button
                 type="button"
@@ -157,12 +197,12 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Database size={20} color="#FF6B35" />
-              <h3 style={{ fontSize: '1.05rem' }}>Connecteur PostgreSQL / Supabase &amp; Synchro IndexedDB</h3>
+              <h3 style={{ fontSize: '1.05rem' }}>Connecteur PostgreSQL / PostGIS &amp; Synchro IndexedDB</h3>
             </div>
             <span className="badge badge-orange">{pendingSyncCount} en file IndexedDB</span>
           </div>
           <p style={{ fontSize: '0.8rem', color: '#A5B4D4', marginBottom: 12 }}>
-            Toutes vos actions terrain sont d’abord enregistrées dans <strong>IndexedDB</strong> (mode hors-ligne 72h+). Connectez ici votre instance PostgreSQL / Supabase dédiée NENYO pour synchroniser en temps réel.
+            Architecture Offline-First (IndexedDB + USSD *855#). Connectez votre base PostgreSQL / Supabase dédiée pour activer la réplication temps réel de la cellule <strong>{activeInstance.isolatedDbName}</strong>.
           </p>
 
           <form onSubmit={handleSaveCloud} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -179,7 +219,7 @@ export const ReplicatorGovernanceModule: React.FC<Props> = ({
               <input className="input mono" value={aiGatewayUrl} onChange={(e) => setAiGatewayUrl(e.target.value)} placeholder="https://xxxx.supabase.co/functions/v1/nenyo-ai-rag" />
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button className="btn btn-violet" type="submit">Enregistrer Connexion Cloud</button>
+              <button className="btn btn-violet" type="submit">Enregistrer Connexion Cellule</button>
               <button type="button" className="btn btn-emerald" onClick={handleFlushSync}>
                 <CloudUpload size={16} /> Synchroniser IndexedDB ({pendingSyncCount})
               </button>

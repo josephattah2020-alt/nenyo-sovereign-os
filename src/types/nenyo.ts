@@ -2,16 +2,22 @@ export type LangCode = 'fr' | 'en' | 'ee' | 'kbp' | 'bm';
 
 export type UxLevel = 1 | 2 | 3 | 4;
 
+export type LifecycleStatus = 'ACTIVE' | 'PILOT' | 'STAGING' | 'PLANNED';
+
 export type RbacRole =
   | 'citizen'
   | 'diaspora'
+  | 'village_ambassador'
+  | 'canton_chief'
   | 'mayor'
   | 'prefect'
-  | 'canton_chief'
   | 'ngo'
   | 'donor'
   | 'entrepreneur'
   | 'artisan'
+  | 'transporter'
+  | 'tourist'
+  | 'researcher'
   | 'minister'
   | 'deputy'
   | 'mediator'
@@ -22,6 +28,7 @@ export type ModuleKey =
   | 'dashboard'
   | 'crowdfunding'
   | 'wallet'
+  | 'marketplace'
   | 'sig_reports'
   | 'egov'
   | 'community_finance'
@@ -30,6 +37,42 @@ export type ModuleKey =
   | 'directories'
   | 'identity'
   | 'replicator';
+
+export interface TerritorySchema {
+  countryCode: string;
+  countryName: string;
+  flag: string;
+  currency: string;
+  cellId: string;
+  cnpdAuthority: string;
+  levels: string[];
+  adminSummary: string;
+  lifecycleStatus: LifecycleStatus;
+  phaseLabel: string;
+}
+
+export interface TerritoryNode {
+  id: string;
+  countryCode: string;
+  ltreePath: string;
+  subsiteRoute: string;
+  parentId: string | null;
+  depth: number;
+  levelLabel: string;
+  name: string;
+  chiefTown?: string;
+  lifecycleStatus: LifecycleStatus;
+  cellId: string;
+  population: number;
+  budgetFcfa: number;
+  scorecard: number;
+  projectsCount: number;
+  proofsCount: number;
+  villagesCount?: number;
+  villagesList?: string[];
+  lat: number;
+  lng: number;
+}
 
 export interface SovereignInstance {
   id: string;
@@ -75,6 +118,7 @@ export interface CrowdfundingProject {
   id: string;
   instanceId: string;
   entityName: string;
+  ltreePath?: string;
   title: string;
   category: 'Eau' | 'Énergie' | 'Santé' | 'Éducation' | 'Routes' | 'Agriculture';
   summary: string;
@@ -104,6 +148,11 @@ export interface ProofRecord {
   timestampUtc: string;
   submittedBy: string;
   verifications: number;
+  validatorNodes?: {
+    nenyo: boolean;
+    universiteLome: boolean;
+    prefectureDanyi: boolean;
+  };
 }
 
 export type ReportCategory =
@@ -148,11 +197,25 @@ export interface IoTAsset {
   householdsServed: number;
 }
 
+export type PaymentRail =
+  | 'Mixx by Yas (Tmoney)'
+  | 'Moov Money (Flooz)'
+  | 'Orange Money'
+  | 'MTN MoMo'
+  | 'Wave'
+  | 'Airtel Money'
+  | 'M-Pesa'
+  | 'PAPSS'
+  | 'Onafriq'
+  | 'Stripe / Carte'
+  | 'PayPal'
+  | 'Wise';
+
 export interface WalletTransaction {
   id: string;
   instanceId: string;
-  type: 'contribution' | 'p2p' | 'microcredit' | 'maintenance_water' | 'paygo_solar' | 'tontine';
-  rail: 'Tmoney / Mixx' | 'Flooz / Moov' | 'Orange Money' | 'MTN MoMo' | 'Wave' | 'Stripe / Carte' | 'PayPal';
+  type: 'contribution' | 'p2p' | 'microcredit' | 'maintenance_water' | 'paygo_solar' | 'tontine' | 'marketplace';
+  rail: PaymentRail;
   label: string;
   grossAmount: number;
   feeAmount: number;
@@ -160,6 +223,107 @@ export interface WalletTransaction {
   currency: string;
   receiptSha256: string;
   timestamp: string;
+}
+
+export interface LedgerEntry {
+  id: string;
+  txRef: string;
+  accountCode: string;
+  side: 'DEBIT' | 'CREDIT';
+  amount: number;
+  currency: string;
+  label: string;
+  timestamp: string;
+}
+
+export interface MarketplaceProduct {
+  id: string;
+  instanceId: string;
+  ltreePath: string;
+  originVillage: string;
+  canton: string;
+  vendorName: string;
+  vendorNif: string;
+  vendorRccm: string;
+  title: string;
+  category: 'Café & Cacao' | 'Épices & Bio' | 'Miel & Forêt' | 'Artisanat' | 'Agro-Transfo';
+  unitLabel: string;
+  b2cPrice: number;
+  b2bMoq: number;
+  b2bUnitPrice: number;
+  stockQty: number;
+  verified: boolean;
+}
+
+export interface B2BInvoice {
+  id: string;
+  invoiceNumber: string;
+  sellerName: string;
+  sellerNif: string;
+  sellerRccm: string;
+  buyerName: string;
+  buyerNif: string;
+  productTitle: string;
+  quantity: number;
+  unitPrice: number;
+  totalHt: number;
+  tvaAmount: number;
+  totalTtc: number;
+  currency: string;
+  sha256: string;
+  createdAt: string;
+}
+
+export interface LogisticsShipment {
+  id: string;
+  trackingCode: string;
+  instanceId: string;
+  mode: 'Moto-Cargo Locale' | 'Bus / Minibus Plateaux' | 'DHL Express' | 'FedEx International';
+  carrierName: string;
+  origin: string;
+  destination: string;
+  weightKg: number;
+  status: 'Collecté' | 'En transit' | 'Douane / Hub' | 'Livré';
+  eta: string;
+}
+
+export interface YieldOracleParcel {
+  id: string;
+  instanceId: string;
+  canton: string;
+  village: string;
+  crop: string;
+  ndvi: number;
+  swi: number;
+  soilMoisturePct: number;
+  acmadWeather: string;
+  forecastJ90TonsHa: number;
+  optimalPriceFcfaKg: number;
+  advice: string;
+}
+
+export interface VillageChallenge {
+  id: string;
+  canton: string;
+  commune: string;
+  points: number;
+  transparencyRate: number;
+  resolvedReports: number;
+  badge: string;
+}
+
+export interface TrustScoreBreakdown {
+  genealogyTreePoints: number; // max 20
+  villageAnchorPoints: number; // max 30
+  cantonChiefValidationPoints: number; // max 50
+}
+
+export interface CnpdConsentState {
+  analytics: boolean;
+  biometrics: boolean;
+  diasporaDirectory: boolean;
+  retentionDays: number;
+  lastUpdated: string;
 }
 
 export interface DirectoryEntry {
@@ -245,8 +409,10 @@ export interface CitizenProfile {
   role: RbacRole;
   kycLevel: 1 | 2 | 3;
   trustScore: number;
+  trustBreakdown?: TrustScoreBreakdown;
   impactPoints: number;
   territoryName: string;
+  scopeLtree?: string;
   authenticated: boolean;
   passkeyEnrolled: boolean;
   publicKeyFingerprint: string;

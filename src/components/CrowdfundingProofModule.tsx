@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, Upload, CheckCircle2, Lock, Search, Coins, ExternalLink, GitBranch } from 'lucide-react';
-import { CrowdfundingProject, ProofRecord, SovereignInstance } from '../types/nenyo';
+import { ShieldCheck, Upload, CheckCircle2, Lock, Search, Coins, GitBranch } from 'lucide-react';
+import { CrowdfundingProject, PaymentRail, ProofRecord, SovereignInstance } from '../types/nenyo';
 import { computeMerkleRoot, formatFcfa, getOrCreateSovereignKeyPair, hashFileWithMetadata } from '../services/cryptoEngine';
 
 interface Props {
@@ -8,10 +8,23 @@ interface Props {
   projects: CrowdfundingProject[];
   proofs: ProofRecord[];
   signerDid: string;
-  onContribute: (projectId: string, amount: number, rail: string) => void;
+  onContribute: (projectId: string, amount: number, rail: PaymentRail) => void;
   onAddProof: (proof: ProofRecord) => void;
   onVerifyProof: (proofId: string) => void;
 }
+
+const CROWDFUND_RAILS: PaymentRail[] = [
+  'Mixx by Yas (Tmoney)',
+  'Moov Money (Flooz)',
+  'Orange Money',
+  'MTN MoMo',
+  'Wave',
+  'PAPSS',
+  'Onafriq',
+  'Stripe / Carte',
+  'PayPal',
+  'Wise',
+];
 
 export const CrowdfundingProofModule: React.FC<Props> = ({
   instance,
@@ -24,7 +37,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
 }) => {
   const [selectedProjectId, setSelectedProjectId] = useState(projects[0]?.id || '');
   const [amount, setAmount] = useState(25000);
-  const [rail, setRail] = useState('Tmoney / Mixx');
+  const [rail, setRail] = useState<PaymentRail>('Mixx by Yas (Tmoney)');
   const [milestoneTitle, setMilestoneTitle] = useState('Réception chantier / Facture certifiée');
   const [proofDesc, setProofDesc] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
@@ -68,6 +81,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
         timestampUtc,
         submittedBy: `Auditeur Signataire (${kp.publicKeyFingerprint})`,
         verifications: 1,
+        validatorNodes: { nenyo: true, universiteLome: true, prefectureDanyi: true },
       });
       setProofDesc('');
       setProofFile(null);
@@ -86,13 +100,20 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Live Merkle Root Anchor Banner */}
+      {/* Live Merkle Root + 3-Node Consensus Banner */}
       <div className="card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '12px 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <GitBranch size={18} color="#6EE7B7" />
-          <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>Racine de Merkle Souveraine ({proofs.length} preuves scellées) :</span>
+          <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>
+            Proof-of-Impact 3 Nœuds Indépendants ({proofs.length} preuves) :
+          </span>
+          <span className="badge badge-emerald">✓ Nœud NENYO</span>
+          <span className="badge badge-emerald">✓ Université de Lomé</span>
+          <span className="badge badge-emerald">✓ Préfecture de Danyi</span>
         </div>
-        <span className="mono" style={{ color: '#6EE7B7' }}>{merkleRoot || 'Calcul...'}</span>
+        <span className="mono" style={{ color: '#6EE7B7', fontSize: '0.75rem' }}>
+          Merkle Root : {merkleRoot ? `${merkleRoot.slice(0, 32)}...` : 'Calcul...'}
+        </span>
       </div>
 
       <div className="grid-3">
@@ -106,8 +127,13 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                   <span className="badge badge-emerald">SROI {p.sroiRatio}x</span>
                 </div>
                 <h3 style={{ marginTop: 10, fontSize: '1.05rem' }}>{p.title}</h3>
-                <div style={{ fontSize: '0.8rem', color: '#A5B4D4', marginTop: 4 }}>{p.entityName}</div>
-                <p style={{ fontSize: '0.86rem', color: '#D2DDF5', marginTop: 8 }}>{p.summary}</p>
+                <div style={{ fontSize: '0.78rem', color: '#A5B4D4', marginTop: 4 }}>{p.entityName}</div>
+                {p.ltreePath && (
+                  <div className="mono" style={{ fontSize: '0.68rem', color: '#D8B4FE', marginTop: 2 }}>
+                    {p.ltreePath}
+                  </div>
+                )}
+                <p style={{ fontSize: '0.85rem', color: '#D2DDF5', marginTop: 8 }}>{p.summary}</p>
 
                 <div style={{ marginTop: 12 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700 }}>
@@ -130,7 +156,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        fontSize: '0.76rem',
+                        fontSize: '0.75rem',
                         padding: '6px 8px',
                         borderRadius: 8,
                         background: 'rgba(13, 13, 43, 0.55)',
@@ -152,27 +178,15 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {p.equipmallKit && (
-                  <a
-                    href="https://equipmall-superapp.phattah6.workers.dev/"
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: 5, color: '#6EE7B7' }}
-                  >
-                    <ExternalLink size={13} /> Équipement vérifié : {p.equipmallKit}
-                  </a>
-                )}
-                <button
-                  className="btn btn-primary"
-                  onClick={() => {
-                    setSelectedProjectId(p.id);
-                    onContribute(p.id, amount, rail);
-                  }}
-                >
-                  <Coins size={16} /> Contribuer {formatFcfa(amount, instance.currency)} (Escrow)
-                </button>
-              </div>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  setSelectedProjectId(p.id);
+                  onContribute(p.id, amount, rail);
+                }}
+              >
+                <Coins size={16} /> Contribuer {formatFcfa(amount, instance.currency)} (Escrow)
+              </button>
             </div>
           );
         })}
@@ -183,7 +197,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
         <div className="card card-highlight">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <Upload size={18} color="#FF6B35" />
-            <h3 style={{ fontSize: '1.05rem' }}>Sceller une Preuve (SHA-256 + Signature ECDSA P-256)</h3>
+            <h3 style={{ fontSize: '1.05rem' }}>Sceller une Preuve (SHA-256 + ECDSA + Consensus 3 Nœuds)</h3>
           </div>
           <form onSubmit={handleSubmitProof} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div>
@@ -207,7 +221,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                 rows={2}
                 value={proofDesc}
                 onChange={(e) => setProofDesc(e.target.value)}
-                placeholder="Ex : Pose des 12 panneaux solaires vérifiée par le comité villageois..."
+                placeholder="Ex : Pose des 12 panneaux solaires vérifiée par le Chef de Canton et le comité villageois..."
               />
             </div>
             <div>
@@ -216,7 +230,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               <button className="btn btn-emerald" type="submit" disabled={hashing}>
-                <ShieldCheck size={16} /> {hashing ? 'Signature ECDSA...' : 'Sceller & Signer ECDSA'}
+                <ShieldCheck size={16} /> {hashing ? 'Signature ECDSA...' : 'Sceller & Signer 3-Nœuds'}
               </button>
               <select className="nenyo-select" value={amount} onChange={(e) => setAmount(Number(e.target.value))}>
                 <option value={5000}>5 000 {instance.currency}</option>
@@ -224,12 +238,12 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                 <option value={50000}>50 000 {instance.currency}</option>
                 <option value={100000}>100 000 {instance.currency}</option>
               </select>
-              <select className="nenyo-select" value={rail} onChange={(e) => setRail(e.target.value)}>
-                <option>Tmoney / Mixx</option>
-                <option>Flooz / Moov</option>
-                <option>Orange Money</option>
-                <option>Wave</option>
-                <option>Stripe / Carte</option>
+              <select className="nenyo-select" value={rail} onChange={(e) => setRail(e.target.value as PaymentRail)}>
+                {CROWDFUND_RAILS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
               </select>
             </div>
           </form>
@@ -238,7 +252,7 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <Search size={18} color="#6EE7B7" />
-            <h3 style={{ fontSize: '1.05rem' }}>Vérificateur Public Merkle &amp; ECDSA</h3>
+            <h3 style={{ fontSize: '1.05rem' }}>Vérificateur Public 1-Clic (NENYO • UL • Préfecture Danyi)</h3>
           </div>
           <form onSubmit={handleVerifyHash} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
             <input
@@ -272,10 +286,21 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
                     +1 Valider ({pr.verifications})
                   </button>
                 </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 5 }}>
+                  <span className="badge badge-emerald" style={{ fontSize: '0.67rem' }}>
+                    {pr.validatorNodes?.nenyo !== false ? '✓' : '⏳'} NENYO
+                  </span>
+                  <span className="badge badge-emerald" style={{ fontSize: '0.67rem' }}>
+                    {pr.validatorNodes?.universiteLome !== false ? '✓' : '⏳'} Univ. Lomé
+                  </span>
+                  <span className={`badge ${pr.validatorNodes?.prefectureDanyi ? 'badge-emerald' : 'badge-orange'}`} style={{ fontSize: '0.67rem' }}>
+                    {pr.validatorNodes?.prefectureDanyi ? '✓' : '⏳'} Préf. Danyi
+                  </span>
+                </div>
                 <div style={{ fontSize: '0.78rem', color: '#D2DDF5', marginTop: 4 }}>{pr.description}</div>
-                <div className="mono" style={{ color: '#6EE7B7', marginTop: 6 }}>SHA-256: {pr.sha256}</div>
+                <div className="mono" style={{ color: '#6EE7B7', marginTop: 6, fontSize: '0.72rem' }}>SHA-256: {pr.sha256}</div>
                 {pr.ecdsaSignature && (
-                  <div className="mono" style={{ color: '#D8B4FE', marginTop: 3 }}>
+                  <div className="mono" style={{ color: '#D8B4FE', marginTop: 3, fontSize: '0.72rem' }}>
                     ECDSA P-256: {pr.ecdsaSignature.slice(0, 44)}...
                   </div>
                 )}

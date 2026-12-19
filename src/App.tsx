@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   Wallet,
+  ShoppingBag,
   MapPin,
   BrainCircuit,
   Users,
@@ -16,6 +17,7 @@ import {
   Database,
 } from 'lucide-react';
 import {
+  B2BInvoice,
   BudgetProposal,
   CitizenProfile,
   CivicReport,
@@ -24,10 +26,14 @@ import {
   EgovActRequest,
   FeatureFlagsMap,
   LangCode,
+  LedgerEntry,
+  LogisticsShipment,
   MediaBroadcast,
   ModuleKey,
+  PaymentRail,
   ProofRecord,
   SovereignInstance,
+  TerritoryNode,
   TontineGroup,
   UxLevel,
   WalletTransaction,
@@ -52,17 +58,29 @@ import {
   INITIAL_MEDIA,
   INITIAL_TONTINES,
 } from './data/v2Datasets';
+import {
+  INITIAL_LEDGER_ENTRIES,
+  INITIAL_LOGISTICS_SHIPMENTS,
+  INITIAL_MARKETPLACE_PRODUCTS,
+  INITIAL_TERRITORY_NODES,
+  INITIAL_VILLAGE_CHALLENGES,
+  INITIAL_YIELD_ORACLE,
+} from './data/v3TerritorialBackbone';
 import { buildCitizenDid, formatFcfa, getOrCreateSovereignKeyPair, sha256Hex } from './services/cryptoEngine';
 import { loadState, saveState } from './services/storageEngine';
 import { enqueueOfflineMutation, listPendingMutations } from './services/offlineSyncEngine';
 import { NenyoBrand } from './components/NenyoBrand';
 import { RuralInclusionMode } from './components/RuralInclusionMode';
+import { TerritorialNavigator } from './components/TerritorialNavigator';
 
 const CrowdfundingProofModule = lazy(() =>
   import('./components/CrowdfundingProofModule').then((m) => ({ default: m.CrowdfundingProofModule }))
 );
 const WalletMobileMoneyModule = lazy(() =>
   import('./components/WalletMobileMoneyModule').then((m) => ({ default: m.WalletMobileMoneyModule }))
+);
+const MarketplaceLogisticsModule = lazy(() =>
+  import('./components/MarketplaceLogisticsModule').then((m) => ({ default: m.MarketplaceLogisticsModule }))
 );
 const CivicReportSigModule = lazy(() =>
   import('./components/CivicReportSigModule').then((m) => ({ default: m.CivicReportSigModule }))
@@ -93,6 +111,7 @@ const NAV_ICONS: Record<ModuleKey, React.ReactNode> = {
   dashboard: <LayoutDashboard size={15} />,
   crowdfunding: <ShieldCheck size={15} />,
   wallet: <Wallet size={15} />,
+  marketplace: <ShoppingBag size={15} />,
   sig_reports: <MapPin size={15} />,
   egov: <FileCheck2 size={15} />,
   community_finance: <Repeat size={15} />,
@@ -104,34 +123,47 @@ const NAV_ICONS: Record<ModuleKey, React.ReactNode> = {
 };
 
 export function App() {
-  const [lang, setLang] = useState<LangCode>(() => loadState('lang', 'fr'));
-  const [uxLevel, setUxLevel] = useState<UxLevel>(() => loadState('uxLevel', 2));
+  const [lang, setLang] = useState<LangCode>(() => loadState('lang_v3', 'fr'));
+  const [uxLevel, setUxLevel] = useState<UxLevel>(() => loadState('uxLevel_v3', 2));
   const [activeTab, setActiveTab] = useState<ModuleKey>('dashboard');
   const [isOnline, setIsOnline] = useState<boolean>(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
 
-  const [instances, setInstances] = useState<SovereignInstance[]>(() => loadState('instances', INITIAL_INSTANCES));
-  const [activeInstanceId, setActiveInstanceId] = useState<string>(() => loadState('activeInstanceId', INITIAL_INSTANCES[0].id));
-  const [projects, setProjects] = useState<CrowdfundingProject[]>(() => loadState('projects', INITIAL_PROJECTS));
-  const [proofs, setProofs] = useState<ProofRecord[]>(() => loadState('proofs', INITIAL_PROOFS));
-  const [reports, setReports] = useState<CivicReport[]>(() => loadState('reports', INITIAL_REPORTS));
-  const [transactions, setTransactions] = useState<WalletTransaction[]>(() => loadState('transactions', INITIAL_TRANSACTIONS));
-  const [egovActs, setEgovActs] = useState<EgovActRequest[]>(() => loadState('egovActs', INITIAL_EGOV_ACTS));
-  const [budgetProposals, setBudgetProposals] = useState<BudgetProposal[]>(() => loadState('budgetProposals', INITIAL_BUDGET_PROPOSALS));
-  const [tontines, setTontines] = useState<TontineGroup[]>(() => loadState('tontines', INITIAL_TONTINES));
-  const [deals, setDeals] = useState<CrowdequityDeal[]>(() => loadState('deals', INITIAL_CROWDEQUITY));
-  const [broadcasts, setBroadcasts] = useState<MediaBroadcast[]>(() => loadState('broadcasts', INITIAL_MEDIA));
-  const [flags, setFlags] = useState<FeatureFlagsMap>(() => ({ ...DEFAULT_FEATURE_FLAGS_V2, ...loadState('flags_v2', DEFAULT_FEATURE_FLAGS_V2) }));
+  const [instances, setInstances] = useState<SovereignInstance[]>(() => loadState('instances_v3', INITIAL_INSTANCES));
+  const [activeInstanceId, setActiveInstanceId] = useState<string>(() => loadState('activeInstanceId_v3', INITIAL_INSTANCES[0].id));
+  const [territoryNodes, setTerritoryNodes] = useState<TerritoryNode[]>(() => loadState('territoryNodes_v3', INITIAL_TERRITORY_NODES));
+  const [selectedNodeId, setSelectedNodeId] = useState<string>('node-danyi');
+
+  const [projects, setProjects] = useState<CrowdfundingProject[]>(() => loadState('projects_v3', INITIAL_PROJECTS));
+  const [proofs, setProofs] = useState<ProofRecord[]>(() => loadState('proofs_v3', INITIAL_PROOFS));
+  const [reports, setReports] = useState<CivicReport[]>(() => loadState('reports_v3', INITIAL_REPORTS));
+  const [transactions, setTransactions] = useState<WalletTransaction[]>(() => loadState('transactions_v3', INITIAL_TRANSACTIONS));
+  const [ledgerEntries, setLedgerEntries] = useState<LedgerEntry[]>(() => loadState('ledger_v3', INITIAL_LEDGER_ENTRIES));
+  const [shipments, setShipments] = useState<LogisticsShipment[]>(() => loadState('shipments_v3', INITIAL_LOGISTICS_SHIPMENTS));
+  const [invoices, setInvoices] = useState<B2BInvoice[]>(() => loadState('invoices_v3', []));
+
+  const [egovActs, setEgovActs] = useState<EgovActRequest[]>(() => loadState('egovActs_v3', INITIAL_EGOV_ACTS));
+  const [budgetProposals, setBudgetProposals] = useState<BudgetProposal[]>(() => loadState('budgetProposals_v3', INITIAL_BUDGET_PROPOSALS));
+  const [tontines, setTontines] = useState<TontineGroup[]>(() => loadState('tontines_v3', INITIAL_TONTINES));
+  const [deals, setDeals] = useState<CrowdequityDeal[]>(() => loadState('deals_v3', INITIAL_CROWDEQUITY));
+  const [broadcasts, setBroadcasts] = useState<MediaBroadcast[]>(() => loadState('broadcasts_v3', INITIAL_MEDIA));
+  const [flags, setFlags] = useState<FeatureFlagsMap>(() => ({ ...DEFAULT_FEATURE_FLAGS_V2, ...loadState('flags_v3', DEFAULT_FEATURE_FLAGS_V2) }));
   const [profile, setProfile] = useState<CitizenProfile>(() =>
-    loadState('profile_v2', {
-      did: buildCitizenDid('TG', 'joseph.attah@nenyo.africa'),
-      fullName: 'Citoyen Pilote Danyi',
+    loadState('profile_v3', {
+      did: buildCitizenDid('TG', 'contact@nenyo.africa'),
+      fullName: 'Citoyen Pilote — Préfecture de Danyi',
       email: 'contact@nenyo.africa',
       role: 'prefect',
       kycLevel: 2,
-      trustScore: 86,
+      trustScore: 88,
+      trustBreakdown: {
+        genealogyTreePoints: 18,
+        villageAnchorPoints: 26,
+        cantonChiefValidationPoints: 44,
+      },
       impactPoints: 340,
       territoryName: 'Préfecture de Danyi',
+      scopeLtree: 'af.wa.tg.plateaux.danyi',
       authenticated: false,
       passkeyEnrolled: false,
       publicKeyFingerprint: 'init-ecdsa-p256',
@@ -140,21 +172,25 @@ export function App() {
   );
   const [toast, setToast] = useState('');
 
-  useEffect(() => saveState('lang', lang), [lang]);
-  useEffect(() => saveState('uxLevel', uxLevel), [uxLevel]);
-  useEffect(() => saveState('instances', instances), [instances]);
-  useEffect(() => saveState('activeInstanceId', activeInstanceId), [activeInstanceId]);
-  useEffect(() => saveState('projects', projects), [projects]);
-  useEffect(() => saveState('proofs', proofs), [proofs]);
-  useEffect(() => saveState('reports', reports), [reports]);
-  useEffect(() => saveState('transactions', transactions), [transactions]);
-  useEffect(() => saveState('egovActs', egovActs), [egovActs]);
-  useEffect(() => saveState('budgetProposals', budgetProposals), [budgetProposals]);
-  useEffect(() => saveState('tontines', tontines), [tontines]);
-  useEffect(() => saveState('deals', deals), [deals]);
-  useEffect(() => saveState('broadcasts', broadcasts), [broadcasts]);
-  useEffect(() => saveState('flags_v2', flags), [flags]);
-  useEffect(() => saveState('profile_v2', profile), [profile]);
+  useEffect(() => saveState('lang_v3', lang), [lang]);
+  useEffect(() => saveState('uxLevel_v3', uxLevel), [uxLevel]);
+  useEffect(() => saveState('instances_v3', instances), [instances]);
+  useEffect(() => saveState('activeInstanceId_v3', activeInstanceId), [activeInstanceId]);
+  useEffect(() => saveState('territoryNodes_v3', territoryNodes), [territoryNodes]);
+  useEffect(() => saveState('projects_v3', projects), [projects]);
+  useEffect(() => saveState('proofs_v3', proofs), [proofs]);
+  useEffect(() => saveState('reports_v3', reports), [reports]);
+  useEffect(() => saveState('transactions_v3', transactions), [transactions]);
+  useEffect(() => saveState('ledger_v3', ledgerEntries), [ledgerEntries]);
+  useEffect(() => saveState('shipments_v3', shipments), [shipments]);
+  useEffect(() => saveState('invoices_v3', invoices), [invoices]);
+  useEffect(() => saveState('egovActs_v3', egovActs), [egovActs]);
+  useEffect(() => saveState('budgetProposals_v3', budgetProposals), [budgetProposals]);
+  useEffect(() => saveState('tontines_v3', tontines), [tontines]);
+  useEffect(() => saveState('deals_v3', deals), [deals]);
+  useEffect(() => saveState('broadcasts_v3', broadcasts), [broadcasts]);
+  useEffect(() => saveState('flags_v3', flags), [flags]);
+  useEffect(() => saveState('profile_v3', profile), [profile]);
 
   const refreshSyncCount = () => {
     listPendingMutations().then((items) => setPendingSyncCount(items.length));
@@ -177,12 +213,50 @@ export function App() {
 
   const notify = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 3600);
+    setTimeout(() => setToast(''), 3800);
   };
 
   const trackMutation = async (entity: string, action: string, payload: Record<string, unknown>) => {
     await enqueueOfflineMutation(entity, action, payload);
     refreshSyncCount();
+  };
+
+  const postDoubleEntry = (tx: WalletTransaction) => {
+    const newEntries: LedgerEntry[] = [
+      {
+        id: `led-d-${Date.now().toString(36)}`,
+        txRef: tx.id,
+        accountCode: `1010-ESCROW-${activeInstance.countryCode}`,
+        side: 'DEBIT',
+        amount: tx.grossAmount,
+        currency: tx.currency,
+        label: `${tx.rail} — ${tx.label}`,
+        timestamp: tx.timestamp,
+      },
+      {
+        id: `led-c1-${Date.now().toString(36)}`,
+        txRef: tx.id,
+        accountCode: `2010-NET-${tx.type.toUpperCase()}`,
+        side: 'CREDIT',
+        amount: tx.netAmount,
+        currency: tx.currency,
+        label: `Allocation nette — ${tx.label}`,
+        timestamp: tx.timestamp,
+      },
+    ];
+    if (tx.feeAmount > 0) {
+      newEntries.push({
+        id: `led-c2-${Date.now().toString(36)}`,
+        txRef: tx.id,
+        accountCode: '7010-FEES-NENYO',
+        side: 'CREDIT',
+        amount: tx.feeAmount,
+        currency: tx.currency,
+        label: 'Commission infrastructure NENYO',
+        timestamp: tx.timestamp,
+      });
+    }
+    setLedgerEntries((prev) => [...newEntries, ...prev]);
   };
 
   const activeInstance = instances.find((i) => i.id === activeInstanceId) || instances[0];
@@ -192,7 +266,7 @@ export function App() {
   const totalRaised = instProjects.reduce((s, p) => s + p.raisedAmount, 0);
   const totalBeneficiaries = instProjects.reduce((s, p) => s + p.beneficiaries, 0);
 
-  const handleContribute = async (projectId: string, amount: number, rail: string) => {
+  const handleContribute = async (projectId: string, amount: number, rail: PaymentRail) => {
     const prj = projects.find((p) => p.id === projectId);
     if (!prj) return;
     setProjects((prev) => prev.map((p) => (p.id === projectId ? { ...p, raisedAmount: p.raisedAmount + amount } : p)));
@@ -203,7 +277,7 @@ export function App() {
       id: `tx-${Date.now().toString(36)}`,
       instanceId: activeInstance.id,
       type: 'contribution',
-      rail: rail as WalletTransaction['rail'],
+      rail,
       label: `Contribution Escrow — ${prj.title}`,
       grossAmount: amount,
       feeAmount: fee,
@@ -213,9 +287,10 @@ export function App() {
       timestamp: now,
     };
     setTransactions((prev) => [tx, ...prev]);
-    setProfile((p) => ({ ...p, trustScore: Math.min(100, p.trustScore + 2), impactPoints: p.impactPoints + 25 }));
+    postDoubleEntry(tx);
+    setProfile((p) => ({ ...p, impactPoints: p.impactPoints + 25 }));
     await trackMutation('wallet_transactions', 'insert', tx as unknown as Record<string, unknown>);
-    notify(`Contribution ${formatFcfa(amount, activeInstance.currency)} scellée en Escrow (+25 pts).`);
+    notify(`Contribution ${formatFcfa(amount, activeInstance.currency)} scellée en Escrow partie double (+25 pts).`);
   };
 
   const handleQuickUssdReport = async (cat: string) => {
@@ -239,6 +314,24 @@ export function App() {
     };
     setReports((prev) => [rep, ...prev]);
     await trackMutation('civic_reports', 'insert', rep as unknown as Record<string, unknown>);
+  };
+
+  const handleActivateNode = (nodeId: string) => {
+    setTerritoryNodes((prev) =>
+      prev.map((n) =>
+        n.id === nodeId
+          ? {
+              ...n,
+              lifecycleStatus: 'ACTIVE',
+              scorecard: n.scorecard || 80,
+              budgetFcfa: n.budgetFcfa || 75000000,
+              projectsCount: n.projectsCount || 1,
+            }
+          : n
+      )
+    );
+    const target = territoryNodes.find((n) => n.id === nodeId);
+    notify(`Territoire « ${target?.name || nodeId} » activé en mode ACTIVE sans modification de code !`);
   };
 
   const visibleModules = (Object.keys(NAV_ICONS) as ModuleKey[]).filter((m) => flags[m]);
@@ -322,27 +415,28 @@ export function App() {
         <Suspense fallback={<div className="card">Chargement du module souverain...</div>}>
           {activeTab === 'dashboard' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div className="card card-highlight">
+              {/* Bandeau Cockpit Danyi-First V3.0 */}
+              <div className="card">
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                   <div>
                     <span className="badge badge-orange">
                       {activeInstance.flag} {activeInstance.countryName} • {UX_LEVEL_INFO[uxLevel].title}
                     </span>
-                    <h1 style={{ fontSize: '1.55rem', marginTop: 8 }}>
-                      Cockpit Continental V2.0 — {activeInstance.pilotRegion}
+                    <h1 style={{ fontSize: '1.48rem', marginTop: 8 }}>
+                      NENYO V3.0 — Cockpit Territorial Danyi-First
                     </h1>
-                    <p style={{ fontSize: '0.86rem', color: '#D2DDF5', marginTop: 4 }}>
-                      Profil : <strong>{ROLE_LABELS[profile.role].label}</strong> • Clé ECDSA :{' '}
-                      <span className="mono">{profile.publicKeyFingerprint}</span> • Base isolée :{' '}
+                    <p style={{ fontSize: '0.84rem', color: '#D2DDF5', marginTop: 4 }}>
+                      Rôle ABAC : <strong>{ROLE_LABELS[profile.role].label}</strong> • Scope :{' '}
+                      <span className="mono">{profile.scopeLtree || 'af.wa.tg.plateaux.danyi'}</span> • Cellule :{' '}
                       <span className="mono">{activeInstance.isolatedDbName}</span>
                     </p>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button className="btn btn-primary" onClick={() => setActiveTab('sig_reports')}>
-                      {t.ctaReport}
+                    <button className="btn btn-primary" onClick={() => setActiveTab('marketplace')}>
+                      Marché B2B &amp; Logistique
                     </button>
-                    <button className="btn btn-violet" onClick={() => setActiveTab('egov')}>
-                      E-Gov &amp; Vote
+                    <button className="btn btn-violet" onClick={() => setActiveTab('observatory_ai')}>
+                      Yield Oracle IA
                     </button>
                     <button className="btn btn-emerald" onClick={() => setUxLevel(1)}>
                       Mode Rural N1
@@ -351,26 +445,36 @@ export function App() {
                 </div>
               </div>
 
+              {/* Navigateur Hiérarchique Danyi-First & Ossature Polymorphe */}
+              <TerritorialNavigator
+                nodes={territoryNodes}
+                selectedNodeId={selectedNodeId}
+                currency={activeInstance.currency}
+                onSelectNode={setSelectedNodeId}
+                onActivateNode={handleActivateNode}
+              />
+
+              {/* KPIs Consolidés */}
               <div className="grid-4">
                 <div className="card">
                   <div className="kpi-label">Fonds Escrow Mobilisés</div>
                   <div className="kpi-value">{formatFcfa(totalRaised, activeInstance.currency)}</div>
-                  <div className="kpi-sub">Merkle Root + ECDSA P-256</div>
+                  <div className="kpi-sub">Grand-Livre Partie Double • SROI 10,8x</div>
                 </div>
                 <div className="card">
-                  <div className="kpi-label">Preuves &amp; Actes Signés</div>
+                  <div className="kpi-label">Preuves 3-Nœuds &amp; Actes</div>
                   <div className="kpi-value">{proofs.length + egovActs.length}</div>
-                  <div className="kpi-sub">Vérificateur Public W3C</div>
+                  <div className="kpi-sub">NENYO • Univ. Lomé • Préf. Danyi</div>
                 </div>
                 <div className="card">
                   <div className="kpi-label">Citoyens Impactés</div>
                   <div className="kpi-value">{totalBeneficiaries.toLocaleString('fr-FR')}</div>
-                  <div className="kpi-sub">{instProjects.length} chantiers pilotes</div>
+                  <div className="kpi-sub">{instProjects.length} chantiers pilotes actifs</div>
                 </div>
                 <div className="card">
-                  <div className="kpi-label">IndexedDB &amp; Alertes</div>
-                  <div className="kpi-value">{instReports.length} alertes</div>
-                  <div className="kpi-sub">Trust Score : {profile.trustScore}/100 • {profile.impactPoints} pts</div>
+                  <div className="kpi-label">Trust Score &amp; Alertes SIG</div>
+                  <div className="kpi-value">{profile.trustScore}/100</div>
+                  <div className="kpi-sub">{instReports.length} alertes • Micro-crédit {profile.trustScore >= 80 ? '1,0 %' : profile.trustScore >= 50 ? '1,5 %' : '2,0 %'}</div>
                 </div>
               </div>
 
@@ -384,7 +488,7 @@ export function App() {
                   setProofs((prev) => [pr, ...prev]);
                   setProfile((p) => ({ ...p, impactPoints: p.impactPoints + 15 }));
                   await trackMutation('proof_of_impact_ledger', 'insert', pr as unknown as Record<string, unknown>);
-                  notify('Preuve scellée en SHA-256 + signée ECDSA P-256 (+15 pts).');
+                  notify('Preuve scellée SHA-256 + ECDSA + Consensus 3 Nœuds (+15 pts).');
                 }}
                 onVerifyProof={(id) =>
                   setProofs((prev) => prev.map((p) => (p.id === id ? { ...p, verifications: p.verifications + 1 } : p)))
@@ -403,7 +507,7 @@ export function App() {
               onAddProof={async (pr) => {
                 setProofs((prev) => [pr, ...prev]);
                 await trackMutation('proof_of_impact_ledger', 'insert', pr as unknown as Record<string, unknown>);
-                notify('Preuve scellée en SHA-256 + signée ECDSA P-256.');
+                notify('Preuve scellée SHA-256 + ECDSA + Consensus 3 Nœuds.');
               }}
               onVerifyProof={(id) =>
                 setProofs((prev) => prev.map((p) => (p.id === id ? { ...p, verifications: p.verifications + 1 } : p)))
@@ -415,11 +519,40 @@ export function App() {
             <WalletMobileMoneyModule
               instance={activeInstance}
               transactions={transactions}
+              ledgerEntries={ledgerEntries}
               trustScore={profile.trustScore}
               onAddTransaction={async (tx) => {
                 setTransactions((prev) => [tx, ...prev]);
+                postDoubleEntry(tx);
                 await trackMutation('wallet_transactions', 'insert', tx as unknown as Record<string, unknown>);
-                notify(`Reçu SHA-256 généré (${tx.rail}) et mis en file IndexedDB.`);
+                notify(`Reçu SHA-256 (${tx.rail}) écrit au Grand-Livre en partie double.`);
+              }}
+            />
+          )}
+
+          {activeTab === 'marketplace' && (
+            <MarketplaceLogisticsModule
+              instance={activeInstance}
+              products={INITIAL_MARKETPLACE_PRODUCTS}
+              shipments={shipments}
+              invoices={invoices}
+              onCreateInvoice={async (inv, shp) => {
+                setInvoices((prev) => [inv, ...prev]);
+                setShipments((prev) => [shp, ...prev]);
+                await trackMutation('b2b_invoices', 'insert', inv as unknown as Record<string, unknown>);
+                notify(`Facture B2B ${inv.invoiceNumber} (NIF/RCCM/QR) et bordereau ${shp.trackingCode} générés.`);
+              }}
+              onAdvanceShipment={(shipmentId) => {
+                const order: LogisticsShipment['status'][] = ['Collecté', 'En transit', 'Douane / Hub', 'Livré'];
+                setShipments((prev) =>
+                  prev.map((s) => {
+                    if (s.id !== shipmentId) return s;
+                    const idx = order.indexOf(s.status);
+                    const nextStatus = order[Math.min(order.length - 1, idx + 1)];
+                    return { ...s, status: nextStatus };
+                  })
+                );
+                notify('Statut d’expédition logistique mis à jour.');
               }}
             />
           )}
@@ -468,6 +601,7 @@ export function App() {
             <CommunityFinanceModule
               instance={activeInstance}
               trustScore={profile.trustScore}
+              trustBreakdown={profile.trustBreakdown}
               tontines={tontines}
               deals={deals}
               onPayTontine={async (tonId) => {
@@ -496,6 +630,7 @@ export function App() {
               entities={INITIAL_ENTITIES}
               projects={projects}
               reports={reports}
+              yieldParcels={INITIAL_YIELD_ORACLE}
             />
           )}
 
@@ -520,9 +655,10 @@ export function App() {
             <CitizenIdentityModule
               instance={activeInstance}
               profile={profile}
+              challenges={INITIAL_VILLAGE_CHALLENGES}
               onUpdateProfile={(p) => {
                 setProfile(p);
-                notify('Identité souveraine DID / Passkey mise à jour.');
+                notify('Identité souveraine DID / Trust Score / ABAC mise à jour.');
               }}
             />
           )}
@@ -535,12 +671,12 @@ export function App() {
               pendingSyncCount={pendingSyncCount}
               onSelectInstance={(id) => {
                 setActiveInstanceId(id);
-                notify('Bascule vers l’instance territoriale souveraine effectuée.');
+                notify('Bascule vers la cellule territoriale souveraine effectuée.');
               }}
               onCreateInstance={(inst) => {
                 setInstances((prev) => [...prev, inst]);
                 setActiveInstanceId(inst.id);
-                notify(`Instance souveraine ${inst.countryName} (${inst.isolatedDbName}) créée.`);
+                notify(`Cellule souveraine ${inst.countryName} (${inst.isolatedDbName}) provisionnée.`);
               }}
               onToggleFlag={(key) => setFlags((prev) => ({ ...prev, [key]: !prev[key] }))}
               onRefreshSyncCount={refreshSyncCount}
@@ -551,16 +687,10 @@ export function App() {
 
       <footer className="nenyo-footer">
         <div>
-          <strong>nenyo V2.0</strong> — Infrastructure Numérique Territoriale Souveraine Africaine (Autonome • SIG Satellite • IndexedDB • ECDSA)
+          <strong>NENYO Sovereign Territorial OS V3.0</strong> — Danyi-First • Ossature Polymorphe <code className="mono">ltree</code> • Proof-of-Impact 3 Nœuds • CNPD Togo
         </div>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-          <span>Danyi-Apéyémé (Togo) • Bamako (Mali)</span>
-          <a href="https://horizonxpert-portal.phattah6.workers.dev/" target="_blank" rel="noreferrer">
-            HorizonXpert
-          </a>
-          <a href="https://equipmall-superapp.phattah6.workers.dev/" target="_blank" rel="noreferrer">
-            EQUIPMALL
-          </a>
+          <span>Préfecture de Danyi (Apéyémé &amp; Elavagnon) → Plateaux → Togo → Mali → 54 Pays</span>
         </div>
       </footer>
     </div>
