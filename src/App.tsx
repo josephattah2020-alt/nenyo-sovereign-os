@@ -22,6 +22,8 @@ import {
   PROJECTS_CATALOG,
   TERRITORIAL_EVENTS_INITIAL,
   TERRITORIAL_MEDIA_INITIAL,
+  TERRITORIAL_ALERTS_INITIAL,
+  TERRITORIAL_NEEDS_INITIAL,
   TERRITORIAL_RESOURCES_INITIAL,
 } from './data/nenyoCanonicalData';
 import { AppLang, SUPPORTED_LANGUAGES, UI_COPY } from './services/i18n';
@@ -44,6 +46,8 @@ import {
   TerritorialEventRecord,
   TerritorialMediaRecord,
   TerritorialPortalConfig,
+  TerritorialAlertRecord,
+  TerritorialNeedRecord,
   TerritorialResourceRecord,
 } from './types/nenyo';
 import { CommunityAccountView } from './components/v6/CommunityAccountView';
@@ -83,6 +87,8 @@ export function App() {
   const [events, setEvents] = useState<TerritorialEventRecord[]>(TERRITORIAL_EVENTS_INITIAL);
   const [mediaItems, setMediaItems] = useState<TerritorialMediaRecord[]>(TERRITORIAL_MEDIA_INITIAL);
   const [resources] = useState<TerritorialResourceRecord[]>(TERRITORIAL_RESOURCES_INITIAL);
+  const [needs, setNeeds] = useState<TerritorialNeedRecord[]>(TERRITORIAL_NEEDS_INITIAL);
+  const [alerts] = useState<TerritorialAlertRecord[]>(TERRITORIAL_ALERTS_INITIAL);
   const [familyMembers, setFamilyMembers] = useState<FamilyMemberNode[]>(FAMILY_TREE_INITIAL);
   const [paymentIntents, setPaymentIntents] = useState<PaymentIntentRecord[]>([]);
   const [marketRequests, setMarketRequests] = useState<MarketRequestRecord[]>([]);
@@ -489,6 +495,9 @@ export function App() {
               events={events}
               mediaItems={mediaItems}
               resources={resources}
+              needs={needs}
+              alerts={alerts}
+              onAddNeed={(n) => setNeeds((prev) => [n, ...prev])}
               onAddEvent={(ev) => setEvents((prev) => [ev, ...prev])}
               onAddMedia={(m) => setMediaItems((prev) => [m, ...prev])}
               onRsvpEvent={(id) =>
@@ -594,7 +603,7 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 6.4.2 (12 langues)
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 7.0 (Écosystème Continental & NENYO INVEST)
           </div>
         </div>
       </footer>
@@ -637,7 +646,19 @@ export function App() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {units.map((u) => {
                 const indent =
-                  u.levelCode === 'village' ? 28 : u.levelCode === 'canton' ? 16 : u.levelCode === 'commune' ? 8 : 0;
+                  u.levelCode === 'village'
+                    ? 28
+                    : u.levelCode === 'canton'
+                    ? 22
+                    : u.levelCode === 'commune'
+                    ? 16
+                    : u.levelCode === 'prefecture'
+                    ? 12
+                    : u.levelCode === 'region'
+                    ? 8
+                    : u.levelCode === 'country'
+                    ? 4
+                    : 0;
                 return (
                   <button
                     key={u.id}

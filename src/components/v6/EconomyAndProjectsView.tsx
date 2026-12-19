@@ -187,7 +187,7 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
       mobilizedAmount: 0,
       currency: activeCountry.currency,
       contributorsCount: 0,
-      imageUrl: '/images/hero-plateau-danyi.jpg',
+      imageUrl: '/images/danyi-hero-plateau.jpg',
       summary: projSummary.trim() || `Projet communautaire proposé pour ${primaryUnit.name}.`,
       beneficiaries: `Habitants de ${primaryUnit.name}`,
       proofs: [],

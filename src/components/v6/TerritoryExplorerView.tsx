@@ -4,6 +4,10 @@ import 'leaflet/dist/leaflet.css';
 import {
   AlertTriangle,
   ArrowLeft,
+  Bell,
+  Bot,
+  Lightbulb,
+  TrendingUp,
   Building2,
   Calendar,
   Camera,
@@ -47,8 +51,11 @@ import {
   TerritorialFeatureFlags,
   TerritorialMediaRecord,
   TerritorialPortalConfig,
+  TerritorialAlertRecord,
+  TerritorialNeedRecord,
   TerritorialResourceRecord,
 } from '../../types/nenyo';
+import { NenyoInvestAndNeedsPanel } from './NenyoInvestAndNeedsPanel';
 import { QrPassportSvg } from './QrPassportSvg';
 import { StatusBadge } from './StatusBadge';
 
@@ -65,6 +72,9 @@ interface TerritoryExplorerViewProps {
   events: TerritorialEventRecord[];
   mediaItems: TerritorialMediaRecord[];
   resources: TerritorialResourceRecord[];
+  needs: TerritorialNeedRecord[];
+  alerts: TerritorialAlertRecord[];
+  onAddNeed: (need: TerritorialNeedRecord) => void;
   onAddEvent: (event: TerritorialEventRecord) => void;
   onAddMedia: (media: TerritorialMediaRecord) => void;
   onRsvpEvent: (eventId: string) => void;
@@ -105,6 +115,9 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
   events,
   mediaItems,
   resources,
+  needs,
+  alerts,
+  onAddNeed,
   onAddEvent,
   onAddMedia,
   onRsvpEvent,
@@ -179,6 +192,19 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
   const scopedListings = useMemo(
     () => listings.filter((l) => matchesTerritoryScope(units, activeUnit.id, l.unitId, l.relatedUnitIds)),
     [units, activeUnit.id, listings]
+  );
+  const scopedNeeds = useMemo(
+    () => needs.filter((n) => matchesTerritoryScope(units, activeUnit.id, n.unitId, n.relatedUnitIds)),
+    [units, activeUnit.id, needs]
+  );
+  const scopedAlerts = useMemo(
+    () =>
+      alerts.filter(
+        (a) =>
+          matchesTerritoryScope(units, activeUnit.id, a.unitId) ||
+          ancestors.some((anc) => anc.id === a.unitId)
+      ),
+    [units, activeUnit.id, alerts, ancestors]
   );
   const scopedAssets = useMemo(
     () => INFRASTRUCTURE_ASSETS.filter((a) => matchesTerritoryScope(units, activeUnit.id, a.unitId, a.relatedUnitIds)),
@@ -428,7 +454,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
               style={{ padding: '6px 12px', fontSize: '0.8rem' }}
               onClick={onOpenTerritoryPicker}
             >
-              <Layers size={14} /> Tous les portails (4 niveaux)
+              <Layers size={14} /> Arbre continental (8 niveaux)
             </button>
           )}
         </div>
@@ -455,14 +481,32 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         </div>
       </div>
 
-      {/* EN-TÊTE VITRINE TERRITORIALE DYNAMIQUE & PERSONNALISÉE */}
+      {/* EN-TÊTE VITRINE INSTITUTIONNELLE PHOTOGRAPHIQUE & INVESTISSEUR */}
       <section
         className="v6-hero"
         style={{
+          position: 'relative',
+          overflow: 'hidden',
           background: `linear-gradient(135deg, ${resolved.accentColor} 0%, #0F172A 100%)`,
-          padding: '22px 20px',
+          padding: '24px 20px',
         }}
       >
+        {!liteMode && resolved.bannerUrl && (
+          <img
+            src={resolved.bannerUrl}
+            alt={`Vitrine officielle — ${activeUnit.name}`}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              opacity: 0.28,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+        <div style={{ position: 'relative', zIndex: 1 }}>
         <div className="v6-row-between" style={{ alignItems: 'flex-start', gap: 12 }}>
           <div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
@@ -498,10 +542,18 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
             <button
               type="button"
               className="v6-btn"
+              style={{ background: '#10B981', color: '#FFFFFF', border: 'none' }}
+              onClick={() => setSubTab('invest')}
+            >
+              <TrendingUp size={14} /> Dossier Investisseur
+            </button>
+            <button
+              type="button"
+              className="v6-btn"
               style={{ background: '#FFFFFF', color: '#0F172A' }}
               onClick={() => setCustomizerOpen((v) => !v)}
             >
-              <Sliders size={14} /> Personnaliser & Modules
+              <Sliders size={14} /> Personnaliser
             </button>
           </div>
         </div>
@@ -537,7 +589,48 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
             </div>
           ))}
         </div>
+        </div>
       </section>
+
+      {/* BANDEAU NENYO ALERTS EN DIRECT */}
+      {scopedAlerts.length > 0 && (
+        <div
+          className="v6-info-banner"
+          style={{
+            borderColor: 'rgba(234, 88, 12, 0.35)',
+            background: 'rgba(234, 88, 12, 0.08)',
+          }}
+        >
+          <Bell size={16} style={{ color: '#EA580C', flexShrink: 0, marginTop: 2 }} />
+          <div style={{ fontSize: '0.82rem' }}>
+            <strong style={{ color: '#C2410C' }}>NENYO Alerts · {scopedAlerts[0].title} :</strong>{' '}
+            {scopedAlerts[0].message}{' '}
+            <span className="v6-muted">({scopedAlerts[0].source} · {scopedAlerts[0].publishedAt})</span>
+          </div>
+        </div>
+      )}
+
+      {/* BLOC GOUVERNANCE, FILIÈRES STRATÉGIQUES & ATOUTS INVESTISSEURS */}
+      {(activeUnit.governanceBody || (activeUnit.keySectors && activeUnit.keySectors.length > 0)) && subTab === 'overview' && (
+        <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderTop: `3px solid ${resolved.accentColor}` }}>
+          <div className="v6-row-between">
+            <div>
+              <div className="v6-kicker">IDENTITÉ INSTITUTIONNELLE & POTENTIEL ÉCONOMIQUE</div>
+              <strong style={{ fontSize: '0.94rem' }}>{activeUnit.governanceBody || `${activeUnit.levelLabel} · ${activeUnit.name}`}</strong>
+            </div>
+            <button type="button" className="v6-btn v6-btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={() => setSubTab('invest')}>
+              <TrendingUp size={13} /> Ouvrir NENYO INVEST
+            </button>
+          </div>
+          {activeUnit.keySectors && activeUnit.keySectors.length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {activeUnit.keySectors.map((sec) => (
+                <span key={sec} className="v6-badge v6-badge-info">{sec}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* STUDIO DE PERSONNALISATION GRAPHIQUE & FEATURE FLAGS PAR TERRITOIRE */}
       {customizerOpen && (
@@ -627,7 +720,28 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
           className={`v6-pill-btn ${subTab === 'overview' ? 'active' : ''}`}
           onClick={() => setSubTab('overview')}
         >
-          <Compass size={14} /> Découvrir & Carte
+          <Compass size={14} /> Vitrine & Carte
+        </button>
+        <button
+          type="button"
+          className={`v6-pill-btn ${subTab === 'invest' ? 'active' : ''}`}
+          onClick={() => setSubTab('invest')}
+        >
+          <TrendingUp size={14} /> Investir ({scopedProjects.length})
+        </button>
+        <button
+          type="button"
+          className={`v6-pill-btn ${subTab === 'needs' ? 'active' : ''}`}
+          onClick={() => setSubTab('needs')}
+        >
+          <Lightbulb size={14} /> Besoins ({scopedNeeds.length})
+        </button>
+        <button
+          type="button"
+          className={`v6-pill-btn ${subTab === 'copilot' ? 'active' : ''}`}
+          onClick={() => setSubTab('copilot')}
+        >
+          <Bot size={14} /> Copilote IA
         </button>
         <button
           type="button"
@@ -689,6 +803,24 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
           <ShieldAlert size={14} /> Signaler ({scopedReports.length})
         </button>
       </div>
+
+      {(subTab === 'invest' || subTab === 'needs' || subTab === 'copilot') && (
+        <NenyoInvestAndNeedsPanel
+          mode={subTab}
+          activeUnit={activeUnit}
+          units={units}
+          directChildren={directChildren}
+          scopedProjects={scopedProjects}
+          scopedListings={scopedListings}
+          scopedNeeds={scopedNeeds}
+          scopedAlerts={scopedAlerts}
+          scopedResources={scopedResources}
+          session={session}
+          onAddNeed={onAddNeed}
+          onOpenProjectSection={onOpenProjectSection}
+          onSelectUnit={onSelectUnit}
+        />
+      )}
 
       {/* ONGLET 1 : DÉCOUVRIR, HISTOIRE & CARTE */}
       {subTab === 'overview' && (

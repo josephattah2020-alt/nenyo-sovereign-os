@@ -90,6 +90,9 @@ export interface AdministrativeUnit {
   lng: number;
   summary: string;
   cantonsOrSubdivisions?: string[];
+  governanceBody?: string;
+  keySectors?: string[];
+  investmentHighlights?: string[];
   portalConfig?: TerritorialPortalConfig;
   provenance: DataProvenance;
 }
@@ -198,6 +201,15 @@ export interface ProjectRecord {
   beneficiaries: string;
   proofs: ProjectProofItem[];
   contributions?: ProjectContributionRecord[];
+  investorBrief?: {
+    problemStatement: string;
+    businessModel: string;
+    jobsDirect: number;
+    jobsIndirect: number;
+    maturityStage: 'etude' | 'pret_a_financer' | 'en_execution';
+    fundingStatus: 'publie' | 'verifie' | 'en_recherche' | 'finance';
+    socialImpactSummary: string;
+  };
   provenance: DataProvenance;
 }
 
@@ -421,4 +433,30 @@ export interface SyncQueueItem {
   status: 'queued' | 'syncing' | 'synced' | 'conflict' | 'failed';
   retryCount: number;
   lastError?: string;
+}
+
+export interface TerritorialNeedRecord {
+  id: string;
+  unitId: string;
+  relatedUnitIds?: string[];
+  requesterName: string;
+  requesterType: 'cooperative' | 'commune' | 'association' | 'entreprise' | 'citoyen';
+  category: 'equipement' | 'financement' | 'expertise' | 'partenariat' | 'infrastructure' | 'foncier';
+  title: string;
+  description: string;
+  budgetRange?: string;
+  urgency: 'normale' | 'prioritaire' | 'urgente';
+  createdAt: string;
+  status: 'ouvert' | 'en_mise_en_relation' | 'resolu';
+}
+
+export interface TerritorialAlertRecord {
+  id: string;
+  unitId: string;
+  category: 'climat' | 'route' | 'sante' | 'securite' | 'interet_public';
+  severity: 'info' | 'vigilance' | 'urgent';
+  title: string;
+  message: string;
+  source: string;
+  publishedAt: string;
 }

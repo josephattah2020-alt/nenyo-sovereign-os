@@ -88,19 +88,21 @@ export const HomePortalView: React.FC<Props> = ({
   }, [q, projects, listings]);
 
   const featuredProject = projects[0];
-  const [portalLevelTab, setPortalLevelTab] = useState<'prefecture' | 'commune' | 'canton' | 'village'>('commune');
-  const danyiUnits = useMemo(
-    () => units.filter((u) => u.countryIso2 === 'TG'),
-    [units]
-  );
-  const danyiByLevel = useMemo(
+  const [portalLevelTab, setPortalLevelTab] = useState<
+    'continental' | 'togo_regions' | 'prefecture' | 'commune' | 'canton' | 'village'
+  >('prefecture');
+  const portalsByLevel = useMemo(
     () => ({
-      prefecture: danyiUnits.filter((u) => u.levelCode === 'prefecture'),
-      commune: danyiUnits.filter((u) => u.levelCode === 'commune'),
-      canton: danyiUnits.filter((u) => u.levelCode === 'canton'),
-      village: danyiUnits.filter((u) => u.levelCode === 'village'),
+      continental: units.filter((u) => u.levelCode === 'continent' || u.levelCode === 'subregion'),
+      togo_regions: units.filter(
+        (u) => u.countryIso2 === 'TG' && (u.levelCode === 'country' || u.levelCode === 'region')
+      ),
+      prefecture: units.filter((u) => u.countryIso2 === 'TG' && u.levelCode === 'prefecture'),
+      commune: units.filter((u) => u.countryIso2 === 'TG' && u.levelCode === 'commune'),
+      canton: units.filter((u) => u.countryIso2 === 'TG' && u.levelCode === 'canton'),
+      village: units.filter((u) => u.countryIso2 === 'TG' && u.levelCode === 'village'),
     }),
-    [danyiUnits]
+    [units]
   );
 
   const quickActions: Array<{
@@ -340,26 +342,32 @@ export const HomePortalView: React.FC<Props> = ({
       <section className="v6-split-section">
         <div className="v6-card">
           <div className="v6-card-top">
-            <span className="v6-eyebrow">Portails Officiels · Préfecture de Danyi (4 niveaux)</span>
+            <span className="v6-eyebrow">Vitrines Souveraines · Du Village jusqu’au Continent</span>
             <StatusBadge status={activeUnit.provenance.status} title={activeUnit.provenance.source} />
           </div>
-          <h3>Accès direct à chaque vitrine territoriale</h3>
+          <h3>Accès direct à chaque vitrine territoriale & dossier investisseur</h3>
           <p className="v6-muted" style={{ marginTop: 4 }}>
-            Chaque Préfecture, Commune, Canton et Ville / Village possède son propre portail personnalisé, ses projets crowdfunding et ses modules locaux.
+            Chaque Continent, Sous-région, Pays, Région, Préfecture, Commune, Canton et Ville / Village dispose de sa propre vitrine, de son espace NENYO INVEST et de son Marché des Besoins.
           </p>
 
-          <div className="v6-portal-levels-bar" role="tablist" aria-label="Niveaux territoriaux de Danyi">
+          <div className="v6-portal-levels-bar" role="tablist" aria-label="Niveaux de l'écosystème territorial">
             {[
-              { id: 'prefecture', label: `Préfecture (${danyiByLevel.prefecture.length})` },
-              { id: 'commune', label: `Communes (${danyiByLevel.commune.length})` },
-              { id: 'canton', label: `Cantons (${danyiByLevel.canton.length})` },
-              { id: 'village', label: `Villes & Villages (${danyiByLevel.village.length})` },
+              { id: 'continental', label: `Afrique & Ouest (${portalsByLevel.continental.length})` },
+              { id: 'togo_regions', label: `Togo & Régions (${portalsByLevel.togo_regions.length})` },
+              { id: 'prefecture', label: `Préfecture (${portalsByLevel.prefecture.length})` },
+              { id: 'commune', label: `Communes (${portalsByLevel.commune.length})` },
+              { id: 'canton', label: `Cantons (${portalsByLevel.canton.length})` },
+              { id: 'village', label: `Villes & Villages (${portalsByLevel.village.length})` },
             ].map((lvl) => (
               <button
                 key={lvl.id}
                 type="button"
                 className={`v6-pill-btn ${portalLevelTab === lvl.id ? 'active' : ''}`}
-                onClick={() => setPortalLevelTab(lvl.id as 'prefecture' | 'commune' | 'canton' | 'village')}
+                onClick={() =>
+                  setPortalLevelTab(
+                    lvl.id as 'continental' | 'togo_regions' | 'prefecture' | 'commune' | 'canton' | 'village'
+                  )
+                }
               >
                 {lvl.label}
               </button>
@@ -367,7 +375,7 @@ export const HomePortalView: React.FC<Props> = ({
           </div>
 
           <div className="v6-grid-2">
-            {danyiByLevel[portalLevelTab].map((u) => {
+            {portalsByLevel[portalLevelTab].map((u) => {
               const accent = u.portalConfig?.accentColor || '#5B2D8E';
               const parentUnit = u.parentId ? units.find((p) => p.id === u.parentId) : null;
               return (

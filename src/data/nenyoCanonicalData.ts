@@ -13,6 +13,8 @@ import {
   TerritorialIndicator,
   TerritorialMediaRecord,
   TerritorialPortalConfig,
+  TerritorialAlertRecord,
+  TerritorialNeedRecord,
   TerritorialResourceRecord,
 } from '../types/nenyo';
 
@@ -125,10 +127,188 @@ export const COUNTRIES_CONFIG: CountryConfig[] = [
 // Hiérarchie complète 4 niveaux pour la Préfecture de Danyi :
 // Préfecture (1) -> Communes (2) -> Cantons (6) -> Villages pilotes (9) + 6 territoires panafricains
 export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
+  // =========================================================================
+  // NIVEAUX 0 À 3 : CONTINENT -> AFRIQUE DE L'OUEST -> TOGO -> RÉGIONS
+  // =========================================================================
+  {
+    id: 'af',
+    countryIso2: 'AF',
+    parentId: null,
+    levelCode: 'continent',
+    levelLabel: 'Continent',
+    name: 'Afrique — Portail Continental NENYO',
+    slug: 'af',
+    chefLieu: 'Réseau Panafricain (54 États)',
+    lat: 6.5,
+    lng: 16.0,
+    summary:
+      'Vitrine continentale de l’écosystème NENYO : fédère les sous-régions, pays, régions, préfectures, communes, cantons et villages africains dans une infrastructure souveraine dédiée au développement local et à l’investissement.',
+    governanceBody: 'Architecture Panafricaine HorizonXpert · Gouvernance multi-pays',
+    keySectors: ['Agro-industrie', 'Énergies renouvelables', 'Infrastructures locales', 'Écotourisme', 'Tech & Services'],
+    investmentHighlights: [
+      'Pipeline multi-pays vérifiable par preuves SHA-256',
+      'Agrégation automatique du village jusqu’au continent',
+      '12 langues + paiements mobiles locaux (PSP non-dépositaires)',
+    ],
+    portalConfig: {
+      accentColor: '#1E1B4B',
+      emblemLabel: 'AFRIQUE · CONTINENT',
+      motto: 'Connecter chaque village africain au capital, aux marchés et à sa diaspora',
+      bannerUrl: '/images/danyi-hero-plateau.jpg',
+      history: 'Conçu par HorizonXpert à partir du territoire pilote de Danyi (Togo) pour être répliqué sur les 54 pays africains sans codage en dur.',
+      geographyAndClimate: 'Couverture panafricaine multi-zones climatiques et monétaires (XOF, XAF, GHS, MAD, KES, NGN).',
+      languagesSpoken: ['Français', 'English', 'العربية', 'Kiswahili', 'Português', 'Eʋegbe', 'Wolof', 'Hausa', 'Yorùbá'],
+    },
+    provenance: { status: 'official', source: 'Architecture Panafricaine NENYO / HorizonXpert', updatedAt: '2026-04-01' },
+  },
+  {
+    id: 'af-west',
+    countryIso2: 'AF',
+    parentId: 'af',
+    levelCode: 'subregion',
+    levelLabel: 'Sous-région',
+    name: 'Afrique de l’Ouest',
+    slug: 'af/afrique-de-l-ouest',
+    chefLieu: 'Espace CEDEAO / UEMOA',
+    lat: 9.5,
+    lng: -2.0,
+    summary:
+      'Vitrine sous-régionale d’Afrique de l’Ouest : corridors commerciaux, filières café/cacao/karité/anacarde, coopération transfrontalière et mobilisation de la diaspora ouest-africaine.',
+    governanceBody: 'Coopération Territoriale Ouest-Africaine (CEDEAO / UEMOA)',
+    keySectors: ['Café & Cacao', 'Commerce transfrontalier', 'Solaire rural', 'Artisanat & Textile'],
+    investmentHighlights: [
+      'Zone monétaire XOF / GHS interconnectée par Mobile Money',
+      'Fort potentiel de transformation agroalimentaire locale',
+      'Territoire pilote opérationnel au Togo (Danyi)',
+    ],
+    portalConfig: {
+      accentColor: '#0F766E',
+      emblemLabel: 'AFRIQUE DE L’OUEST',
+      motto: 'Intégration économique locale et corridors de développement ouest-africains',
+      bannerUrl: '/images/region-maritime.jpg',
+      history: 'Pôle initial de déploiement de NENYO reliant Togo, Bénin, Ghana, Côte d’Ivoire et Sénégal.',
+    },
+    provenance: { status: 'official', source: 'Référentiel Sous-Régional NENYO', updatedAt: '2026-04-01' },
+  },
+  {
+    id: 'tg',
+    countryIso2: 'TG',
+    parentId: 'af-west',
+    levelCode: 'country',
+    levelLabel: 'Pays',
+    name: 'République Togolaise (Togo)',
+    slug: 'tg',
+    chefLieu: 'Lomé',
+    areaKm2: 56785,
+    lat: 8.6195,
+    lng: 0.8248,
+    summary:
+      'Portail national du Togo : 5 régions économiques (Maritime, Plateaux, Centrale, Kara, Savanes), 39 préfectures et 117 communes engagées dans la décentralisation et le développement local.',
+    governanceBody: 'République Togolaise · Décentralisation (5 Régions, 117 Communes)',
+    keySectors: ['Logistique portuaire & corridors', 'Café & Cacao des Plateaux', 'Écotourisme', 'Énergie solaire'],
+    investmentHighlights: [
+      'Pays pilote NENYO avec 117 communes décentralisées',
+      'Corridor stratégique Port de Lomé vers le Sahel',
+      'Rails Mobile Money natifs (TMoney / Mixx by Yas, Flooz)',
+    ],
+    portalConfig: {
+      accentColor: '#047857',
+      emblemLabel: 'TOGO · PAYS PILOTE',
+      motto: '5 régions, 117 communes et des centaines de villages connectés aux investisseurs',
+      bannerUrl: '/images/region-maritime.jpg',
+      history: 'Le Togo accueille le déploiement fondateur de NENYO à travers la Préfecture de Danyi dans la Région des Plateaux.',
+      languagesSpoken: ['Français', 'Eʋegbe (Ewé)', 'Kabyè'],
+    },
+    provenance: { status: 'official', source: 'Référentiel administratif de la République Togolaise', updatedAt: '2026-04-01' },
+  },
+  {
+    id: 'tg-plateaux',
+    countryIso2: 'TG',
+    parentId: 'tg',
+    levelCode: 'region',
+    levelLabel: 'Région',
+    name: 'Région des Plateaux',
+    slug: 'tg/plateaux',
+    chefLieu: 'Atakpamé',
+    areaKm2: 16975,
+    lat: 7.5333,
+    lng: 1.1333,
+    summary:
+      'Première région agricole et forestière du Togo : berceau du café, du cacao, des fruits tropicaux et de l’écotourisme de montagne (Danyi, Kloto, Akébou, Wawa).',
+    governanceBody: 'Conseil Régional des Plateaux · Chef-lieu Atakpamé',
+    keySectors: ['Café & Cacao d’altitude', 'Agro-transformation', 'Écotourisme de montagne', 'Hydro & Solaire rural'],
+    investmentHighlights: [
+      'Terroir d’altitude unique (Plateaux de Danyi & Kloto)',
+      'Fort potentiel de chaînes de valeur agro-exportatrices',
+      'Territoire pilote Préfecture de Danyi déjà cartographié sur 4 niveaux',
+    ],
+    portalConfig: {
+      accentColor: '#5B21B6',
+      emblemLabel: 'PLATEAUX · RÉGION',
+      motto: 'Grenier vert, café d’altitude et pôle écotouristique du Togo',
+      bannerUrl: '/images/region-plateaux.jpg',
+    },
+    provenance: { status: 'official', source: 'Découpage territorial du Togo — Région des Plateaux', updatedAt: '2026-04-01' },
+  },
+  {
+    id: 'tg-maritime',
+    countryIso2: 'TG',
+    parentId: 'tg',
+    levelCode: 'region',
+    levelLabel: 'Région',
+    name: 'Région Maritime',
+    slug: 'tg/maritime',
+    chefLieu: 'Tsévié / Grand Lomé',
+    lat: 6.426,
+    lng: 1.213,
+    summary:
+      'Façade maritime, pôle logistique du Port Autonome de Lomé, zones industrielles et débouché commercial naturel pour les producteurs des Plateaux et de l’intérieur.',
+    governanceBody: 'Conseil Régional Maritime & District Autonome du Grand Lomé',
+    keySectors: ['Logistique & Export', 'Industrie & Services', 'Pêche & Littoral'],
+    investmentHighlights: ['Port en eau profonde de Lomé', 'Marché urbain principal du Togo'],
+    portalConfig: {
+      accentColor: '#0284C7',
+      emblemLabel: 'MARITIME · RÉGION',
+      motto: 'Porte maritime et hub logistique de l’Afrique de l’Ouest',
+      bannerUrl: '/images/region-maritime.jpg',
+    },
+    provenance: { status: 'official', source: 'Découpage territorial du Togo — Région Maritime', updatedAt: '2026-04-01' },
+  },
+  {
+    id: 'tg-kara',
+    countryIso2: 'TG',
+    parentId: 'tg',
+    levelCode: 'region',
+    levelLabel: 'Région',
+    name: 'Région de la Kara',
+    slug: 'tg/kara',
+    chefLieu: 'Kara',
+    lat: 9.551,
+    lng: 1.186,
+    summary:
+      'Pôle culturel, universitaire et agropastoral du Nord-Togo, reconnu pour le site UNESCO de Koutammakou, ses filières céréalières et ses initiatives coopératives.',
+    governanceBody: 'Conseil Régional de la Kara',
+    keySectors: ['Agropastoralisme', 'Patrimoine UNESCO & Tourisme', 'Transformation céréalière'],
+    investmentHighlights: ['Site UNESCO Koutammakou', 'Pôle universitaire et jeunesse qualifiée'],
+    portalConfig: {
+      accentColor: '#B45309',
+      emblemLabel: 'KARA · RÉGION',
+      motto: 'Patrimoine vivant, agropastoralisme et dynamisme du Nord-Togo',
+      bannerUrl: '/images/region-kara.jpg',
+    },
+    provenance: { status: 'official', source: 'Découpage territorial du Togo — Région de la Kara', updatedAt: '2026-04-01' },
+  },
   {
     id: 'tg-danyi',
     countryIso2: 'TG',
-    parentId: null,
+    parentId: 'tg-plateaux',
+    governanceBody: 'Préfecture de Danyi · 2 Communes (Danyi 1 & Danyi 2) · 6 Cantons',
+    keySectors: ['Café & Cacao d’altitude', 'Écotourisme (Cascades de Yikpa, Monastère de Dzogbégan)', 'Agro-transformation', 'Solaire rural'],
+    investmentHighlights: [
+      'Climat tempéré d’altitude (700–900 m) unique au Togo',
+      'Diaspora togolaise fortement mobilisée sur l’éducation et l’eau',
+      '6 cantons et villages pilotes déjà structurés avec preuves SHA-256',
+    ],
     levelCode: 'prefecture',
     levelLabel: 'Préfecture',
     name: 'Préfecture de Danyi',
@@ -145,7 +325,7 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
       accentColor: '#5B21B6',
       motto: 'Plateau de fraîcheur, de solidarité et d’excellence agricole',
       emblemLabel: 'DANYI · TG',
-      bannerUrl: '/images/hero-plateau-danyi.jpg',
+      bannerUrl: '/images/danyi-hero-plateau.jpg',
       history:
         "Située dans la Région des Plateaux à la frontière du Ghana, la Préfecture de Danyi s'est construite autour de ses communautés montagnardes, de ses six cantons historiques et d'une forte tradition d'entraide entre résidents et diaspora.",
       geographyAndClimate: "Climat tropical d'altitude tempéré (18°C à 28°C), plateaux verdoyants, cascades et sources naturelles.",
@@ -582,7 +762,7 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
   {
     id: 'gh-volta',
     countryIso2: 'GH',
-    parentId: null,
+    parentId: 'af-west',
     levelCode: 'region',
     levelLabel: 'Region',
     name: 'Volta Region',
@@ -681,7 +861,7 @@ export function getResolvedPortalConfig(
   let accentColor = '#5B21B6';
   let motto = 'Connecter les territoires. Transformer les vies.';
   let emblemLabel = 'NENYO';
-  let bannerUrl = '/images/hero-plateau-danyi.jpg';
+  let bannerUrl = '/images/danyi-hero-plateau.jpg';
   let history = '';
   let geographyAndClimate = '';
   let languagesSpoken: string[] = ['Français'];
@@ -950,7 +1130,7 @@ export const PROJECTS_CATALOG: ProjectRecord[] = [
     mobilizedAmount: 0,
     currency: 'FCFA',
     contributorsCount: 1,
-    imageUrl: '/images/hero-plateau-danyi.jpg',
+    imageUrl: '/images/danyi-hero-plateau.jpg',
     summary:
       'Pompage solaire, château d’eau de 15 m³ et 3 bornes-fontaines autonomes pour sécuriser l’eau potable toute l’année à Atigba.',
     beneficiaries: 'Ménages et écoles d’Atigba-Centre',
@@ -982,7 +1162,7 @@ export const PROJECTS_CATALOG: ProjectRecord[] = [
     mobilizedAmount: 0,
     currency: 'FCFA',
     contributorsCount: 1,
-    imageUrl: '/images/cafe-danyi-cooperative.jpg',
+    imageUrl: '/images/danyi-marche.jpg',
     summary:
       'Unité mécanisée (râpeuse, presse hydraulique, séchoir solaire) pour produire du gari et de la farine de manioc conditionnés et vendus sur le Marché Agricole NENYO.',
     beneficiaries: '85 productrices de Dzogbégan et Kakpa',
@@ -1003,6 +1183,15 @@ export const PROJECTS_CATALOG: ProjectRecord[] = [
   },
   {
     id: 'prj-piste-elavagnon-ahlon',
+    investorBrief: {
+      problemStatement: 'Enclavement saisonnier de la piste reliant Danyi-Elavagnon à Ahlon-Bogo freinant l’évacuation des récoltes agricoles.',
+      businessModel: 'Projet d’intérêt inter-villages cofinancé par communes, diaspora et bailleurs d’infrastructures rurales.',
+      jobsDirect: 24,
+      jobsIndirect: 90,
+      maturityStage: 'etude',
+      fundingStatus: 'publie',
+      socialImpactSummary: 'Désenclavement de 2 cantons et réduction des pertes post-récolte.',
+    },
     unitId: 'tg-danyi-elavagnon-centre',
     relatedUnitIds: ['tg-danyi-ahlon-bogo', 'tg-danyi-2-elavagnon', 'tg-danyi-2-ahlon', 'tg-danyi-2'],
     locality: 'Inter-villages : Danyi-Elavagnon ↔ Ahlon-Bogo',
@@ -1014,7 +1203,7 @@ export const PROJECTS_CATALOG: ProjectRecord[] = [
     mobilizedAmount: 0,
     currency: 'FCFA',
     contributorsCount: 0,
-    imageUrl: '/images/hero-plateau-danyi.jpg',
+    imageUrl: '/images/danyi-hero-plateau.jpg',
     summary:
       'Projet multi-territorial reliant deux cantons de Danyi 2 : profilage, ouvrages de drainage et dalots pour faciliter le transport des récoltes en saison des pluies.',
     beneficiaries: 'Producteurs, élèves et transporteurs d’Elavagnon et Ahlon',
@@ -1040,7 +1229,7 @@ export const ECONOMY_LISTINGS: EconomyListing[] = [
     unitMetric: 'kg / sac 50 kg',
     workflowLabel: 'Demander un devis',
     description: 'Récolte d’altitude de Danyi. Vente locale, livraison Lomé et lots B2B pour exportateurs.',
-    imageUrl: '/images/cafe-danyi-cooperative.jpg',
+    imageUrl: '/images/danyi-marche.jpg',
     provenance: { status: 'demo', source: 'Catalogue pilote NENYO', updatedAt: '2026-04-15' },
   },
   {
@@ -1437,3 +1626,71 @@ export const STATUS_BADGE_META: Record<
   estimated: { label: 'Estimé', tone: 'amber' },
   demo: { label: 'Démo', tone: 'rose' },
 };
+
+export const TERRITORIAL_ALERTS_INITIAL: TerritorialAlertRecord[] = [
+  {
+    id: 'alt-danyi-pluie',
+    unitId: 'tg-danyi',
+    category: 'route',
+    severity: 'vigilance',
+    title: 'Vigilance piste rurale Elavagnon – Ahlon',
+    message: 'Fortes pluies sur le plateau : privilégiez les véhicules adaptés sur le tronçon Elavagnon–Ahlon et signalez tout ouvrage endommagé via Passeport QR.',
+    source: 'Cellule Territoriale Danyi (déclaratif)',
+    publishedAt: '2026-12-18',
+  },
+  {
+    id: 'alt-danyi1-sante',
+    unitId: 'tg-danyi-1',
+    category: 'sante',
+    severity: 'info',
+    title: 'Campagne de sensibilisation eau potable & hygiène',
+    message: 'Session communautaire ouverte aux comités de villages d’Atigba, Yikpa et Kakpa cette semaine.',
+    source: 'Services locaux Danyi 1',
+    publishedAt: '2026-12-17',
+  },
+];
+
+export const TERRITORIAL_NEEDS_INITIAL: TerritorialNeedRecord[] = [
+  {
+    id: 'need-dzogbegan-cafe',
+    unitId: 'tg-danyi-dzogbegan',
+    relatedUnitIds: ['tg-danyi-1-kakpa', 'tg-danyi-1', 'tg-danyi'],
+    requesterName: 'Coopérative Café & Manioc de Dzogbégan',
+    requesterType: 'cooperative',
+    category: 'equipement',
+    title: 'Recherche unité de torréfaction & moulin solaire pour café d’altitude',
+    description: 'La coopérative recherche un fournisseur d’équipement agroalimentaire, un technicien installateur solaire et un partenaire financier pour transformer localement 4 tonnes/an.',
+    budgetRange: '3 500 000 – 5 000 000 FCFA',
+    urgency: 'prioritaire',
+    createdAt: '2026-12-16',
+    status: 'ouvert',
+  },
+  {
+    id: 'need-wetrope-bancs',
+    unitId: 'tg-danyi-wetrope',
+    relatedUnitIds: ['tg-danyi-2-elavagnon', 'tg-danyi-2', 'tg-danyi'],
+    requesterName: 'APE & CVD de Danyi-Wétropé',
+    requesterType: 'association',
+    category: 'equipement',
+    title: 'Besoin de 45 tables-bancs en bois local pour l’EPP Danyi-Wétropé',
+    description: 'Appel aux menuisiers artisans de Danyi et aux contributeurs de la diaspora pour équiper les 3 nouvelles salles de classe réhabilitées.',
+    budgetRange: '1 350 000 FCFA',
+    urgency: 'urgente',
+    createdAt: '2026-12-15',
+    status: 'en_mise_en_relation',
+  },
+  {
+    id: 'need-atigba-technicien',
+    unitId: 'tg-danyi-atigba-centre',
+    relatedUnitIds: ['tg-danyi-1-atigba', 'tg-danyi-1'],
+    requesterName: 'Comité Eau Potable Atigba-Centre',
+    requesterType: 'commune',
+    category: 'expertise',
+    title: 'Recherche technicien hydraulique solaire pour audit de forage',
+    description: 'Besoin d’un diagnostic technique géolocalisé avant lancement de la phase de mobilisation financière du forage solaire.',
+    budgetRange: 'Sur devis / prestation locale',
+    urgency: 'prioritaire',
+    createdAt: '2026-12-14',
+    status: 'ouvert',
+  },
+];
