@@ -22,6 +22,7 @@ const FLAG_LABELS: Record<ModuleKey, string> = {
   crowdfunding: 'Crowdfunding Escrow & 3-Nœuds',
   wallet: 'Wallet 12 Rails & Double-Entrée',
   marketplace: 'Marketplace B2B/B2C & Logistique',
+  infrastructure: 'Passeports Infrastructures QR & NENYO Field',
   sig_reports: 'SIG Satellite, E2EE & IoT',
   egov: 'E-Gouvernement & Budget Participatif',
   community_finance: 'Tontines & Trust Score Généalogique',

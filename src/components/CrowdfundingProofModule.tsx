@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck, Upload, CheckCircle2, Lock, Search, Coins, GitBranch } from 'lucide-react';
 import { CrowdfundingProject, PaymentRail, ProofRecord, SovereignInstance } from '../types/nenyo';
+import { PROJECT_LIFECYCLE_STAGES } from '../data/v5TosData';
 import { computeMerkleRoot, formatFcfa, getOrCreateSovereignKeyPair, hashFileWithMetadata } from '../services/cryptoEngine';
 
 interface Props {
@@ -100,6 +101,40 @@ export const CrowdfundingProofModule: React.FC<Props> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {/* Cycle de Vie Complet NENYO PROJECT (8 Étapes) */}
+      <div className="card" style={{ padding: '16px 18px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+          <strong style={{ fontSize: '0.92rem' }}>
+            NENYO PROJECT — Cycle de vie complet en 8 étapes (Financement · Exécution · Contrôle séparés)
+          </strong>
+          <span className="badge badge-violet">SHA-256 = Intégrité fichier + Contrôle Humain 3-Nœuds</span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8 }}>
+          {PROJECT_LIFECYCLE_STAGES.map((st) => (
+            <div
+              key={st.code}
+              style={{
+                padding: '9px 10px',
+                borderRadius: 10,
+                background: 'var(--nenyo-surface-soft)',
+                border: '1px solid var(--nenyo-border)',
+                fontSize: '0.75rem',
+              }}
+            >
+              <div style={{ fontWeight: 800, color: 'var(--nenyo-violet-deep)' }}>
+                {st.step}. {st.label}
+              </div>
+              <div style={{ color: 'var(--nenyo-emerald)', fontWeight: 700, fontSize: '0.7rem', marginTop: 2 }}>
+                {st.actor}
+              </div>
+              <div style={{ color: 'var(--nenyo-muted)', marginTop: 3, lineHeight: 1.35 }}>
+                {st.description}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Live Merkle Root + 3-Node Consensus Banner */}
       <div className="card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '12px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

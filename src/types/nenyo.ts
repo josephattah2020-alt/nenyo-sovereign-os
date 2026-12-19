@@ -33,6 +33,7 @@ export type ModuleKey =
   | 'gov_hub'
   | 'crowdfunding'
   | 'wallet'
+  | 'infrastructure'
   | 'sig_reports'
   | 'egov'
   | 'community_finance'

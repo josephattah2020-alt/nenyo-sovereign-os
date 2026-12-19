@@ -15,6 +15,7 @@ export const DEFAULT_FEATURE_FLAGS_V2: FeatureFlagsMap = {
   crowdfunding: true,
   wallet: true,
   marketplace: true,
+  infrastructure: true,
   sig_reports: true,
   egov: true,
   community_finance: true,

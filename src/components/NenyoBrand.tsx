@@ -85,7 +85,7 @@ export const NenyoBrand: React.FC<Props> = ({
               borderColor: inverted ? 'rgba(255,255,255,0.28)' : undefined,
             }}
           >
-            V4.0
+            V5.2 TOS
           </span>
         </div>
         {!compact && tagline && (

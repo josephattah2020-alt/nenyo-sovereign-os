@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ShieldCheck, KeyRound, UserCheck, RefreshCw, Fingerprint, Download, Trophy, Lock } from 'lucide-react';
 import { CitizenProfile, CnpdConsentState, RbacRole, SovereignInstance, VillageChallenge } from '../types/nenyo';
 import { ROLE_LABELS } from '../data/i18n';
+import { SPECIALIZED_TRUST_INDICATORS } from '../data/v5TosData';
 import {
   buildCitizenDid,
   buildW3CVerifiableCredential,
@@ -19,6 +20,25 @@ interface Props {
 }
 
 export const CitizenIdentityModule: React.FC<Props> = ({ instance, profile, challenges, onUpdateProfile }) => {
+  const [affiliationsList, setAffiliationsList] = useState<Array<{ id: string; territory: string; type: 'Origine' | 'Résidence' | 'Diaspora' | 'Suivi'; visibility: 'Public' | 'Communauté' | 'Privé' }>>([
+    { id: 'aff-1', territory: 'Togo › Plateaux › Préfecture de Danyi › Canton Atigba', type: 'Origine', visibility: 'Communauté' },
+    { id: 'aff-2', territory: 'Togo › Maritime › Lomé', type: 'Résidence', visibility: 'Privé' },
+    { id: 'aff-3', territory: 'Mali › Région de Sikasso (Coopération)', type: 'Suivi', visibility: 'Public' },
+  ]);
+  const [newAffTerritory, setNewAffTerritory] = useState('');
+  const [newAffType, setNewAffType] = useState<'Origine' | 'Résidence' | 'Diaspora' | 'Suivi'>('Diaspora');
+  const [newAffVis, setNewAffVis] = useState<'Public' | 'Communauté' | 'Privé'>('Communauté');
+
+  const handleExportPersonalData = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      standard: 'NENYO Privacy-by-Design (RGPD / IPDCP-CNPD Togo)',
+      profile,
+      affiliations: affiliationsList,
+    };
+    downloadTextFile(`nenyo-mes-donnees-${profile.did.slice(-8)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+  };
+
   const [email, setEmail] = useState(profile.email);
   const [fullName, setFullName] = useState(profile.fullName);
   const [password, setPassword] = useState('');
@@ -124,6 +144,127 @@ export const CitizenIdentityModule: React.FC<Props> = ({ instance, profile, chal
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {/* Conformité Juridique & NENYO TRUST Spécialisé (V5.0 TOS) */}
+      <div className="card card-highlight" style={{ padding: '16px 18px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+          <div>
+            <span className="badge badge-emerald">NENYO ID &amp; NENYO TRUST — Architecture Conforme</span>
+            <h3 style={{ marginTop: 6, fontSize: '1.05rem', fontWeight: 800 }}>
+              Compte Global Multi-Affiliations &amp; 4 Indicateurs de Confiance Indépendants
+            </h3>
+          </div>
+          <span className="badge badge-orange">Carte communautaire ≠ Pièce d&apos;identité d&apos;État</span>
+        </div>
+        <p style={{ fontSize: '0.82rem', color: 'var(--nenyo-muted)', marginBottom: 12 }}>
+          Votre carte NENYO atteste votre appartenance territoriale et vos affiliations (pays de résidence,
+          pays/canton d&apos;origine, diaspora) sans jamais se substituer à une pièce d&apos;identité nationale.
+          Les indicateurs ci-dessous sont séparés par domaine afin d&apos;éviter tout score social unique discriminant.
+        </p>
+        <div className="grid-4" style={{ gap: 10 }}>
+          {SPECIALIZED_TRUST_INDICATORS.map((m) => (
+            <div
+              key={m.id}
+              style={{
+                padding: 12,
+                borderRadius: 12,
+                background: 'var(--nenyo-surface)',
+                border: '1px solid var(--nenyo-border)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--nenyo-violet-deep)' }}>{m.domain}</span>
+                <strong style={{ fontSize: '0.95rem', color: 'var(--nenyo-emerald)' }}>{m.score}/100</strong>
+              </div>
+              <div style={{ fontWeight: 700, fontSize: '0.82rem', marginTop: 4 }}>{m.label}</div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--nenyo-emerald)', marginTop: 2 }}>{m.status}</div>
+              <div style={{ fontSize: '0.71rem', color: 'var(--nenyo-muted)', marginTop: 4, lineHeight: 1.35 }}>
+                {m.scopeNote}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* UX-006 / UX-018 : Affiliations Territoriales Multiples & Export RGPD/CNPD (Livrable B Scénarios 2 & 10) */}
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 12, alignItems: 'center' }}>
+          <div>
+            <span className="badge badge-violet">UX-006 &amp; UX-018 · Compte Global Multi-Affiliations</span>
+            <h3 style={{ marginTop: 6, fontSize: '1.05rem', fontWeight: 800 }}>
+              Mes Territoires de Rattachement (sans créer plusieurs comptes)
+            </h3>
+          </div>
+          <button className="btn btn-ghost" style={{ padding: '7px 12px', fontSize: '0.8rem' }} onClick={handleExportPersonalData}>
+            <Download size={14} /> Exporter mes données (RGPD / CNPD)
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gap: 8, marginBottom: 12 }}>
+          {affiliationsList.map((af) => (
+            <div
+              key={af.id}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 8,
+                padding: '9px 12px',
+                borderRadius: 10,
+                background: 'var(--nenyo-surface-soft)',
+                border: '1px solid var(--nenyo-border)',
+                fontSize: '0.83rem',
+              }}
+            >
+              <div>
+                <strong>{af.territory}</strong>{' '}
+                <span className="badge badge-emerald" style={{ marginLeft: 6 }}>{af.type}</span>{' '}
+                <span className="badge badge-violet" style={{ marginLeft: 4 }}>Visibilité : {af.visibility}</span>
+              </div>
+              <button
+                className="btn btn-ghost"
+                style={{ padding: '4px 9px', fontSize: '0.75rem' }}
+                onClick={() => setAffiliationsList((prev) => prev.filter((x) => x.id !== af.id))}
+              >
+                Retirer
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr auto', gap: 8 }}>
+          <input
+            className="input"
+            placeholder="Ajouter un territoire (ex : Togo › Danyi › Canton Yikpa ou France › Paris)"
+            value={newAffTerritory}
+            onChange={(e) => setNewAffTerritory(e.target.value)}
+          />
+          <select className="input" value={newAffType} onChange={(e) => setNewAffType(e.target.value as typeof newAffType)}>
+            <option value="Origine">Origine</option>
+            <option value="Résidence">Résidence</option>
+            <option value="Diaspora">Diaspora</option>
+            <option value="Suivi">Suivi</option>
+          </select>
+          <select className="input" value={newAffVis} onChange={(e) => setNewAffVis(e.target.value as typeof newAffVis)}>
+            <option value="Public">Public</option>
+            <option value="Communauté">Communauté</option>
+            <option value="Privé">Privé</option>
+          </select>
+          <button
+            className="btn btn-violet"
+            onClick={() => {
+              if (!newAffTerritory.trim()) return;
+              setAffiliationsList((prev) => [
+                ...prev,
+                { id: `aff-${Date.now()}`, territory: newAffTerritory.trim(), type: newAffType, visibility: newAffVis },
+              ]);
+              setNewAffTerritory('');
+            }}
+          >
+            + Affilier
+          </button>
+        </div>
+      </div>
+
       <div className="grid-2">
         <div className="card card-highlight">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 6 }}>

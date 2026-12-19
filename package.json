@@ -1,7 +1,7 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "4.0.0",
+  "version": "5.2.0",
   "type": "module",
   "description": "NENYO V4.0 — Continental Sovereign Territorial Ecosystem (Danyi-First ltree, Multi-Level Admin Portals, Alibaba-Grade B2B/B2C Marketplace with RFQ & Seller Center, X-Road Gov Interop Hub, 3-Node Proof-of-Impact, Yield Oracle)",
   "scripts": {

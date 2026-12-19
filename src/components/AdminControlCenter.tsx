@@ -56,6 +56,17 @@ export const AdminControlCenter: React.FC<Props> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {/* Gouvernance Fédérée, Séparation des Tâches (SoD) & Contrat OpenAPI 3.1 (Livrables A/B/C/D) */}
+      <div className="card" style={{ padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <div style={{ fontSize: '0.82rem' }}>
+          <span className="badge badge-emerald" style={{ marginRight: 8 }}>Séparation des tâches (SoD) active</span>
+          <strong>Règle d&apos;audit :</strong> aucun utilisateur ne peut auto-valider sa propre demande ; tout refus ou suspension exige un motif traçable dans le journal append-only.
+        </div>
+        <a href="/openapi-nenyo-v5.json" target="_blank" rel="noreferrer" className="btn btn-violet" style={{ padding: '7px 12px', fontSize: '0.78rem' }}>
+          📄 Spec OpenAPI 3.1 (8 Familles API)
+        </a>
+      </div>
+
       {/* En-tête Console d'Administration Multi-Niveaux */}
       <div className="card card-highlight">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>

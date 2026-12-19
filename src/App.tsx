@@ -20,6 +20,7 @@ import {
   Sun,
   Moon,
   Home,
+  QrCode,
 } from 'lucide-react';
 import {
   AdminAuditLog,
@@ -76,6 +77,7 @@ import {
   INITIAL_VILLAGE_CHALLENGES,
   INITIAL_YIELD_ORACLE,
 } from './data/v3TerritorialBackbone';
+import { INITIAL_INFRASTRUCTURE_PASSPORTS, InfrastructurePassport } from './data/v5TosData';
 import {
   INITIAL_ADMIN_AUDIT_LOGS,
   INITIAL_GOV_CONNECTORS,
@@ -104,6 +106,9 @@ const AdminControlCenter = lazy(() =>
 );
 const GovEcosystemHubModule = lazy(() =>
   import('./components/GovEcosystemHubModule').then((m) => ({ default: m.GovEcosystemHubModule }))
+);
+const InfrastructurePassportModule = lazy(() =>
+  import('./components/InfrastructurePassportModule').then((m) => ({ default: m.InfrastructurePassportModule }))
 );
 const CivicReportSigModule = lazy(() =>
   import('./components/CivicReportSigModule').then((m) => ({ default: m.CivicReportSigModule }))
@@ -137,6 +142,7 @@ const NAV_ICONS: Record<ModuleKey, React.ReactNode> = {
   gov_hub: <Building2 size={15} />,
   crowdfunding: <ShieldCheck size={15} />,
   wallet: <Wallet size={15} />,
+  infrastructure: <QrCode size={15} />,
   sig_reports: <MapPin size={15} />,
   egov: <FileCheck2 size={15} />,
   community_finance: <Repeat size={15} />,
@@ -173,6 +179,8 @@ export function App() {
   const [invoices, setInvoices] = useState<B2BInvoice[]>(() => loadState('invoices_v4', []));
   const [kybApps, setKybApps] = useState<KybApplication[]>(() => loadState('kyb_v4', INITIAL_KYB_APPLICATIONS));
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>(() => loadState('audit_v4', INITIAL_ADMIN_AUDIT_LOGS));
+  const [passports, setPassports] = useState<InfrastructurePassport[]>(() => loadState('infra_passports_v5', INITIAL_INFRASTRUCTURE_PASSPORTS));
+  const [liteMode, setLiteMode] = useState<boolean>(() => loadState('nenyo_lite_v5', false));
 
   const [egovActs, setEgovActs] = useState<EgovActRequest[]>(() => loadState('egovActs_v4', INITIAL_EGOV_ACTS));
   const [budgetProposals, setBudgetProposals] = useState<BudgetProposal[]>(() => loadState('budgetProposals_v4', INITIAL_BUDGET_PROPOSALS));
@@ -216,6 +224,11 @@ export function App() {
   useEffect(() => saveState('invoices_v4', invoices), [invoices]);
   useEffect(() => saveState('kyb_v4', kybApps), [kybApps]);
   useEffect(() => saveState('audit_v4', auditLogs), [auditLogs]);
+  useEffect(() => saveState('infra_passports_v5', passports), [passports]);
+  useEffect(() => {
+    saveState('nenyo_lite_v5', liteMode);
+    document.documentElement.setAttribute('data-lite', liteMode ? 'true' : 'false');
+  }, [liteMode]);
   useEffect(() => saveState('egovActs_v4', egovActs), [egovActs]);
   useEffect(() => saveState('budgetProposals_v4', budgetProposals), [budgetProposals]);
   useEffect(() => saveState('tontines_v4', tontines), [tontines]);
@@ -424,6 +437,15 @@ export function App() {
           </select>
 
           <button
+            className={`btn ${liteMode ? 'btn-emerald' : 'btn-ghost'}`}
+            style={{ padding: '6px 10px', fontSize: '0.78rem' }}
+            onClick={() => setLiteMode((prev) => !prev)}
+            title="Mode NENYO Lite — Faible consommation de données (2G/3G rural)"
+          >
+            {liteMode ? '⚡ Lite ON' : '📶 Lite'}
+          </button>
+
+          <button
             className="btn btn-ghost"
             style={{ padding: '6px 10px', fontSize: '0.8rem' }}
             onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
@@ -522,9 +544,15 @@ export function App() {
             onOpenMarketplace={() => switchWorkspace('marketplace_pro')}
             onOpenAdmin={() => switchWorkspace('admin_governance')}
             onOpenGovHub={() => switchWorkspace('gov_ecosystem')}
+            onOpenDomain={(ws, mod) => {
+              setShowLanding(false);
+              setWorkspace(ws);
+              setActiveTab(mod);
+            }}
             liveCollectedFcfa={totalRaised}
             liveOrdersCount={invoices.length + shipments.length}
             liveProofsCount={proofs.length}
+            passportsCount={passports.length}
           />
         </div>
       ) : (
@@ -781,6 +809,30 @@ export function App() {
             />
           )}
 
+          {activeTab === 'infrastructure' && (
+            <InfrastructurePassportModule
+              passports={passports}
+              currency={activeInstance.currency}
+              onReportIncident={async (passportId, note) => {
+                setPassports((prev) =>
+                  prev.map((p) =>
+                    p.passportId === passportId
+                      ? { ...p, status: 'Maintenance requise', incidentsCount: p.incidentsCount + 1, lastMaintenance: note }
+                      : p
+                  )
+                );
+                await appendAudit('SIGNALEMENT PANNE INFRASTRUCTURE', `${passportId} — ${note}`);
+                notify(`Panne enregistrée sur le passeport ${passportId}.`);
+              }}
+              onAddFieldSurvey={async (item) => {
+                setPassports((prev) => [item, ...prev]);
+                await trackMutation('infrastructure_passports', 'insert', item as unknown as Record<string, unknown>);
+                await appendAudit('RELEVÉ NENYO FIELD', `${item.passportId} (${item.name})`);
+                notify(`Relevé NENYO Field enregistré : ${item.passportId} (Déclaratif Terrain).`);
+              }}
+            />
+          )}
+
           {activeTab === 'sig_reports' && (
             <CivicReportSigModule
               instance={activeInstance}
@@ -977,10 +1029,33 @@ export function App() {
             }}
           >
             <span>© 2026 NENYO — Tous droits réservés. Plateforme souveraine indépendante.</span>
-            <span>Version 4.0 · Architecture Cell-Based · PostgreSQL ltree + PostGIS Ready</span>
+            <span>Version 5.2 TOS · Fusion Livrables A/B/C/D + DanyiConnect · PostgreSQL ltree + PostGIS Ready</span>
           </div>
         </div>
       </footer>
+      {/* Barre de navigation mobile basse (Livrable D Tableau 1) */}
+      <nav className="nenyo-mobile-bar" aria-label="Navigation mobile">
+        <button className={showLanding ? 'active' : ''} onClick={() => setShowLanding(true)}>
+          <Home size={18} />
+          <span>Accueil</span>
+        </button>
+        <button className={!showLanding && activeTab === 'dashboard' ? 'active' : ''} onClick={() => { setShowLanding(false); setWorkspace('citizen_territory'); setActiveTab('dashboard'); }}>
+          <LayoutDashboard size={18} />
+          <span>Danyi</span>
+        </button>
+        <button className={!showLanding && activeTab === 'infrastructure' ? 'active' : ''} onClick={() => { setShowLanding(false); setWorkspace('citizen_territory'); setActiveTab('infrastructure'); }}>
+          <QrCode size={18} />
+          <span>Infras</span>
+        </button>
+        <button className={!showLanding && workspace === 'marketplace_pro' ? 'active' : ''} onClick={() => switchWorkspace('marketplace_pro')}>
+          <ShoppingBag size={18} />
+          <span>Marché</span>
+        </button>
+        <button className={!showLanding && workspace === 'admin_governance' ? 'active' : ''} onClick={() => switchWorkspace('admin_governance')}>
+          <ShieldAlert size={18} />
+          <span>Admin</span>
+        </button>
+      </nav>
     </div>
   );
 }
