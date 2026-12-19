@@ -1,0 +1,11 @@
+{
+  "name": "NENYO — Infrastructure Territoriale Souveraine",
+  "short_name": "nenyo",
+  "description": "Connecter les territoires. Transformer les vies.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D0D2B",
+  "theme_color": "#5B2D8E",
+  "orientation": "portrait-primary",
+  "lang": "fr"
+}
