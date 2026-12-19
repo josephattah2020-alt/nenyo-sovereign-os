@@ -3,20 +3,25 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   AlertTriangle,
+  Building2,
   CheckCircle2,
+  Clock,
   MapPin,
   QrCode,
   Send,
   WifiOff,
   Wrench,
+  X,
 } from 'lucide-react';
 import {
   ADMINISTRATIVE_UNITS,
   COMMUNITY_PLACES,
   INFRASTRUCTURE_ASSETS,
+  PUBLIC_SERVICES_CATALOG,
 } from '../../data/nenyoCanonicalData';
 import { enqueueOfflineMutation } from '../../services/offlineSyncEngine';
-import { AdministrativeUnit, CitizenReportRecord } from '../../types/nenyo';
+import { AdministrativeUnit, CitizenReportRecord, InfrastructureAsset } from '../../types/nenyo';
+import { QrPassportSvg } from './QrPassportSvg';
 import { StatusBadge } from './StatusBadge';
 
 interface Props {
@@ -28,6 +33,14 @@ interface Props {
   onReportCreated: (report: CitizenReportRecord) => void;
 }
 
+const SERVICE_CAT_LABELS: Record<string, string> = {
+  administration: 'Administration',
+  etat_civil: 'État civil & Mairie',
+  sante: 'Santé',
+  education: 'Éducation',
+  securite: 'Sécurité',
+};
+
 export const TerritoryExplorerView: React.FC<Props> = ({
   activeUnit,
   initialSubTab = 'overview',
@@ -36,20 +49,30 @@ export const TerritoryExplorerView: React.FC<Props> = ({
   onSelectUnit,
   onReportCreated,
 }) => {
-  const [subTab, setSubTab] = useState<'overview' | 'infrastructures' | 'report'>(
-    initialSubTab === 'infrastructures' ? 'infrastructures' : 'overview'
+  const resolveTab = (t?: string): 'overview' | 'services' | 'infrastructures' | 'report' => {
+    if (t === 'infrastructures' || t === 'services' || t === 'report') return t;
+    return 'overview';
+  };
+
+  const [subTab, setSubTab] = useState<'overview' | 'services' | 'infrastructures' | 'report'>(
+    resolveTab(initialSubTab)
   );
-  const [reportLocality, setReportLocality] = useState('Danyi-Apéyémé');
+  const [selectedPassport, setSelectedPassport] = useState<InfrastructureAsset | null>(null);
+  const [reportLocality, setReportLocality] = useState(activeUnit.chefLieu || activeUnit.name);
   const [reportCategory, setReportCategory] = useState('Eau / Forage');
+  const [reportAssetQr, setReportAssetQr] = useState('');
   const [reportDesc, setReportDesc] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
 
   useEffect(() => {
-    if (initialSubTab === 'infrastructures') setSubTab('infrastructures');
-    if (initialSubTab === 'overview') setSubTab('overview');
+    setSubTab(resolveTab(initialSubTab));
   }, [initialSubTab]);
+
+  useEffect(() => {
+    setReportLocality(activeUnit.chefLieu || activeUnit.name);
+  }, [activeUnit]);
 
   useEffect(() => {
     if (subTab !== 'overview' || liteMode || !mapContainerRef.current) return;
@@ -115,6 +138,29 @@ export const TerritoryExplorerView: React.FC<Props> = ({
   const unitInfras = INFRASTRUCTURE_ASSETS.filter(
     (i) => i.unitId === activeUnit.id || (activeUnit.parentId && i.unitId === activeUnit.parentId)
   );
+  const unitServices = PUBLIC_SERVICES_CATALOG.filter(
+    (s) =>
+      s.unitId === activeUnit.id ||
+      (activeUnit.parentId && s.unitId === activeUnit.parentId) ||
+      (activeUnit.id === 'tg-danyi' && (s.unitId === 'tg-danyi-1' || s.unitId === 'tg-danyi-2'))
+  );
+
+  const handleReportFromAsset = (asset: InfrastructureAsset) => {
+    setSelectedPassport(null);
+    setReportLocality(asset.locality);
+    setReportAssetQr(asset.qrCode);
+    setReportCategory(
+      asset.category === 'eau'
+        ? 'Eau / Forage'
+        : asset.category === 'education'
+        ? 'École / Éducation'
+        : asset.category === 'sante'
+        ? 'Centre de santé'
+        : 'Route / Piste rurale'
+    );
+    setReportDesc(`Signalement lié au Passeport ${asset.qrCode} (${asset.name}) : `);
+    setSubTab('report');
+  };
 
   const handleSubmitReport = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,6 +170,7 @@ export const TerritoryExplorerView: React.FC<Props> = ({
       unit_id: activeUnit.id,
       locality: reportLocality,
       category: reportCategory,
+      asset_qr_code: reportAssetQr || null,
       description: reportDesc.trim(),
       provenance_status: 'declared',
     });
@@ -135,6 +182,7 @@ export const TerritoryExplorerView: React.FC<Props> = ({
       locality: reportLocality,
       category: reportCategory,
       description: reportDesc.trim(),
+      assetQrCode: reportAssetQr || undefined,
       createdAt: queued.createdAt,
       syncStatus: 'queued',
       provenanceStatus: 'declared',
@@ -142,6 +190,7 @@ export const TerritoryExplorerView: React.FC<Props> = ({
 
     onReportCreated(newRecord);
     setReportDesc('');
+    setReportAssetQr('');
     setFeedback(
       `Signalement enregistré en file hors-ligne idempotente (${queued.idempotencyKey.slice(0, 18)}…). Statut : Déclaré, en attente de synchronisation et de vérification locale.`
     );
@@ -183,6 +232,13 @@ export const TerritoryExplorerView: React.FC<Props> = ({
         </button>
         <button
           type="button"
+          className={`v6-subtab ${subTab === 'services' ? 'active' : ''}`}
+          onClick={() => setSubTab('services')}
+        >
+          <Building2 size={15} /> Services publics ({unitServices.length})
+        </button>
+        <button
+          type="button"
           className={`v6-subtab ${subTab === 'infrastructures' ? 'active' : ''}`}
           onClick={() => setSubTab('infrastructures')}
         >
@@ -193,7 +249,7 @@ export const TerritoryExplorerView: React.FC<Props> = ({
           className={`v6-subtab ${subTab === 'report' ? 'active' : ''}`}
           onClick={() => setSubTab('report')}
         >
-          <AlertTriangle size={15} /> Signaler un problème
+          <AlertTriangle size={15} /> Signaler
         </button>
       </div>
 
@@ -270,12 +326,47 @@ export const TerritoryExplorerView: React.FC<Props> = ({
         </div>
       )}
 
+      {subTab === 'services' && (
+        <div className="v6-cards-grid">
+          {unitServices.length === 0 ? (
+            <div className="v6-card">
+              <p className="v6-muted">
+                L’annuaire des services publics de {activeUnit.name} sera publié dès la validation du référentiel avec les collectivités locales partenaires.
+              </p>
+            </div>
+          ) : (
+            unitServices.map((srv) => (
+              <div key={srv.id} className="v6-card">
+                <div className="v6-card-top">
+                  <span className="v6-eyebrow">{SERVICE_CAT_LABELS[srv.category] || srv.category}</span>
+                  <StatusBadge status={srv.provenance.status} title={srv.provenance.source} />
+                </div>
+                <h3>{srv.name}</h3>
+                <p className="v6-muted">{srv.locality}</p>
+                <div className="v6-provenance-line" style={{ marginTop: 8 }}>
+                  <Clock size={13} style={{ display: 'inline', marginRight: 5 }} />
+                  {srv.hours}
+                </div>
+                <div className="v6-sub-tags" style={{ marginTop: 10 }}>
+                  {srv.servicesOffered.map((item) => (
+                    <span key={item} className="v6-mini-tag">{item}</span>
+                  ))}
+                </div>
+                <p className="v6-muted" style={{ marginTop: 10, fontSize: '0.84rem' }}>
+                  {srv.contactNote}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
       {subTab === 'infrastructures' && (
         <div className="v6-cards-grid">
           {unitInfras.length === 0 ? (
             <div className="v6-card">
               <p className="v6-muted">
-                Aucune infrastructure recensée sur ce territoire pour le moment. Les données sont publiées progressivement après collecte terrain.
+                Aucune infrastructure recensée sur {activeUnit.name} pour le moment. Les données sont publiées progressivement après collecte terrain.
               </p>
             </div>
           ) : (
@@ -289,6 +380,11 @@ export const TerritoryExplorerView: React.FC<Props> = ({
                 </div>
                 <h3>{inf.name}</h3>
                 <p className="v6-muted">{inf.locality}</p>
+                {inf.managerNote && (
+                  <p className="v6-muted" style={{ marginTop: 6, fontSize: '0.84rem' }}>
+                    {inf.managerNote}
+                  </p>
+                )}
                 <div className="v6-infra-foot">
                   <span
                     className={`pill ${
@@ -305,7 +401,13 @@ export const TerritoryExplorerView: React.FC<Props> = ({
                       ? 'Entretien requis'
                       : 'Hors service'}
                   </span>
-                  <span className="v6-muted">Relevé : {inf.lastInspection}</span>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setSelectedPassport(inf)}
+                  >
+                    <QrCode size={14} /> Passeport QR
+                  </button>
                 </div>
               </div>
             ))
@@ -320,6 +422,13 @@ export const TerritoryExplorerView: React.FC<Props> = ({
             <p className="v6-muted">
               Votre signalement est sauvegardé localement avec une clé d’idempotence unique (fonctionne même sans connexion) et reste marqué <strong>Déclaré</strong> jusqu’à vérification locale.
             </p>
+
+            {reportAssetQr && (
+              <div className="v6-notice v6-notice-info">
+                <QrCode size={16} />
+                <span>Rattaché au Passeport Infrastructure : <strong>{reportAssetQr}</strong></span>
+              </div>
+            )}
 
             <label className="v6-field">
               <span>Localité / Village</span>
@@ -375,6 +484,7 @@ export const TerritoryExplorerView: React.FC<Props> = ({
                   <div key={r.id} className="v6-place-row">
                     <div>
                       <strong>{r.category} · {r.locality}</strong>
+                      {r.assetQrCode && <div className="v6-qr-code" style={{ marginTop: 4 }}>{r.assetQrCode}</div>}
                       <p className="v6-muted">{r.description}</p>
                       <span className="v6-provenance-line">
                         Sync : {r.syncStatus === 'synced' ? 'Synchronisé' : 'En file hors-ligne'}
@@ -385,6 +495,68 @@ export const TerritoryExplorerView: React.FC<Props> = ({
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* MODAL PASSEPORT INFRASTRUCTURE QR */}
+      {selectedPassport && (
+        <div className="v6-modal-backdrop" role="dialog" aria-modal="true" aria-label="Passeport Infrastructure QR">
+          <div className="v6-modal">
+            <div className="v6-card-top">
+              <span className="v6-eyebrow">Passeport Infrastructure NENYO</span>
+              <button
+                type="button"
+                className="v6-icon-close"
+                onClick={() => setSelectedPassport(null)}
+                aria-label="Fermer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <h3 style={{ marginTop: 8 }}>{selectedPassport.name}</h3>
+            <p className="v6-muted">{selectedPassport.locality}</p>
+
+            <div className="v6-passport-box">
+              <QrPassportSvg code={selectedPassport.qrCode} size={124} />
+              <div className="v6-kv-list" style={{ flex: 1, minWidth: 0 }}>
+                <div className="v6-kv">
+                  <span>Identifiant QR</span>
+                  <strong>{selectedPassport.qrCode}</strong>
+                </div>
+                <div className="v6-kv">
+                  <span>GPS</span>
+                  <strong>{selectedPassport.lat.toFixed(4)}° N, {selectedPassport.lng.toFixed(4)}° E</strong>
+                </div>
+                <div className="v6-kv">
+                  <span>Dernier relevé</span>
+                  <strong>{selectedPassport.lastInspection}</strong>
+                </div>
+                <div className="v6-kv">
+                  <span>Statut</span>
+                  <StatusBadge status={selectedPassport.provenance.status} />
+                </div>
+              </div>
+            </div>
+
+            {selectedPassport.managerNote && (
+              <p className="v6-muted" style={{ marginTop: 12 }}>
+                {selectedPassport.managerNote}
+              </p>
+            )}
+            <p className="v6-provenance-line" style={{ marginTop: 8 }}>
+              Source : {selectedPassport.provenance.source}
+            </p>
+
+            <div className="v6-btn-row" style={{ marginTop: 16 }}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => handleReportFromAsset(selectedPassport)}
+              >
+                <AlertTriangle size={15} /> Signaler une panne sur cet équipement
+              </button>
+            </div>
           </div>
         </div>
       )}

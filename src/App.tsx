@@ -12,14 +12,24 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
-import { ADMINISTRATIVE_UNITS, COUNTRIES_CONFIG } from './data/nenyoCanonicalData';
+import {
+  ADMINISTRATIVE_UNITS,
+  COMMUNITY_FEED_INITIAL,
+  COUNTRIES_CONFIG,
+  ECONOMY_LISTINGS,
+  PROJECTS_CATALOG,
+} from './data/nenyoCanonicalData';
 import { getCloudRuntime, loadSavedSession } from './services/supabaseClient';
 import {
   AppSection,
   AuthSession,
   CitizenReportRecord,
+  CommunityPostRecord,
+  EconomyListing,
   ListingCategory,
+  MarketRequestRecord,
   PaymentIntentRecord,
+  ProjectRecord,
 } from './types/nenyo';
 import { CommunityAccountView } from './components/v6/CommunityAccountView';
 import { EconomyAndProjectsView } from './components/v6/EconomyAndProjectsView';
@@ -31,6 +41,7 @@ import { TerritoryExplorerView } from './components/v6/TerritoryExplorerView';
 export function App() {
   const [section, setSection] = useState<AppSection>('home');
   const [territorySubTab, setTerritorySubTab] = useState<string>('overview');
+  const [accountSubTab, setAccountSubTab] = useState<string>('account');
   const [economyCategory, setEconomyCategory] = useState<ListingCategory | 'all'>('all');
   const [activeUnitId, setActiveUnitId] = useState<string>('tg-danyi');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -39,7 +50,11 @@ export function App() {
   const [liteMode, setLiteMode] = useState<boolean>(false);
 
   const [session, setSession] = useState<AuthSession>(() => loadSavedSession());
+  const [projects, setProjects] = useState<ProjectRecord[]>(PROJECTS_CATALOG);
+  const [listings, setListings] = useState<EconomyListing[]>(ECONOMY_LISTINGS);
+  const [communityPosts, setCommunityPosts] = useState<CommunityPostRecord[]>(COMMUNITY_FEED_INITIAL);
   const [paymentIntents, setPaymentIntents] = useState<PaymentIntentRecord[]>([]);
+  const [marketRequests, setMarketRequests] = useState<MarketRequestRecord[]>([]);
   const [reports, setReports] = useState<CitizenReportRecord[]>([]);
 
   const cloud = getCloudRuntime();
@@ -70,6 +85,9 @@ export function App() {
     if (target === 'economy') {
       setEconomyCategory(subTab === 'jobs' ? 'job' : 'all');
     }
+    if (target === 'account') {
+      setAccountSubTab(subTab === 'community' ? 'community' : 'account');
+    }
   };
 
   const shortUnitLabel =
@@ -83,13 +101,11 @@ export function App() {
 
   return (
     <div className="v6-shell">
-      {/* BANDEAU D'ENVIRONNEMENT HONNÊTE (1 LIGNE DISCRÈTE) */}
+      {/* BANDEAU D'ENVIRONNEMENT ULTRA-COMPACT (1 LIGNE SUR MOBILE) */}
       <div className="v6-env-bar">
         <div className="v6-container v6-env-inner">
-          <span>
-            {cloud.configured
-              ? 'Environnement connecté · Pilote Préfecture de Danyi'
-              : 'Mode Démonstration · Référentiel pilote Danyi (Togo)'}
+          <span className="v6-env-label">
+            {cloud.configured ? 'Connecté · Pilote Danyi' : 'Mode Démo · Pilote Danyi'}
           </span>
           <div className="v6-env-controls">
             <button
@@ -98,7 +114,7 @@ export function App() {
               onClick={() => setLiteMode((v) => !v)}
               title="Réduire les images et la carte pour les connexions 2G/3G"
             >
-              <Wifi size={12} /> {liteMode ? 'Faible débit : actif' : 'Faible débit'}
+              <Wifi size={12} /> {liteMode ? '2G : actif' : 'Faible débit'}
             </button>
             <button
               type="button"
@@ -170,7 +186,7 @@ export function App() {
             <button
               type="button"
               className={`v6-account-btn ${session.authenticated ? 'connected' : ''}`}
-              onClick={() => handleNavigate('account')}
+              onClick={() => handleNavigate('account', 'account')}
             >
               <User size={15} />
               <span className="v6-account-label">
@@ -189,6 +205,8 @@ export function App() {
               activeUnit={activeUnit}
               liteMode={liteMode}
               searchQuery={searchQuery}
+              projects={projects}
+              listings={listings}
               onSearchChange={setSearchQuery}
               onNavigate={handleNavigate}
               onSelectUnit={(id) => setActiveUnitId(id)}
@@ -212,21 +230,40 @@ export function App() {
               key={`${section}-${economyCategory}`}
               initialMode={section === 'projects' ? 'projects' : 'economy'}
               initialCategory={economyCategory}
+              activeUnit={activeUnit}
+              activeCountry={activeCountry}
               liteMode={liteMode}
+              projects={projects}
+              listings={listings}
               paymentIntents={paymentIntents}
               onCreatePaymentIntent={(intent) => setPaymentIntents((prev) => [intent, ...prev])}
+              onAddProject={(prj) => setProjects((prev) => [prj, ...prev])}
+              onAddListing={(lst) => setListings((prev) => [lst, ...prev])}
+              onCreateMarketRequest={(req) => setMarketRequests((prev) => [req, ...prev])}
             />
           )}
 
           {section === 'account' && (
             <CommunityAccountView
+              initialTab={accountSubTab}
+              activeUnit={activeUnit}
               session={session}
               paymentIntents={paymentIntents}
+              marketRequests={marketRequests}
+              communityPosts={communityPosts}
               onSessionChange={setSession}
+              onAddCommunityPost={(post) => setCommunityPosts((prev) => [post, ...prev])}
             />
           )}
 
-          {section === 'governance' && <GovernanceObservatoryView session={session} />}
+          {section === 'governance' && (
+            <GovernanceObservatoryView
+              activeUnit={activeUnit}
+              session={session}
+              reportsCount={reports.length}
+              projectsCount={projects.length}
+            />
+          )}
         </div>
       </main>
 
@@ -244,6 +281,7 @@ export function App() {
             <h4>Navigation</h4>
             <ul className="v6-footer-links">
               <li><button type="button" onClick={() => handleNavigate('territories', 'overview')}>Portail Territorial</button></li>
+              <li><button type="button" onClick={() => handleNavigate('territories', 'services')}>Services publics locaux</button></li>
               <li><button type="button" onClick={() => handleNavigate('projects', 'projects')}>Projets & Transparence</button></li>
               <li><button type="button" onClick={() => handleNavigate('economy', 'market')}>Marché & Services</button></li>
               <li><button type="button" onClick={() => handleNavigate('governance')}>Observatoire & Open Data</button></li>
@@ -266,7 +304,7 @@ export function App() {
         </div>
         <div className="v6-container v6-footer-bottom">
           <span>© 2026 NENYO — Tous droits réservés. Propriété d’HorizonXpert.</span>
-          <span>Architecture territoriale fédérée · Version 6.0</span>
+          <span>Architecture territoriale fédérée · Version 6.1</span>
         </div>
       </footer>
 
@@ -307,7 +345,7 @@ export function App() {
         <button
           type="button"
           className={`v6-mob-item ${section === 'account' || section === 'governance' ? 'active' : ''}`}
-          onClick={() => handleNavigate('account')}
+          onClick={() => handleNavigate('account', 'account')}
         >
           {section === 'governance' ? <BarChart3 size={19} /> : <User size={19} />}
           <span>Compte</span>
@@ -330,7 +368,7 @@ export function App() {
               </button>
             </div>
             <p className="v6-muted" style={{ marginBottom: 14 }}>
-              Sélectionnez votre espace territorial actif. L’interface s’adapte automatiquement à la hiérarchie locale.
+              Sélectionnez votre espace territorial actif. La hiérarchie, la devise et les opérateurs de paiement s’adaptent automatiquement.
             </p>
             <div className="v6-places-stack">
               {ADMINISTRATIVE_UNITS.map((unit) => {

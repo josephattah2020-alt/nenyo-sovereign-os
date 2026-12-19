@@ -1,12 +1,12 @@
-# NENYO V6.0 — Infrastructure Numérique Territoriale Panafricaine
+# NENYO V6.1 — Infrastructure Numérique Territoriale Panafricaine
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `6.0.0`
+> **Version** : `6.1.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
-## Ce que corrige la refonte V6.0
+## Ce que corrige la refonte V6.1
 
 1. **UX/UI Application-First (Mobile & Desktop)** :
    - Header 1 ligne compact sans débordement horizontal (`overflow-x: hidden`), sélecteur de territoire en modal propre, barre mobile basse 5 onglets.

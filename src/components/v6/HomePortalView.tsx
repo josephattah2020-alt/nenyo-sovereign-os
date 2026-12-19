@@ -17,17 +17,18 @@ import {
 import {
   ADMINISTRATIVE_UNITS,
   COUNTRIES_CONFIG,
-  ECONOMY_LISTINGS,
   INFRASTRUCTURE_ASSETS,
-  PROJECTS_CATALOG,
+  PUBLIC_SERVICES_CATALOG,
 } from '../../data/nenyoCanonicalData';
-import { AdministrativeUnit, AppSection } from '../../types/nenyo';
+import { AdministrativeUnit, AppSection, EconomyListing, ProjectRecord } from '../../types/nenyo';
 import { StatusBadge } from './StatusBadge';
 
 interface Props {
   activeUnit: AdministrativeUnit;
   liteMode: boolean;
   searchQuery: string;
+  projects: ProjectRecord[];
+  listings: EconomyListing[];
   onSearchChange: (q: string) => void;
   onNavigate: (section: AppSection, subTab?: string) => void;
   onSelectUnit: (unitId: string) => void;
@@ -38,6 +39,8 @@ export const HomePortalView: React.FC<Props> = ({
   activeUnit,
   liteMode,
   searchQuery,
+  projects,
+  listings,
   onSearchChange,
   onNavigate,
   onSelectUnit,
@@ -50,13 +53,13 @@ export const HomePortalView: React.FC<Props> = ({
     const units = ADMINISTRATIVE_UNITS.filter(
       (u) => u.name.toLowerCase().includes(q) || (u.chefLieu || '').toLowerCase().includes(q)
     );
-    const projects = PROJECTS_CATALOG.filter(
+    const matchedProjects = projects.filter(
       (p) =>
         p.title.toLowerCase().includes(q) ||
         p.locality.toLowerCase().includes(q) ||
         p.sector.toLowerCase().includes(q)
     );
-    const listings = ECONOMY_LISTINGS.filter(
+    const matchedListings = listings.filter(
       (l) =>
         l.title.toLowerCase().includes(q) ||
         l.providerName.toLowerCase().includes(q) ||
@@ -65,16 +68,20 @@ export const HomePortalView: React.FC<Props> = ({
     const infras = INFRASTRUCTURE_ASSETS.filter(
       (i) => i.name.toLowerCase().includes(q) || i.locality.toLowerCase().includes(q) || i.qrCode.toLowerCase().includes(q)
     );
+    const services = PUBLIC_SERVICES_CATALOG.filter(
+      (s) => s.name.toLowerCase().includes(q) || s.locality.toLowerCase().includes(q)
+    );
     return {
-      total: units.length + projects.length + listings.length + infras.length,
+      total: units.length + matchedProjects.length + matchedListings.length + infras.length + services.length,
       units,
-      projects,
-      listings,
+      projects: matchedProjects,
+      listings: matchedListings,
       infras,
+      services,
     };
-  }, [q]);
+  }, [q, projects, listings]);
 
-  const featuredProject = PROJECTS_CATALOG[0];
+  const featuredProject = projects[0];
   const danyiCommunes = ADMINISTRATIVE_UNITS.filter((u) => u.parentId === 'tg-danyi');
 
   const quickActions: Array<{
@@ -121,17 +128,17 @@ export const HomePortalView: React.FC<Props> = ({
     },
     {
       title: 'Communauté & diaspora',
-      subtitle: 'Affiliations territoriales & entraide',
+      subtitle: 'Fil local, entraide & affiliations',
       icon: <Users size={20} />,
       accent: 'green',
       action: () => onNavigate('account', 'community'),
     },
     {
       title: 'Services publics',
-      subtitle: 'Institutions & informations locales',
+      subtitle: 'Mairies, santé, écoles & horaires',
       icon: <Building2 size={20} />,
       accent: 'violet',
-      action: () => onNavigate('territories', 'overview'),
+      action: () => onNavigate('territories', 'services'),
     },
     {
       title: 'Observatoire & données',
@@ -175,7 +182,7 @@ export const HomePortalView: React.FC<Props> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Rechercher un territoire, un projet, une entreprise, un service..."
+              placeholder="Rechercher un territoire, un projet, une mairie, un service..."
               aria-label="Rechercher sur NENYO"
             />
             {searchQuery && (
@@ -223,7 +230,7 @@ export const HomePortalView: React.FC<Props> = ({
 
           {searchResults.total === 0 ? (
             <p className="v6-muted">
-              Aucun résultat correspondant. Essayez par exemple « Danyi », « école », « café », « solaire » ou « Sikasso ».
+              Aucun résultat correspondant. Essayez par exemple « Danyi », « mairie », « école », « café » ou « Sikasso ».
             </p>
           ) : (
             <div className="v6-results-grid">
@@ -240,6 +247,18 @@ export const HomePortalView: React.FC<Props> = ({
                   <span className="v6-result-kind">Territoire</span>
                   <strong>{u.name}</strong>
                   <span className="v6-muted">{u.levelLabel} · Chef-lieu : {u.chefLieu || '—'}</span>
+                </button>
+              ))}
+              {searchResults.services.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="v6-result-item"
+                  onClick={() => onNavigate('territories', 'services')}
+                >
+                  <span className="v6-result-kind">Service public</span>
+                  <strong>{s.name}</strong>
+                  <span className="v6-muted">{s.locality}</span>
                 </button>
               ))}
               {searchResults.projects.map((p) => (
@@ -283,7 +302,7 @@ export const HomePortalView: React.FC<Props> = ({
         </section>
       )}
 
-      {/* ACCÈS PAR BESOINS (8 CARTES PROPRES, ZÉRO JARGON INTERNE) */}
+      {/* ACCÈS PAR BESOINS (8 CARTES PROPRES) */}
       <section>
         <div className="v6-section-head">
           <div>
@@ -345,48 +364,50 @@ export const HomePortalView: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* PROJET PHARE (HONNÊTE — ZÉRO MONTANT ENCAISSÉ SIMULÉ) */}
-        <div className="v6-card v6-featured-project">
-          {!liteMode && (
-            <div className="v6-project-thumb-wrap">
-              <img src={featuredProject.imageUrl} alt={featuredProject.title} className="v6-project-thumb" />
+        {/* PROJET PHARE */}
+        {featuredProject && (
+          <div className="v6-card v6-featured-project">
+            {!liteMode && (
+              <div className="v6-project-thumb-wrap">
+                <img src={featuredProject.imageUrl} alt={featuredProject.title} className="v6-project-thumb" />
+              </div>
+            )}
+            <div className="v6-card-top" style={{ marginTop: liteMode ? 0 : 14 }}>
+              <span className="v6-eyebrow">{featuredProject.sector}</span>
+              <StatusBadge status={featuredProject.provenance.status} title={featuredProject.provenance.source} />
             </div>
-          )}
-          <div className="v6-card-top" style={{ marginTop: liteMode ? 0 : 14 }}>
-            <span className="v6-eyebrow">{featuredProject.sector}</span>
-            <StatusBadge status={featuredProject.provenance.status} title={featuredProject.provenance.source} />
+            <h3>{featuredProject.title}</h3>
+            <p className="v6-muted">{featuredProject.summary}</p>
+            <div className="v6-project-meta-row">
+              <div>
+                <span className="v6-meta-label">Budget cible</span>
+                <strong>{featuredProject.targetAmount.toLocaleString('fr-FR')} {featuredProject.currency}</strong>
+              </div>
+              <div>
+                <span className="v6-meta-label">Encaissé vérifié PSP</span>
+                <strong>0 {featuredProject.currency}</strong>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => onNavigate('projects', 'projects')}
+            >
+              Consulter la fiche projet & preuves
+              <ArrowRight size={15} />
+            </button>
           </div>
-          <h3>{featuredProject.title}</h3>
-          <p className="v6-muted">{featuredProject.summary}</p>
-          <div className="v6-project-meta-row">
-            <div>
-              <span className="v6-meta-label">Budget cible</span>
-              <strong>{featuredProject.targetAmount.toLocaleString('fr-FR')} {featuredProject.currency}</strong>
-            </div>
-            <div>
-              <span className="v6-meta-label">Encaissé vérifié PSP</span>
-              <strong>0 {featuredProject.currency}</strong>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => onNavigate('projects', 'projects')}
-          >
-            Consulter la fiche projet & preuves
-            <ArrowRight size={15} />
-          </button>
-        </div>
+        )}
       </section>
 
-      {/* EXPANSION PANAFRICAINE PAR CONFIGURATION (CARTES RESPONSIVES PROPRES, ZÉRO TABLEAU CASSÉ) */}
+      {/* EXPANSION PANAFRICAINE INTERACTIVE (TOUS LES PAYS CLIQUABLES) */}
       <section className="v6-card">
         <div className="v6-section-head">
           <div>
             <span className="v6-eyebrow">Architecture Multi-Pays · Sans codage en dur</span>
             <h2>Un seul socle, déployable pays par pays</h2>
             <p className="v6-muted">
-              Chaque pays conserve sa hiérarchie administrative, sa devise, ses langues et ses prestataires agréés.
+              Touchez un pays pour basculer immédiatement vers son espace territorial, sa devise et ses opérateurs de paiement.
             </p>
           </div>
           <Globe2 size={24} className="v6-accent-violet" />
@@ -394,7 +415,15 @@ export const HomePortalView: React.FC<Props> = ({
 
         <div className="v6-countries-grid">
           {COUNTRIES_CONFIG.map((country) => (
-            <div key={country.iso2} className="v6-country-card">
+            <button
+              key={country.iso2}
+              type="button"
+              className="v6-country-card v6-country-btn"
+              onClick={() => {
+                onSelectUnit(country.pilotUnitId);
+                onNavigate('territories', 'overview');
+              }}
+            >
               <div className="v6-country-top">
                 <span className="v6-country-name">
                   <span aria-hidden="true">{country.flag}</span> {country.name}
@@ -419,9 +448,9 @@ export const HomePortalView: React.FC<Props> = ({
               <div className="v6-country-levels">{country.adminLevels.join(' → ')}</div>
               <div className="v6-country-footer">
                 <span>{country.currency}</span>
-                <span className="v6-country-slug">/{country.pilotSlug}</span>
+                <span className="v6-country-slug">/{country.pilotSlug} →</span>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </section>

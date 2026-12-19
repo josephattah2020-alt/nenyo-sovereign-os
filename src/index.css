@@ -1220,3 +1220,49 @@ textarea {
     flex-shrink: 0;
   }
 }
+
+/* === NENYO V6.1 — AMÉLIORATIONS MOBILE-FIRST & PASSEPORT QR === */
+.v6-env-inner {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.v6-env-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-size: 0.72rem;
+}
+
+.v6-country-btn {
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.v6-country-btn:hover {
+  border-color: var(--nenyo-violet);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(91, 45, 142, 0.1);
+}
+
+.v6-passport-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--nenyo-surface-alt);
+  border: 1px solid var(--nenyo-border);
+}
+
+@media (min-width: 560px) {
+  .v6-passport-box {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}

@@ -1,4 +1,4 @@
-// NENYO V6.0 — Modèles métier canoniques (Propriété d'HorizonXpert)
+// NENYO V6.1 — Modèles métier canoniques (Propriété d'HorizonXpert)
 
 export type DataVerificationStatus =
   | 'official'
@@ -28,6 +28,7 @@ export interface CountryConfig {
   currency: string;
   languages: string[];
   adminLevels: string[];
+  pilotUnitId: string;
   pilotSlug: string;
   pilotName: string;
   deploymentStatus: 'pilot_active' | 'configured' | 'expansion_ready';
@@ -63,6 +64,18 @@ export interface CommunityPlace {
   provenance: DataProvenance;
 }
 
+export interface PublicServiceRecord {
+  id: string;
+  unitId: string;
+  name: string;
+  category: 'administration' | 'sante' | 'education' | 'securite' | 'etat_civil';
+  locality: string;
+  hours: string;
+  servicesOffered: string[];
+  contactNote: string;
+  provenance: DataProvenance;
+}
+
 export interface InfrastructureAsset {
   id: string;
   qrCode: string;
@@ -74,6 +87,7 @@ export interface InfrastructureAsset {
   lat: number;
   lng: number;
   lastInspection: string;
+  managerNote?: string;
   provenance: DataProvenance;
 }
 
@@ -139,6 +153,41 @@ export interface EconomyListing {
   provenance: DataProvenance;
 }
 
+export interface MarketRequestRecord {
+  id: string;
+  idempotencyKey: string;
+  listingId: string;
+  listingTitle: string;
+  providerName: string;
+  workflowLabel: string;
+  requesterName: string;
+  contact: string;
+  message: string;
+  createdAt: string;
+  status: 'ENREGISTRE_HORS_LIGNE' | 'TRANSMIS';
+}
+
+export interface CommunityPostRecord {
+  id: string;
+  unitId: string;
+  authorName: string;
+  category: 'entraide' | 'diaspora' | 'evenement' | 'competences';
+  title: string;
+  body: string;
+  locality: string;
+  createdAt: string;
+  provenanceStatus: DataVerificationStatus;
+}
+
+export interface GenealogyEntry {
+  id: string;
+  fullName: string;
+  relation: string;
+  originLocality: string;
+  note: string;
+  createdAt: string;
+}
+
 export interface TerritorialIndicator {
   id: string;
   unitId: string;
@@ -177,6 +226,7 @@ export interface CitizenReportRecord {
   locality: string;
   category: string;
   description: string;
+  assetQrCode?: string;
   createdAt: string;
   syncStatus: 'queued' | 'synced' | 'conflict' | 'failed';
   provenanceStatus: DataVerificationStatus;
