@@ -170,7 +170,7 @@ export const HomePortalView: React.FC<Props> = ({
             <MapPin size={14} />
             <span>{activeUnit.name}</span>
             <span className="v6-chip-sep">·</span>
-            <span>{lang === 'en' ? 'Switch' : 'Changer'}</span>
+            <span>{copy.switchLabel}</span>
           </button>
 
           <h1 className="v6-hero-title">{copy.heroTitle}</h1>
@@ -193,7 +193,7 @@ export const HomePortalView: React.FC<Props> = ({
                 onClick={() => onSearchChange('')}
                 aria-label="Effacer la recherche"
               >
-                {lang === 'en' ? 'Clear' : 'Effacer'}
+                {copy.clearLabel}
               </button>
             )}
           </div>

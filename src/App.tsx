@@ -20,7 +20,7 @@ import {
   ECONOMY_LISTINGS,
   PROJECTS_CATALOG,
 } from './data/nenyoCanonicalData';
-import { AppLang, UI_COPY } from './services/i18n';
+import { AppLang, SUPPORTED_LANGUAGES, UI_COPY } from './services/i18n';
 import { fetchLiveTerritorialBundle, getCloudRuntime, loadSavedSession } from './services/supabaseClient';
 import {
   AppSection,
@@ -78,6 +78,12 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
+
+  useEffect(() => {
+    const meta = SUPPORTED_LANGUAGES.find((l) => l.code === lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = meta?.dir || 'ltr';
+  }, [lang]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -161,14 +167,29 @@ export function App() {
         <div className="v6-container v6-env-inner">
           <span className="v6-env-label">{cloud.configured ? copy.envLive : copy.envDemo}</span>
           <div className="v6-env-controls">
-            <button
-              type="button"
-              className="v6-env-btn"
-              onClick={() => setLang((l) => (l === 'fr' ? 'en' : 'fr'))}
-              title="Changer de langue (FR / EN)"
-            >
-              <Globe size={12} /> {lang.toUpperCase()}
-            </button>
+            <label className="v6-env-btn" style={{ padding: '2px 7px' }} title="Choisir la langue (12 langues)">
+              <Globe size={12} />
+              <select
+                value={lang}
+                onChange={(e) => setLang(e.target.value as AppLang)}
+                aria-label="Langue de l'interface"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#F8FAFC',
+                  fontSize: '0.72rem',
+                  fontWeight: 600,
+                  outline: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                {SUPPORTED_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} style={{ color: '#0D0D2B', background: '#FFFFFF' }}>
+                    {l.short} · {l.nativeName}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button
               type="button"
               className={`v6-env-btn ${liteMode ? 'active' : ''}`}
@@ -367,7 +388,7 @@ export function App() {
         </div>
         <div className="v6-container v6-footer-bottom">
           <span>© 2026 NENYO — Tous droits réservés. Propriété d’HorizonXpert.</span>
-          <span>Architecture territoriale fédérée · Version 6.2</span>
+          <span>Architecture territoriale fédérée · Version 6.3</span>
         </div>
       </footer>
 
