@@ -481,114 +481,99 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         </div>
       </div>
 
-      {/* EN-TÊTE VITRINE INSTITUTIONNELLE PHOTOGRAPHIQUE & INVESTISSEUR */}
-      <section
-        className="v6-hero"
-        style={{
-          position: 'relative',
-          overflow: 'hidden',
-          background: `linear-gradient(135deg, ${resolved.accentColor} 0%, #0F172A 100%)`,
-          padding: '24px 20px',
-        }}
-      >
-        {!liteMode && resolved.bannerUrl && (
+      {/* BANNIÈRE VITRINE INSTITUTIONNELLE PANORAMIQUE V8.0 */}
+      <section className="v8-portal-banner" style={{ background: `linear-gradient(135deg, ${resolved.accentColor} 0%, #0D0D2B 100%)` }}>
+        {!liteMode && (
           <img
-            src={resolved.bannerUrl}
+            src={resolved.bannerUrl || '/images/danyi-hero-plateau.jpg'}
             alt={`Vitrine officielle — ${activeUnit.name}`}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              opacity: 0.28,
-              pointerEvents: 'none',
-            }}
+            className="v8-portal-banner-img"
           />
         )}
-        <div style={{ position: 'relative', zIndex: 1 }}>
-        <div className="v6-row-between" style={{ alignItems: 'flex-start', gap: 12 }}>
-          <div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
-              <span
-                style={{
-                  background: 'rgba(255,255,255,0.18)',
-                  padding: '3px 10px',
-                  borderRadius: 999,
-                  fontSize: '0.74rem',
-                  fontWeight: 700,
-                }}
+        <div className="v8-portal-banner-scrim" />
+        <div className="v8-portal-banner-content">
+          <div className="v6-row-between" style={{ alignItems: 'flex-start', gap: 12 }}>
+            <div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+                <span
+                  style={{
+                    background: '#FFFFFF',
+                    color: '#0D0D2B',
+                    padding: '4px 11px',
+                    borderRadius: 999,
+                    fontSize: '0.74rem',
+                    fontWeight: 800,
+                  }}
+                >
+                  <MapPin size={12} style={{ display: 'inline', marginRight: 4 }} />
+                  {ancestors.length > 1 ? ancestors[ancestors.length - 2].name : activeUnit.levelLabel}
+                </span>
+                <span
+                  style={{
+                    background: 'rgba(255,255,255,0.18)',
+                    backdropFilter: 'blur(6px)',
+                    padding: '4px 10px',
+                    borderRadius: 999,
+                    fontSize: '0.73rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  {activeUnit.levelLabel}{activeUnit.isTraditional ? ' · Traditionnel' : ''} · #/site/{activeUnit.slug}
+                </span>
+              </div>
+              <h1 style={{ fontSize: 'clamp(1.55rem, 3.8vw, 2.2rem)', fontWeight: 800, margin: '2px 0 6px', color: '#FFFFFF' }}>
+                {activeUnit.name}
+              </h1>
+              <p style={{ fontSize: '0.92rem', color: 'rgba(255,255,255,0.92)', maxWidth: 680 }}>
+                {resolved.motto}
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="v6-btn"
+                style={{ background: '#FF6B35', color: '#FFFFFF', border: 'none', boxShadow: '0 4px 14px rgba(255,107,53,0.4)' }}
+                onClick={() => setSubTab('invest')}
               >
-                {resolved.emblemLabel} · {activeUnit.levelLabel}
-                {activeUnit.isTraditional ? ' (Traditionnel)' : ''}
-              </span>
-              <span style={{ fontSize: '0.75rem', opacity: 0.88 }}>#/site/{activeUnit.slug}</span>
+                <TrendingUp size={14} /> Investir ici
+              </button>
+              <button
+                type="button"
+                className="v6-btn"
+                style={{ background: 'rgba(255,255,255,0.18)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.38)' }}
+                onClick={handleCopyPortalUrl}
+              >
+                <Share2 size={14} /> {copiedUrl ? 'Lien copié !' : 'Partager'}
+              </button>
+              <button
+                type="button"
+                className="v6-btn"
+                style={{ background: '#FFFFFF', color: '#0D0D2B', border: 'none' }}
+                onClick={() => setCustomizerOpen((v) => !v)}
+              >
+                <Sliders size={14} /> Personnaliser
+              </button>
             </div>
-            <h1 style={{ fontSize: '1.55rem', fontWeight: 800, margin: '4px 0' }}>{activeUnit.name}</h1>
-            <p style={{ fontSize: '0.9rem', opacity: 0.92, margin: '4px 0 10px', maxWidth: 680 }}>
-              {resolved.motto}
-            </p>
-            <p style={{ fontSize: '0.84rem', opacity: 0.85, maxWidth: 700 }}>{activeUnit.summary}</p>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="v6-btn"
-              style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}
-              onClick={handleCopyPortalUrl}
-            >
-              <Share2 size={14} /> {copiedUrl ? 'Lien copié !' : 'Partager la vitrine'}
-            </button>
-            <button
-              type="button"
-              className="v6-btn"
-              style={{ background: '#10B981', color: '#FFFFFF', border: 'none' }}
-              onClick={() => setSubTab('invest')}
-            >
-              <TrendingUp size={14} /> Dossier Investisseur
-            </button>
-            <button
-              type="button"
-              className="v6-btn"
-              style={{ background: '#FFFFFF', color: '#0F172A' }}
-              onClick={() => setCustomizerOpen((v) => !v)}
-            >
-              <Sliders size={14} /> Personnaliser
-            </button>
-          </div>
-        </div>
 
-        {/* COMPTEURS AGRÉGÉS EN TEMPS RÉEL DEPUIS TOUTES LES SUBDIVISIONS */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
-            gap: 8,
-            marginTop: 16,
-          }}
-        >
-          {[
-            { label: 'Subdivisions', value: String(directChildren.length) },
-            { label: 'Projets', value: String(scopedProjects.length) },
-            { label: 'Offres Marchés', value: String(scopedListings.length) },
-            { label: 'Infrastructures', value: String(scopedAssets.length) },
-            { label: 'Événements', value: String(scopedEvents.length) },
-            { label: 'Médias', value: String(scopedMedia.length) },
-          ].map((kpi) => (
-            <div
-              key={kpi.label}
-              style={{
-                background: 'rgba(255,255,255,0.12)',
-                borderRadius: 10,
-                padding: '8px 10px',
-                border: '1px solid rgba(255,255,255,0.16)',
-              }}
-            >
-              <div style={{ fontSize: '1.15rem', fontWeight: 800 }}>{kpi.value}</div>
-              <div style={{ fontSize: '0.73rem', opacity: 0.85 }}>{kpi.label}</div>
-            </div>
-          ))}
-        </div>
+          <div className="v8-banner-meta-strip">
+            {activeUnit.chefLieu && (
+              <span className="v8-banner-meta-item">
+                <Landmark size={14} /> Chef-lieu : <strong>{activeUnit.chefLieu}</strong>
+              </span>
+            )}
+            {activeUnit.areaKm2 && (
+              <span className="v8-banner-meta-item">
+                <Compass size={14} /> Superficie : <strong>{activeUnit.areaKm2.toLocaleString('fr-FR')} km²</strong>
+              </span>
+            )}
+            <span className="v8-banner-meta-item">
+              <Layers size={14} /> Subdivisions : <strong>{directChildren.length}</strong>
+            </span>
+            <span className="v8-banner-meta-item">
+              <FolderKanban size={14} /> Projets actifs : <strong>{scopedProjects.length}</strong>
+            </span>
+          </div>
         </div>
       </section>
 
@@ -713,39 +698,39 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         </div>
       )}
 
-      {/* BARRE D'ONGLETS DU PORTAIL TERRITORIAL (PILOTÉE PAR LES FEATURE FLAGS) */}
-      <div className="v6-tabs-row">
+      {/* BARRE D'ONGLETS INSTITUTIONNELLE DU PORTAIL TERRITORIAL */}
+      <div className="v8-portal-nav" role="tablist" aria-label="Sections de la vitrine territoriale">
         <button
           type="button"
-          className={`v6-pill-btn ${subTab === 'overview' ? 'active' : ''}`}
+          className={`v8-portal-tab ${subTab === 'overview' ? 'active' : ''}`}
           onClick={() => setSubTab('overview')}
         >
           <Compass size={14} /> Vitrine & Carte
         </button>
         <button
           type="button"
-          className={`v6-pill-btn ${subTab === 'invest' ? 'active' : ''}`}
+          className={`v8-portal-tab ${subTab === 'invest' ? 'active' : ''}`}
           onClick={() => setSubTab('invest')}
         >
           <TrendingUp size={14} /> Investir ({scopedProjects.length})
         </button>
         <button
           type="button"
-          className={`v6-pill-btn ${subTab === 'needs' ? 'active' : ''}`}
+          className={`v8-portal-tab ${subTab === 'needs' ? 'active' : ''}`}
           onClick={() => setSubTab('needs')}
         >
           <Lightbulb size={14} /> Besoins ({scopedNeeds.length})
         </button>
         <button
           type="button"
-          className={`v6-pill-btn ${subTab === 'copilot' ? 'active' : ''}`}
+          className={`v8-portal-tab ${subTab === 'copilot' ? 'active' : ''}`}
           onClick={() => setSubTab('copilot')}
         >
           <Bot size={14} /> Copilote IA
         </button>
         <button
           type="button"
-          className={`v6-pill-btn ${subTab === 'subdivisions' ? 'active' : ''}`}
+          className={`v8-portal-tab ${subTab === 'subdivisions' ? 'active' : ''}`}
           onClick={() => setSubTab('subdivisions')}
         >
           <Layers size={14} /> Subdivisions ({directChildren.length})
@@ -753,7 +738,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         {resolved.featureFlags.crowdfunding && (
           <button
             type="button"
-            className={`v6-pill-btn ${subTab === 'projects' ? 'active' : ''}`}
+            className={`v8-portal-tab ${subTab === 'projects' ? 'active' : ''}`}
             onClick={() => setSubTab('projects')}
           >
             <FolderKanban size={14} /> Projets & Crowdfunding ({scopedProjects.length})
@@ -762,7 +747,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         {resolved.featureFlags.marketplace && (
           <button
             type="button"
-            className={`v6-pill-btn ${subTab === 'economy' ? 'active' : ''}`}
+            className={`v8-portal-tab ${subTab === 'economy' ? 'active' : ''}`}
             onClick={() => setSubTab('economy')}
           >
             <ShoppingBag size={14} /> Économie ({scopedListings.length})
@@ -771,7 +756,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         {resolved.featureFlags.infrastructures && (
           <button
             type="button"
-            className={`v6-pill-btn ${subTab === 'infrastructures' ? 'active' : ''}`}
+            className={`v8-portal-tab ${subTab === 'infrastructures' ? 'active' : ''}`}
             onClick={() => setSubTab('infrastructures')}
           >
             <Wrench size={14} /> Infrastructures & QR ({scopedAssets.length})
@@ -780,7 +765,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         {resolved.featureFlags.publicServices && (
           <button
             type="button"
-            className={`v6-pill-btn ${subTab === 'services' ? 'active' : ''}`}
+            className={`v8-portal-tab ${subTab === 'services' ? 'active' : ''}`}
             onClick={() => setSubTab('services')}
           >
             <Landmark size={14} /> Services publics ({scopedServices.length})
@@ -789,7 +774,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         {(resolved.featureFlags.media || resolved.featureFlags.events || resolved.featureFlags.resources) && (
           <button
             type="button"
-            className={`v6-pill-btn ${subTab === 'transversal' ? 'active' : ''}`}
+            className={`v8-portal-tab ${subTab === 'transversal' ? 'active' : ''}`}
             onClick={() => setSubTab('transversal')}
           >
             <Radio size={14} /> Médias, Événements & Ressources
@@ -797,7 +782,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         )}
         <button
           type="button"
-          className={`v6-pill-btn ${subTab === 'report' ? 'active' : ''}`}
+          className={`v8-portal-tab ${subTab === 'report' ? 'active' : ''}`}
           onClick={() => setSubTab('report')}
         >
           <ShieldAlert size={14} /> Signaler ({scopedReports.length})
@@ -825,6 +810,95 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
       {/* ONGLET 1 : DÉCOUVRIR, HISTOIRE & CARTE */}
       {subTab === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* VITRINE 2 COLONNES (FIDÈLE À LA MAQUETTE : À PROPOS + GALERIE | CHIFFRES CLÉS 2x2) */}
+          <div className="v8-portal-split">
+            <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="v6-row-between">
+                <span className="v6-kicker" style={{ margin: 0 }}>À PROPOS DE {activeUnit.name.toUpperCase()}</span>
+                <StatusBadge status={activeUnit.provenance.status} title={activeUnit.provenance.source} />
+              </div>
+              <p style={{ fontSize: '0.9rem', lineHeight: 1.65 }}>{activeUnit.summary}</p>
+              {resolved.history && (
+                <p className="v6-muted" style={{ fontSize: '0.84rem', lineHeight: 1.6 }}>{resolved.history}</p>
+              )}
+              {!liteMode && (
+                <div>
+                  <div className="v6-kicker" style={{ marginTop: 4 }}>GALERIE PHOTOS DU TERRITOIRE</div>
+                  <div className="v8-gallery-grid">
+                    {[
+                      {
+                        src: resolved.bannerUrl || '/images/danyi-hero-plateau.jpg',
+                        caption: activeUnit.name,
+                      },
+                      {
+                        src: '/images/danyi-village.jpg',
+                        caption: 'Cadre de vie & villages',
+                      },
+                      {
+                        src: '/images/danyi-marche.jpg',
+                        caption: 'Marchés & économie locale',
+                      },
+                    ].map((img) => (
+                      <div key={img.caption} className="v8-gallery-item">
+                        <img src={img.src} alt={img.caption} loading="lazy" />
+                        <div className="v8-gallery-caption">{img.caption}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="v6-kicker" style={{ margin: 0 }}>CHIFFRES CLÉS DU PORTAIL</div>
+              <div className="v8-kpi-grid">
+                <div className="v8-kpi-tile">
+                  <div className="v8-kpi-icon" style={{ background: 'rgba(91,45,142,0.12)', color: '#5B2D8E' }}>
+                    <Layers size={18} />
+                  </div>
+                  <div>
+                    <div className="v8-kpi-val">{directChildren.length}</div>
+                    <div className="v8-kpi-lbl">Subdivisions</div>
+                  </div>
+                </div>
+                <div className="v8-kpi-tile">
+                  <div className="v8-kpi-icon" style={{ background: 'rgba(0,150,110,0.12)', color: '#00966E' }}>
+                    <FolderKanban size={18} />
+                  </div>
+                  <div>
+                    <div className="v8-kpi-val">{scopedProjects.length}</div>
+                    <div className="v8-kpi-lbl">Projets actifs</div>
+                  </div>
+                </div>
+                <div className="v8-kpi-tile">
+                  <div className="v8-kpi-icon" style={{ background: 'rgba(255,107,53,0.14)', color: '#EA580C' }}>
+                    <ShoppingBag size={18} />
+                  </div>
+                  <div>
+                    <div className="v8-kpi-val">{scopedListings.length}</div>
+                    <div className="v8-kpi-lbl">Offres marchés</div>
+                  </div>
+                </div>
+                <div className="v8-kpi-tile">
+                  <div className="v8-kpi-icon" style={{ background: 'rgba(2,132,199,0.12)', color: '#0284C7' }}>
+                    <Lightbulb size={18} />
+                  </div>
+                  <div>
+                    <div className="v8-kpi-val">{scopedNeeds.length}</div>
+                    <div className="v8-kpi-lbl">Besoins ouverts</div>
+                  </div>
+                </div>
+              </div>
+              <div className="v6-tabs-row">
+                <button type="button" className="v6-btn v6-btn-primary" style={{ flex: 1 }} onClick={() => setSubTab('invest')}>
+                  <TrendingUp size={14} /> Dossier Investisseur
+                </button>
+                <button type="button" className="v6-btn v6-btn-ghost" style={{ flex: 1 }} onClick={() => setSubTab('needs')}>
+                  <Lightbulb size={14} /> Besoins ({scopedNeeds.length})
+                </button>
+              </div>
+            </div>
+          </div>
           {directChildren.length > 0 && (
             <div className="v6-card">
               <div className="v6-row-between" style={{ marginBottom: 10 }}>

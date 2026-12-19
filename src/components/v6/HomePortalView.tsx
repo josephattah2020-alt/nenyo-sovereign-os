@@ -2,9 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
-  Briefcase,
   Building2,
-  Compass,
   FolderKanban,
   Globe2,
   HeartHandshake,
@@ -104,71 +102,6 @@ export const HomePortalView: React.FC<Props> = ({
     }),
     [units]
   );
-
-  const quickActions: Array<{
-    title: string;
-    subtitle: string;
-    icon: React.ReactNode;
-    accent: string;
-    action: () => void;
-  }> = [
-    {
-      title: lang === 'en' ? 'Explore territories' : 'Explorer les territoires',
-      subtitle: lang === 'en' ? 'Map, communes, cantons & villages' : 'Carte, communes, cantons & villages',
-      icon: <Compass size={20} />,
-      accent: 'violet',
-      action: () => onNavigate('territories', 'overview'),
-    },
-    {
-      title: lang === 'en' ? 'Projects & funding' : 'Projets & contributions',
-      subtitle: lang === 'en' ? 'Transparent lifecycle & proofs' : 'Cycle de vie transparent & preuves',
-      icon: <HeartHandshake size={20} />,
-      accent: 'orange',
-      action: () => onNavigate('projects', 'projects'),
-    },
-    {
-      title: lang === 'en' ? 'Market & services' : 'Marché & services',
-      subtitle: lang === 'en' ? 'Local goods, artisans & tourism' : 'Produits locaux, artisans & tourisme',
-      icon: <ShoppingBag size={20} />,
-      accent: 'green',
-      action: () => onNavigate('economy', 'market'),
-    },
-    {
-      title: lang === 'en' ? 'Infrastructures' : 'Infrastructures',
-      subtitle: lang === 'en' ? 'QR passports & field reports' : 'Passeports QR & signalements terrain',
-      icon: <Wrench size={20} />,
-      accent: 'violet',
-      action: () => onNavigate('territories', 'infrastructures'),
-    },
-    {
-      title: lang === 'en' ? 'Jobs & opportunities' : 'Emploi & opportunités',
-      subtitle: lang === 'en' ? 'Hiring & partner calls' : 'Recrutements & appels à partenaires',
-      icon: <Briefcase size={20} />,
-      accent: 'orange',
-      action: () => onNavigate('economy', 'jobs'),
-    },
-    {
-      title: lang === 'en' ? 'Community & diaspora' : 'Communauté & diaspora',
-      subtitle: lang === 'en' ? 'Local feed, mutual aid & links' : 'Fil local, entraide & affiliations',
-      icon: <Users size={20} />,
-      accent: 'green',
-      action: () => onNavigate('account', 'community'),
-    },
-    {
-      title: lang === 'en' ? 'Public services' : 'Services publics',
-      subtitle: lang === 'en' ? 'Town halls, health, schools' : 'Mairies, santé, écoles & horaires',
-      icon: <Building2 size={20} />,
-      accent: 'violet',
-      action: () => onNavigate('territories', 'services'),
-    },
-    {
-      title: lang === 'en' ? 'Observatory & data' : 'Observatoire & données',
-      subtitle: lang === 'en' ? 'Sourced KPIs, SoD & Open Data' : 'Indicateurs sourcés, SoD & Open Data',
-      icon: <BarChart3 size={20} />,
-      accent: 'green',
-      action: () => onNavigate('governance', 'observatory'),
-    },
-  ];
 
   return (
     <div className="v6-stack">
@@ -317,23 +250,78 @@ export const HomePortalView: React.FC<Props> = ({
         </section>
       )}
 
-      {/* ACCÈS PAR BESOINS */}
+      {/* 6 PILIERS DE L'ÉCOSYSTÈME NENYO (FIDÈLE À LA MAQUETTE OFFICIELLE) */}
       <section>
         <div className="v6-section-head">
           <div>
-            <h2>{copy.needsTitle}</h2>
-            <p className="v6-muted">{copy.needsSubtitle}</p>
+            <span className="v6-eyebrow">Architecture Souveraine · 6 Piliers Intégrés</span>
+            <h2>Une infrastructure complète au service des territoires</h2>
           </div>
         </div>
-        <div className="v6-needs-grid">
-          {quickActions.map((item) => (
-            <button key={item.title} type="button" className="v6-need-card" onClick={item.action}>
-              <div className={`v6-need-icon icon-${item.accent}`}>{item.icon}</div>
-              <div className="v6-need-body">
-                <strong>{item.title}</strong>
-                <span>{item.subtitle}</span>
-              </div>
-            </button>
+        <div className="v8-pillars-grid">
+          {[
+            {
+              title: 'Vitrine Territoriale',
+              desc: 'Chaque Continent, Pays, Région, Préfecture, Commune, Canton et Village dispose de sa propre vitrine.',
+              cta: 'Découvrir',
+              color: '#5B2D8E',
+              icon: <Building2 size={26} />,
+              onClick: () => onNavigate('territories', 'overview'),
+            },
+            {
+              title: 'Crowdfunding Transparent',
+              desc: 'Financez des projets villageois avec 7 formes de contribution et preuves SHA-256 vérifiables.',
+              cta: 'Explorer',
+              color: '#15803D',
+              icon: <HeartHandshake size={26} />,
+              onClick: () => onNavigate('projects', 'projects'),
+            },
+            {
+              title: 'Marketplace & 10 Marchés',
+              desc: 'Vendez produits agricoles, artisanat, services, foncier et répondez au Marché des Besoins.',
+              cta: 'Acheter',
+              color: '#EA580C',
+              icon: <ShoppingBag size={26} />,
+              onClick: () => onNavigate('economy', 'market'),
+            },
+            {
+              title: 'Généalogie Collaborative',
+              desc: 'Construisez votre arbre familial NENYO Family privé et reliez votre diaspora à vos villages d’origine.',
+              cta: 'Créer',
+              color: '#166534',
+              icon: <Users size={26} />,
+              onClick: () => onNavigate('account', 'family'),
+            },
+            {
+              title: 'Observatoire & Investir',
+              desc: 'Pilotez le développement avec des données sourcées, dossiers NENYO INVEST et Copilote IA.',
+              cta: 'Explorer',
+              color: '#1D4ED8',
+              icon: <BarChart3 size={26} />,
+              onClick: () => onNavigate('governance', 'observatory'),
+            },
+            {
+              title: 'E-gouvernement & Services',
+              desc: 'Services publics, passeports QR d’infrastructures et signalements citoyens géolocalisés.',
+              cta: 'Agir',
+              color: '#B45309',
+              icon: <Wrench size={26} />,
+              onClick: () => onNavigate('territories', 'services'),
+            },
+          ].map((pil) => (
+            <div key={pil.title} className="v8-pillar-card">
+              <div style={{ color: pil.color }}>{pil.icon}</div>
+              <h3 style={{ color: pil.color, fontSize: '1.02rem' }}>{pil.title}</h3>
+              <p className="v6-muted" style={{ fontSize: '0.82rem', lineHeight: 1.5 }}>{pil.desc}</p>
+              <button
+                type="button"
+                className="v8-pillar-btn"
+                style={{ background: pil.color }}
+                onClick={pil.onClick}
+              >
+                {pil.cta}
+              </button>
+            </div>
           ))}
         </div>
       </section>
@@ -353,7 +341,7 @@ export const HomePortalView: React.FC<Props> = ({
           <div className="v6-portal-levels-bar" role="tablist" aria-label="Niveaux de l'écosystème territorial">
             {[
               { id: 'continental', label: `Afrique & Ouest (${portalsByLevel.continental.length})` },
-              { id: 'togo_regions', label: `Togo & Régions (${portalsByLevel.togo_regions.length})` },
+              { id: 'togo_regions', label: `Togo & 5 Régions (${portalsByLevel.togo_regions.length})` },
               { id: 'prefecture', label: `Préfecture (${portalsByLevel.prefecture.length})` },
               { id: 'commune', label: `Communes (${portalsByLevel.commune.length})` },
               { id: 'canton', label: `Cantons (${portalsByLevel.canton.length})` },
@@ -382,22 +370,44 @@ export const HomePortalView: React.FC<Props> = ({
                 <button
                   key={u.id}
                   type="button"
-                  className="v6-portal-card"
-                  style={{ borderLeftColor: accent }}
+                  className="v8-subportal-card"
                   onClick={() => onSelectUnit(u.id)}
                 >
-                  <div className="v6-row-between">
-                    <strong style={{ fontSize: '0.95rem' }}>{u.name}</strong>
-                    <span className="v6-badge v6-badge-neutral">{u.levelLabel}</span>
-                  </div>
-                  <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-                    {u.chefLieu ? `Chef-lieu : ${u.chefLieu}` : parentUnit ? `Rattaché à : ${parentUnit.name}` : 'Territoire pilote'}
-                  </div>
-                  <p className="v6-muted" style={{ fontSize: '0.79rem', lineHeight: 1.4 }}>
-                    {u.summary.slice(0, 105)}{u.summary.length > 105 ? '…' : ''}
-                  </p>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: accent, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    Ouvrir le portail <ArrowRight size={13} />
+                  {!liteMode && (
+                    <div className="v8-subportal-thumb" style={{ background: accent }}>
+                      <img
+                        src={u.portalConfig?.bannerUrl || '/images/danyi-hero-plateau.jpg'}
+                        alt={u.name}
+                        loading="lazy"
+                      />
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: 8,
+                          left: 8,
+                          background: 'rgba(13,13,43,0.78)',
+                          color: '#FFFFFF',
+                          padding: '3px 9px',
+                          borderRadius: 999,
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {u.levelLabel}
+                      </span>
+                    </div>
+                  )}
+                  <div className="v8-subportal-body">
+                    <strong style={{ fontSize: '0.96rem' }}>{u.name}</strong>
+                    <div className="v6-muted" style={{ fontSize: '0.77rem' }}>
+                      {u.chefLieu ? `Chef-lieu : ${u.chefLieu}` : parentUnit ? `Rattaché à : ${parentUnit.name}` : 'Territoire pilote'}
+                    </div>
+                    <p className="v6-muted" style={{ fontSize: '0.79rem', lineHeight: 1.45 }}>
+                      {u.summary.slice(0, 96)}{u.summary.length > 96 ? '…' : ''}
+                    </p>
+                    <div style={{ marginTop: 'auto', fontSize: '0.82rem', fontWeight: 700, color: accent, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      Visiter la vitrine <ArrowRight size={13} />
+                    </div>
                   </div>
                 </button>
               );
@@ -490,6 +500,36 @@ export const HomePortalView: React.FC<Props> = ({
               </div>
             </button>
           ))}
+        </div>
+      </section>
+
+      {/* BANDEAU CTA FINAL (FIDÈLE À LA MAQUETTE) */}
+      <section className="v8-cta-banner">
+        <h2 style={{ color: '#FFFFFF', fontSize: 'clamp(1.25rem, 3vw, 1.7rem)' }}>
+          Prêt à transformer votre territoire ?
+        </h2>
+        <p style={{ color: 'rgba(255,255,255,0.88)', maxWidth: 560, fontSize: '0.9rem' }}>
+          Rejoignez la plateforme territoriale panafricaine d’HorizonXpert : connectez villages, communes, diaspora et investisseurs.
+        </p>
+        <div className="v6-tabs-row" style={{ justifyContent: 'center' }}>
+          <button
+            type="button"
+            className="v6-btn"
+            style={{ background: '#FF6B35', color: '#FFFFFF', border: 'none' }}
+            onClick={() => onNavigate('account', 'account')}
+          >
+            Rejoindre NENYO
+          </button>
+          <button
+            type="button"
+            className="v6-btn"
+            style={{ background: 'rgba(255,255,255,0.16)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.38)' }}
+            onClick={() => {
+              onSelectUnit('tg-danyi');
+            }}
+          >
+            Explorer la Préfecture de Danyi
+          </button>
         </div>
       </section>
     </div>

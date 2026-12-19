@@ -1,7 +1,7 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "7.0.0",
+  "version": "8.0.0",
   "type": "module",
   "description": "NENYO V6.2 \u2014 Infrastructure Num\u00e9rique Territoriale Panafricaine (Propri\u00e9t\u00e9 d'HorizonXpert). Architecture f\u00e9d\u00e9r\u00e9e, pilote Pr\u00e9fecture de Danyi (Togo), s\u00e9curit\u00e9 RLS, paiements PSP HMAC-SHA256, terrain GPS/SHA-256 et exp\u00e9rience mobile-first FR/EN.",
   "scripts": {

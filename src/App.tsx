@@ -603,7 +603,7 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 7.0 (Écosystème Continental & NENYO INVEST)
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 8.0 (Vitrines Institutionnelles & 5 Régions Togo)
           </div>
         </div>
       </footer>

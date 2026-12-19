@@ -1722,3 +1722,311 @@ button.v6-subcard:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(13, 13, 43, 0.08);
 }
+
+/* ============================================================================
+ * NENYO V8.0 — DESIGN SIGNATURE INSTITUTIONNEL (FIDÈLE AUX MAQUETTES)
+ * ============================================================================ */
+
+/* Bannière Vitrine Territoriale Panoramique Haute Visibilité */
+.v8-portal-banner {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px 22px;
+  color: #FFFFFF;
+  box-shadow: 0 12px 32px rgba(13, 13, 43, 0.16);
+}
+
+.v8-portal-banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.v8-portal-banner-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 13, 43, 0.25) 0%,
+    rgba(13, 13, 43, 0.62) 52%,
+    rgba(13, 13, 43, 0.92) 100%
+  );
+}
+
+.v8-portal-banner-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v8-banner-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.82rem;
+}
+
+.v8-banner-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* Barre d'onglets institutionnelle blanche soulignée (façon portail officiel) */
+.v8-portal-nav {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  background: var(--nenyo-surface);
+  border: 1px solid var(--nenyo-border);
+  border-radius: 14px;
+  padding: 6px 8px;
+  box-shadow: 0 2px 10px rgba(13, 13, 43, 0.04);
+  scrollbar-width: none;
+}
+
+.v8-portal-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.v8-portal-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--nenyo-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.v8-portal-tab:hover {
+  color: var(--nenyo-ink);
+  background: var(--nenyo-surface-alt);
+}
+
+.v8-portal-tab.active {
+  color: var(--nenyo-violet);
+  border-bottom-color: var(--nenyo-violet);
+  background: rgba(91, 45, 142, 0.06);
+}
+
+/* Mise en page 2 colonnes Vitrine Territoriale (À propos + Galerie | Chiffres clés + Carte) */
+.v8-portal-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .v8-portal-split {
+    grid-template-columns: 1.12fr 0.88fr;
+  }
+}
+
+/* Grille Chiffres Clés 2x2 avec icônes colorées */
+.v8-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.v8-kpi-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--nenyo-border);
+  background: var(--nenyo-surface);
+}
+
+.v8-kpi-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.v8-kpi-val {
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--nenyo-ink);
+}
+
+.v8-kpi-lbl {
+  font-size: 0.74rem;
+  color: var(--nenyo-muted);
+}
+
+/* Galerie Photos 3 colonnes dans chaque Vitrine */
+.v8-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 520px) {
+  .v8-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.v8-gallery-item {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 112px;
+  border: 1px solid var(--nenyo-border);
+}
+
+.v8-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.v8-gallery-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 5px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: linear-gradient(transparent, rgba(13, 13, 43, 0.85));
+}
+
+/* Grille 6 Piliers Colorés Page d'Accueil (fidèle à la maquette) */
+.v8-pillars-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .v8-pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .v8-pillars-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.v8-pillar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--nenyo-border);
+  background: var(--nenyo-surface);
+  box-shadow: 0 4px 16px rgba(13, 13, 43, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.v8-pillar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(13, 13, 43, 0.09);
+}
+
+.v8-pillar-btn {
+  margin-top: auto;
+  width: 100%;
+  max-width: 170px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: none;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+/* Bandeau CTA final Page d'Accueil */
+.v8-cta-banner {
+  border-radius: 20px;
+  padding: 28px 22px;
+  text-align: center;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #3B126E 0%, #5B2D8E 55%, #1E1B4B 100%);
+  box-shadow: 0 12px 28px rgba(59, 18, 110, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Cartes Vitrines Sous-territoires avec miniature photo */
+.v8-subportal-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--nenyo-border);
+  background: var(--nenyo-surface);
+  color: var(--nenyo-ink);
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(13, 13, 43, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.v8-subportal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(13, 13, 43, 0.1);
+}
+
+.v8-subportal-thumb {
+  position: relative;
+  height: 110px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.v8-subportal-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.v8-subportal-body {
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
