@@ -1,636 +1,549 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
+  Briefcase,
+  Building2,
   CheckCircle2,
-  Download,
-  Lock,
-  LogIn,
+  Globe,
+  HeartHandshake,
+  Landmark,
   LogOut,
   MapPin,
-  MessageSquare,
   Plus,
   RefreshCw,
-  Send,
   Shield,
+  TreePine,
+  User,
   Users,
 } from 'lucide-react';
-import { ADMINISTRATIVE_UNITS } from '../../data/nenyoCanonicalData';
-import { enqueueOfflineMutation, listQueueItems } from '../../services/offlineSyncEngine';
-import {
-  flushOfflineQueue,
-  getCloudRuntime,
-  persistSession,
-  signInSupabase,
-  signOutAll,
-  signUpSupabase,
-} from '../../services/supabaseClient';
+import { flushOfflineQueue, getCloudRuntime, signInSupabase, signOutAll, signUpSupabase } from '../../services/supabaseClient';
 import {
   AdministrativeUnit,
-  AffiliationType,
   AuthSession,
   CommunityPostRecord,
-  GenealogyEntry,
+  CountryConfig,
+  DashboardWorkspaceMode,
+  EconomyListing,
+  FamilyMemberNode,
   MarketRequestRecord,
   PaymentIntentRecord,
-  TerritorialAffiliation,
+  ProjectRecord,
 } from '../../types/nenyo';
+import { NenyoFamilyView } from './NenyoFamilyView';
 import { StatusBadge } from './StatusBadge';
 
-interface Props {
-  initialTab?: string;
-  activeUnit: AdministrativeUnit;
+interface CommunityAccountViewProps {
   session: AuthSession;
+  onSessionChange: (session: AuthSession) => void;
+  units: AdministrativeUnit[];
+  countries: CountryConfig[];
+  activeUnit: AdministrativeUnit;
+  onSelectUnit: (unitId: string) => void;
+  onAddCountryAndUnit: (country: CountryConfig, rootUnit: AdministrativeUnit) => void;
+  communityPosts: CommunityPostRecord[];
+  onCreatePost: (post: CommunityPostRecord) => void;
+  familyMembers: FamilyMemberNode[];
+  onAddFamilyMember: (member: FamilyMemberNode) => void;
+  projects: ProjectRecord[];
+  listings: EconomyListing[];
   paymentIntents: PaymentIntentRecord[];
   marketRequests: MarketRequestRecord[];
-  communityPosts: CommunityPostRecord[];
-  onSessionChange: (session: AuthSession) => void;
-  onAddCommunityPost: (post: CommunityPostRecord) => void;
+  initialSubTab?: string;
 }
 
-const AFFILIATION_LABELS: Record<AffiliationType, string> = {
-  origin: 'Origine',
-  residence: 'Résidence',
-  work: 'Activité professionnelle',
-  investment: 'Investissement',
-  civic: 'Engagement associatif',
-};
+const WORKSPACES: Array<{ id: DashboardWorkspaceMode; label: string; desc: string }> = [
+  { id: 'citizen', label: 'Citoyen', desc: 'Profil, affiliations, contributions & favoris' },
+  { id: 'diaspora', label: 'Diaspora', desc: 'Territoires d’origine, projets & mentorat' },
+  { id: 'entrepreneur', label: 'Entrepreneur', desc: 'Offres publiées, devis & candidatures reçues' },
+  { id: 'village_admin', label: 'Admin Village', desc: 'Vitrine locale, besoins prioritaires & projets' },
+  { id: 'collectivite', label: 'Commune / Préfecture', desc: 'Supervision sous-territoires & indicateurs' },
+  { id: 'association', label: 'Association / ONG', desc: 'Membres, campagnes & lien diaspora' },
+  { id: 'platform_admin', label: 'NENYO Replicator', desc: 'Configurer un nouveau pays sans coder' },
+];
 
-const POST_CATEGORY_LABELS: Record<CommunityPostRecord['category'], string> = {
-  entraide: 'Entraide',
-  diaspora: 'Diaspora',
-  evenement: 'Événement',
-  competences: 'Compétences',
-};
-
-export const CommunityAccountView: React.FC<Props> = ({
-  initialTab = 'account',
-  activeUnit,
+export const CommunityAccountView: React.FC<CommunityAccountViewProps> = ({
   session,
+  onSessionChange,
+  units,
+  countries,
+  activeUnit,
+  onSelectUnit,
+  onAddCountryAndUnit,
+  communityPosts,
+  onCreatePost,
+  familyMembers,
+  onAddFamilyMember,
+  projects,
+  listings,
   paymentIntents,
   marketRequests,
-  communityPosts,
-  onSessionChange,
-  onAddCommunityPost,
+  initialSubTab,
 }) => {
-  const cloud = getCloudRuntime();
-  const [viewTab, setViewTab] = useState<'account' | 'community'>(
-    initialTab === 'community' ? 'community' : 'account'
-  );
-  const [authTab, setAuthTab] = useState<'signin' | 'signup'>('signin');
+  const [subTab, setSubTab] = useState<string>(initialSubTab || 'account');
+  const [workspace, setWorkspace] = useState<DashboardWorkspaceMode>('citizen');
+
+  // Auth Supabase réelle
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [authMsg, setAuthMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const [newAffUnit, setNewAffUnit] = useState(activeUnit.id);
-  const [newAffType, setNewAffType] = useState<AffiliationType>('origin');
+  const [authMessage, setAuthMessage] = useState<string | null>(null);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
-  const [pendingQueueCount, setPendingQueueCount] = useState<number>(0);
 
-  // Fil communautaire
-  const [postCat, setPostCat] = useState<CommunityPostRecord['category']>('entraide');
+  // Fil diaspora / communauté
   const [postTitle, setPostTitle] = useState('');
   const [postBody, setPostBody] = useState('');
-  const [postFeedback, setPostFeedback] = useState<string | null>(null);
+  const [postCat, setPostCat] = useState<CommunityPostRecord['category']>('diaspora');
 
-  // Généalogie privée (opt-in strict, désactivée par défaut)
-  const [genealogyOptIn, setGenealogyOptIn] = useState<boolean>(false);
-  const [genealogyEntries, setGenealogyEntries] = useState<GenealogyEntry[]>([]);
-  const [genName, setGenName] = useState('');
-  const [genRelation, setGenRelation] = useState('Parent / Aïeul');
-  const [genLocality, setGenLocality] = useState(activeUnit.chefLieu || activeUnit.name);
+  // NENYO Replicator — Configurer un nouveau pays sans reconstruire l'application
+  const [repCountryName, setRepCountryName] = useState('');
+  const [repIso2, setRepIso2] = useState('');
+  const [repCurrency, setRepCurrency] = useState('FCFA');
+  const [repLevels, setRepLevels] = useState('Région, Province, Commune, Village');
+  const [repPilotName, setRepPilotName] = useState('');
+  const [repFeedback, setRepFeedback] = useState<string | null>(null);
 
-  useEffect(() => {
-    setViewTab(initialTab === 'community' ? 'community' : 'account');
-  }, [initialTab]);
+  const cloud = getCloudRuntime();
 
-  useEffect(() => {
-    listQueueItems().then((items) => {
-      setPendingQueueCount(items.filter((i) => i.status === 'queued').length);
-    });
-  }, [marketRequests, paymentIntents, communityPosts, syncMessage]);
-
-  const handleSignIn = async (e: React.FormEvent) => {
+  const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true);
-    setAuthMsg(null);
-    const res = await signInSupabase(email.trim(), password);
-    setBusy(false);
-    if (res.ok && res.session) {
-      onSessionChange(res.session);
-      setAuthMsg({ tone: 'ok', text: 'Connexion authentifiée réussie.' });
+    setAuthMessage(null);
+    if (authMode === 'signin') {
+      const res = await signInSupabase(email.trim(), password);
+      if (res.ok && res.session) {
+        onSessionChange(res.session);
+        setAuthMessage('Connexion Supabase établie.');
+      } else {
+        setAuthMessage(res.error || 'Échec de connexion.');
+      }
     } else {
-      setAuthMsg({ tone: 'err', text: res.error || 'Connexion impossible.' });
+      const res = await signUpSupabase(fullName.trim(), email.trim(), password);
+      setAuthMessage(res.ok ? res.message || 'Compte créé.' : res.error || 'Erreur d’inscription.');
     }
   };
 
-  const handleSignUp = async (e: React.FormEvent) => {
+  const handleCreateCountry = (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true);
-    setAuthMsg(null);
-    const res = await signUpSupabase(fullName.trim(), email.trim(), password);
-    setBusy(false);
-    if (res.ok) {
-      setAuthMsg({ tone: 'ok', text: res.message || 'Compte créé.' });
-    } else {
-      setAuthMsg({ tone: 'err', text: res.error || 'Création impossible.' });
-    }
-  };
+    if (!repCountryName.trim() || !repIso2.trim() || !repPilotName.trim()) return;
+    const iso = repIso2.trim().toUpperCase().slice(0, 2);
+    const slug = `${iso.toLowerCase()}/${repPilotName
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')}`;
+    const unitId = `${iso.toLowerCase()}-pilot-${Date.now().toString(36).slice(-3)}`;
+    const levels = repLevels
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
 
-  const handleEnterSandboxCitizen = () => {
-    const sandbox: AuthSession = {
-      authenticated: true,
-      mode: 'local_sandbox',
-      userId: 'sandbox-citizen',
-      fullName: 'Citoyen (Bac à sable local)',
-      email: null,
-      role: 'citizen',
-      verificationBadge: 'non_verifie',
-      affiliations: [
-        {
-          id: 'aff-init-1',
-          unitId: 'tg-danyi',
-          unitName: 'Préfecture de Danyi',
-          countryIso2: 'TG',
-          type: 'origin',
-          since: '2026',
-        },
-      ],
-    };
-    persistSession(sandbox, null);
-    onSessionChange(sandbox);
-  };
-
-  const handleSignOut = async () => {
-    const anon = await signOutAll();
-    onSessionChange(anon);
-    setAuthMsg(null);
-  };
-
-  const handleAddAffiliation = (e: React.FormEvent) => {
-    e.preventDefault();
-    const unit = ADMINISTRATIVE_UNITS.find((u) => u.id === newAffUnit);
-    if (!unit) return;
-    const exists = session.affiliations.some((a) => a.unitId === unit.id && a.type === newAffType);
-    if (exists) return;
-
-    const next: AuthSession = {
-      ...session,
-      affiliations: [
-        ...session.affiliations,
-        {
-          id: `aff-${Date.now().toString(36)}`,
-          unitId: unit.id,
-          unitName: unit.name,
-          countryIso2: unit.countryIso2,
-          type: newAffType,
-          since: new Date().getFullYear().toString(),
-        },
-      ],
-    };
-    persistSession(next);
-    onSessionChange(next);
-  };
-
-  const handleCreatePost = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!postTitle.trim() || !postBody.trim()) return;
-
-    const queued = await enqueueOfflineMutation('community_posts', 'INSERT', {
-      unit_id: activeUnit.id,
-      category: postCat,
-      title: postTitle.trim(),
-      body: postBody.trim(),
-      provenance_status: 'declared',
-    });
-
-    const newPost: CommunityPostRecord = {
-      id: `com-${Date.now().toString(36)}`,
-      unitId: activeUnit.id,
-      authorName: session.authenticated ? session.fullName : 'Contributeur local',
-      category: postCat,
-      title: postTitle.trim(),
-      body: postBody.trim(),
-      locality: activeUnit.name,
-      createdAt: new Date().toISOString().slice(0, 10),
-      provenanceStatus: 'declared',
+    const newCountry: CountryConfig = {
+      iso2: iso,
+      name: repCountryName.trim(),
+      flag: '🌍',
+      currency: repCurrency.trim() || 'FCFA',
+      languages: ['Français', 'English'],
+      adminLevels: levels.length > 0 ? levels : ['Région', 'Commune', 'Village'],
+      pilotUnitId: unitId,
+      pilotSlug: slug,
+      pilotName: repPilotName.trim(),
+      deploymentStatus: 'configured',
+      paymentRails: ['Mobile Money local', 'Carte / Virement Diaspora'],
     };
 
-    onAddCommunityPost(newPost);
-    setPostTitle('');
-    setPostBody('');
-    setPostFeedback(`Annonce enregistrée (${queued.idempotencyKey.slice(0, 18)}…) en statut Déclaré.`);
-  };
-
-  const handleAddGenealogy = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!genName.trim()) return;
-    setGenealogyEntries((prev) => [
-      {
-        id: `gen-${Date.now().toString(36)}`,
-        fullName: genName.trim(),
-        relation: genRelation,
-        originLocality: genLocality.trim() || activeUnit.name,
-        note: 'Enregistré en local uniquement (privé par défaut).',
-        createdAt: new Date().toISOString().slice(0, 10),
+    const newRootUnit: AdministrativeUnit = {
+      id: unitId,
+      countryIso2: iso,
+      parentId: null,
+      levelCode: 'region',
+      levelLabel: levels[0] || 'Territoire',
+      name: repPilotName.trim(),
+      slug,
+      lat: 9.0,
+      lng: 2.0,
+      summary: `Portail configuré dynamiquement via NENYO Replicator (${repCountryName.trim()} — hiérarchie : ${levels.join(' → ')}).`,
+      portalConfig: {
+        accentColor: '#0F766E',
+        motto: `${repPilotName.trim()} — Portail NENYO ${repCountryName.trim()}`,
+        emblemLabel: `${iso} · NENYO`,
       },
-      ...prev,
-    ]);
-    setGenName('');
-  };
-
-  const handleExportPersonalData = () => {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      platform: 'NENYO V6.1 (Propriété d’HorizonXpert)',
-      compliance: 'Export personnel RGPD / IPDCP-CNPD',
-      profile: {
-        fullName: session.fullName,
-        email: session.email,
-        role: session.role,
-        mode: session.mode,
-        affiliations: session.affiliations,
+      provenance: {
+        status: 'declared',
+        source: 'NENYO Replicator (configuration dynamique sans modification du code)',
+        updatedAt: new Date().toISOString().slice(0, 10),
       },
-      paymentIntents,
-      marketRequests,
-      privateGenealogyOptIn: genealogyOptIn ? genealogyEntries : [],
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `nenyo-donnees-personnelles-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
-  const handleSyncOffline = async () => {
-    const res = await flushOfflineQueue();
-    setSyncMessage(res.message);
+    onAddCountryAndUnit(newCountry, newRootUnit);
+    setRepFeedback(`Pays ${newCountry.name} (${iso}) et portail ${newRootUnit.name} créés sans redéploiement !`);
+    setRepCountryName('');
+    setRepIso2('');
+    setRepPilotName('');
   };
 
   return (
-    <div className="v6-stack">
-      <div className="v6-page-header">
-        <div>
-          <span className="v6-eyebrow">Compte, Communauté & Diaspora</span>
-          <h1>{viewTab === 'community' ? `Communauté & Diaspora · ${activeUnit.name}` : session.authenticated ? session.fullName : 'Accéder à votre espace NENYO'}</h1>
-          <p className="v6-muted">
-            Un seul compte pour suivre plusieurs territoires (origine, résidence, activité, diaspora) sans jamais mélanger identité communautaire et pièce d’identité officielle.
-          </p>
-        </div>
-      </div>
-
-      <div className="v6-subtabs">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* BARRE D'ONGLETS COMPTE / FAMILLE / COMMUNAUTÉ */}
+      <div className="v6-tabs-row">
         <button
           type="button"
-          className={`v6-subtab ${viewTab === 'account' ? 'active' : ''}`}
-          onClick={() => setViewTab('account')}
+          className={`v6-pill-btn ${subTab === 'account' ? 'active' : ''}`}
+          onClick={() => setSubTab('account')}
         >
-          <Shield size={15} /> Mon espace & demandes
+          <User size={14} /> Mon compte & Espaces
         </button>
         <button
           type="button"
-          className={`v6-subtab ${viewTab === 'community' ? 'active' : ''}`}
-          onClick={() => setViewTab('community')}
+          className={`v6-pill-btn ${subTab === 'family' ? 'active' : ''}`}
+          onClick={() => setSubTab('family')}
         >
-          <MessageSquare size={15} /> Fil Communauté & Diaspora ({communityPosts.length})
+          <TreePine size={14} /> NENYO FAMILY ({familyMembers.length})
+        </button>
+        <button
+          type="button"
+          className={`v6-pill-btn ${subTab === 'community' ? 'active' : ''}`}
+          onClick={() => setSubTab('community')}
+        >
+          <Users size={14} /> Communauté & Diaspora ({communityPosts.length})
         </button>
       </div>
 
-      {viewTab === 'community' ? (
-        <div className="v6-split-section">
-          <div className="v6-stack">
-            {communityPosts.map((post) => (
-              <div key={post.id} className="v6-card">
-                <div className="v6-card-top">
-                  <span className="pill pill-violet">{POST_CATEGORY_LABELS[post.category]}</span>
-                  <StatusBadge status={post.provenanceStatus} />
-                </div>
-                <h3 style={{ marginTop: 10 }}>{post.title}</h3>
-                <p className="v6-muted" style={{ marginTop: 4 }}>
-                  {post.authorName} · {post.locality} · {post.createdAt}
+      {/* ONGLET 1 : IDENTITÉ UNIQUE + TABLEAUX DE BORD MULTI-RÔLES */}
+      {subTab === 'account' && (
+        <>
+          <div className="v6-card">
+            <div className="v6-row-between">
+              <div>
+                <div className="v6-kicker">IDENTITÉ UNIQUE · MULTI-AFFILIATIONS & RÔLES CUMULATIFS</div>
+                <h2 className="v6-h2">{session.authenticated ? session.fullName : 'Espace personnel NENYO'}</h2>
+                <p className="v6-muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>
+                  Une seule identité personnelle pour cumuler vos rôles (citoyen, diaspora, entrepreneur, responsable
+                  associatif ou territorial) selon vos autorisations.
                 </p>
-                <p style={{ marginTop: 8 }}>{post.body}</p>
               </div>
-            ))}
-          </div>
-
-          <form className="v6-card v6-form" onSubmit={handleCreatePost}>
-            <h3>Publier dans le fil territorial</h3>
-            <p className="v6-muted">
-              Partagez une initiative d’entraide, un appel à compétences diaspora ou un événement local sur {activeUnit.name}.
-            </p>
-            <label className="v6-field">
-              <span>Catégorie</span>
-              <select value={postCat} onChange={(e) => setPostCat(e.target.value as CommunityPostRecord['category'])}>
-                <option value="entraide">Entraide locale</option>
-                <option value="diaspora">Mobilisation Diaspora</option>
-                <option value="competences">Appel à compétences</option>
-                <option value="evenement">Événement territorial</option>
-              </select>
-            </label>
-            <label className="v6-field">
-              <span>Titre</span>
-              <input type="text" value={postTitle} onChange={(e) => setPostTitle(e.target.value)} placeholder="Ex. Collecte de manuels scolaires pour Danyi" required />
-            </label>
-            <label className="v6-field">
-              <span>Message</span>
-              <textarea rows={3} value={postBody} onChange={(e) => setPostBody(e.target.value)} required />
-            </label>
-            <button type="submit" className="btn-primary">
-              <Send size={15} /> Publier (statut Déclaré)
-            </button>
-            {postFeedback && (
-              <div className="v6-notice v6-notice-ok">
-                <CheckCircle2 size={15} />
-                <span>{postFeedback}</span>
-              </div>
-            )}
-          </form>
-        </div>
-      ) : !session.authenticated ? (
-        <div className="v6-split-section">
-          <div className="v6-card">
-            <div className="v6-subtabs" style={{ marginBottom: 16 }}>
-              <button
-                type="button"
-                className={`v6-subtab ${authTab === 'signin' ? 'active' : ''}`}
-                onClick={() => setAuthTab('signin')}
-              >
-                <LogIn size={15} /> Se connecter
-              </button>
-              <button
-                type="button"
-                className={`v6-subtab ${authTab === 'signup' ? 'active' : ''}`}
-                onClick={() => setAuthTab('signup')}
-              >
-                <Users size={15} /> Créer un compte
-              </button>
-            </div>
-
-            {!cloud.configured && (
-              <div className="v6-notice v6-notice-info" style={{ marginBottom: 14 }}>
-                <Lock size={16} />
-                <span>
-                  Authentification Supabase en attente de configuration serveur (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`). Aucun compte administrateur ou préfectoral n’est accessible sans validation serveur.
-                </span>
-              </div>
-            )}
-
-            <form className="v6-form" onSubmit={authTab === 'signin' ? handleSignIn : handleSignUp}>
-              {authTab === 'signup' && (
-                <label className="v6-field">
-                  <span>Nom complet</span>
-                  <input
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Ex. Kossi Attah"
-                    required
-                  />
-                </label>
-              )}
-
-              <label className="v6-field">
-                <span>Adresse e-mail</span>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nom@exemple.org"
-                  required
-                />
-              </label>
-
-              <label className="v6-field">
-                <span>Mot de passe</span>
-                <input
-                  type="password"
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="8 caractères minimum"
-                  required
-                />
-              </label>
-
-              <button type="submit" className="btn-primary" disabled={busy}>
-                {busy ? 'Vérification...' : authTab === 'signin' ? 'Connexion sécurisée' : 'Créer mon compte'}
-              </button>
-
-              {authMsg && (
-                <div className={`v6-notice ${authMsg.tone === 'ok' ? 'v6-notice-ok' : 'v6-notice-warn'}`}>
-                  <span>{authMsg.text}</span>
-                </div>
-              )}
-            </form>
-          </div>
-
-          <div className="v6-card">
-            <h3>Tester l’espace Citoyen en mode Bac à sable</h3>
-            <p className="v6-muted">
-              Permet d’essayer les affiliations territoriales multiples, la généalogie privée opt-in, le suivi des demandes et l’export RGPD en local sur cet appareil, avec des droits strictement limités au rôle <strong>Citoyen</strong>.
-            </p>
-            <button type="button" className="btn-secondary" style={{ marginTop: 14 }} onClick={handleEnterSandboxCitizen}>
-              Ouvrir une session Bac à sable (Citoyen)
-            </button>
-
-            <div className="v6-divider" />
-            <h3>File hors-ligne locale ({pendingQueueCount})</h3>
-            <p className="v6-muted">
-              Vos signalements, propositions de projets et demandes de devis enregistrés sur cet appareil sont conservés en sécurité dans IndexedDB jusqu’à synchronisation.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <div className="v6-split-section">
-          <div className="v6-stack">
-            <div className="v6-card">
-              <div className="v6-card-top">
-                <span className="pill pill-violet">
-                  {session.mode === 'supabase' ? 'Compte Supabase vérifié' : 'Bac à sable local (Citoyen)'}
-                </span>
-                <button type="button" className="btn-link" onClick={handleSignOut}>
-                  <LogOut size={14} /> Déconnexion
-                </button>
-              </div>
-
-              <h3 style={{ marginTop: 10 }}>{session.fullName}</h3>
-              <p className="v6-muted">
-                Rôle attribué : <strong>{session.role}</strong> · Statut : {session.verificationBadge.replace('_', ' ')}
-              </p>
-
-              <div className="v6-divider" />
-              <h3>Mes affiliations territoriales ({session.affiliations.length})</h3>
-              <div className="v6-places-stack">
-                {session.affiliations.map((aff: TerritorialAffiliation) => (
-                  <div key={aff.id} className="v6-place-row">
-                    <div>
-                      <strong>
-                        <MapPin size={13} style={{ display: 'inline', marginRight: 4 }} />
-                        {aff.unitName}
-                      </strong>
-                      <div className="v6-muted">{AFFILIATION_LABELS[aff.type]} · Depuis {aff.since}</div>
-                    </div>
-                    <span className="pill pill-slate">{aff.countryIso2}</span>
-                  </div>
-                ))}
-              </div>
-
-              <form className="v6-inline-form" onSubmit={handleAddAffiliation}>
-                <select value={newAffUnit} onChange={(e) => setNewAffUnit(e.target.value)} aria-label="Territoire">
-                  {ADMINISTRATIVE_UNITS.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={newAffType}
-                  onChange={(e) => setNewAffType(e.target.value as AffiliationType)}
-                  aria-label="Type de lien"
-                >
-                  {Object.entries(AFFILIATION_LABELS).map(([k, label]) => (
-                    <option key={k} value={k}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className="btn-secondary">
-                  <Plus size={14} /> Ajouter
-                </button>
-              </form>
-            </div>
-
-            {/* GÉNÉALOGIE PRIVÉE STRICTEMENT OPT-IN */}
-            <div className="v6-card">
-              <div className="v6-card-top">
-                <h3>Généalogie familiale (Privée · Opt-in)</h3>
+              {session.authenticated && (
                 <button
                   type="button"
-                  className={`v6-filter-pill ${genealogyOptIn ? 'active' : ''}`}
-                  onClick={() => setGenealogyOptIn((v) => !v)}
+                  className="v6-btn v6-btn-ghost"
+                  onClick={async () => {
+                    const anon = await signOutAll();
+                    onSessionChange(anon);
+                  }}
                 >
-                  {genealogyOptIn ? 'Activée (privée)' : 'Désactivée'}
+                  <LogOut size={14} /> Déconnexion
                 </button>
-              </div>
-              <p className="v6-muted" style={{ marginTop: 6 }}>
-                Strictement facultative, privée par défaut et totalement isolée de tout service financier ou d’éligibilité au crédit.
-              </p>
-
-              {genealogyOptIn && (
-                <div style={{ marginTop: 12 }}>
-                  <form className="v6-form" onSubmit={handleAddGenealogy}>
-                    <label className="v6-field">
-                      <span>Nom / Prénom du parent</span>
-                      <input type="text" value={genName} onChange={(e) => setGenName(e.target.value)} required />
-                    </label>
-                    <label className="v6-field">
-                      <span>Lien familial</span>
-                      <select value={genRelation} onChange={(e) => setGenRelation(e.target.value)}>
-                        <option value="Parent / Aïeul">Parent / Aïeul</option>
-                        <option value="Fratrie">Fratrie</option>
-                        <option value="Descendant">Descendant</option>
-                      </select>
-                    </label>
-                    <label className="v6-field">
-                      <span>Village / Canton d’origine</span>
-                      <input type="text" value={genLocality} onChange={(e) => setGenLocality(e.target.value)} />
-                    </label>
-                    <button type="submit" className="btn-secondary">
-                      <Plus size={14} /> Ajouter en privé
-                    </button>
-                  </form>
-
-                  {genealogyEntries.length > 0 && (
-                    <div className="v6-places-stack" style={{ marginTop: 12 }}>
-                      {genealogyEntries.map((g) => (
-                        <div key={g.id} className="v6-place-row">
-                          <div>
-                            <strong>{g.fullName}</strong>
-                            <div className="v6-muted">{g.relation} · {g.originLocality}</div>
-                          </div>
-                          <span className="pill pill-slate">Privé</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
               )}
+            </div>
+
+            {!session.authenticated && (
+              <form onSubmit={handleAuthSubmit} style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    type="button"
+                    className={`v6-pill-btn ${authMode === 'signin' ? 'active' : ''}`}
+                    onClick={() => setAuthMode('signin')}
+                  >
+                    Connexion
+                  </button>
+                  <button
+                    type="button"
+                    className={`v6-pill-btn ${authMode === 'signup' ? 'active' : ''}`}
+                    onClick={() => setAuthMode('signup')}
+                  >
+                    Créer un compte
+                  </button>
+                </div>
+                {authMode === 'signup' && (
+                  <input
+                    className="v6-input"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Nom complet"
+                    required
+                  />
+                )}
+                <div className="v6-grid-2">
+                  <input
+                    className="v6-input"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Adresse e-mail"
+                    required
+                  />
+                  <input
+                    className="v6-input"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Mot de passe"
+                    required
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <button type="submit" className="v6-btn v6-btn-primary">
+                    {authMode === 'signin' ? 'Se connecter via Supabase' : 'Créer mon compte Supabase'}
+                  </button>
+                  <span className="v6-muted" style={{ fontSize: '0.78rem' }}>
+                    {cloud.configured ? 'Serveur Supabase NENYO actif' : 'Mode hors-ligne local'}
+                  </span>
+                </div>
+                {authMessage && <div className="v6-info-banner">{authMessage}</div>}
+              </form>
+            )}
+
+            <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="v6-btn v6-btn-ghost"
+                onClick={async () => {
+                  const res = await flushOfflineQueue();
+                  setSyncMessage(res.message);
+                }}
+              >
+                <RefreshCw size={14} /> Synchroniser la file hors-ligne
+              </button>
+              {syncMessage && <span className="v6-muted" style={{ fontSize: '0.8rem' }}>{syncMessage}</span>}
             </div>
           </div>
 
-          <div className="v6-stack">
-            <div className="v6-card">
-              <h3>Mes demandes Marché & Services ({marketRequests.length})</h3>
-              {marketRequests.length === 0 ? (
-                <p className="v6-muted" style={{ marginTop: 8 }}>
-                  Aucune demande de devis, réservation ou candidature soumise sur cette session.
-                </p>
-              ) : (
-                <div className="v6-places-stack" style={{ marginTop: 10 }}>
-                  {marketRequests.map((req) => (
-                    <div key={req.id} className="v6-place-row">
-                      <div>
-                        <strong>{req.listingTitle}</strong>
-                        <div className="v6-muted">{req.providerName} · {req.workflowLabel}</div>
-                      </div>
-                      <span className="pill pill-violet">En file</span>
-                    </div>
-                  ))}
-                </div>
-              )}
+          {/* SÉLECTEUR DE TABLEAU DE BORD ADAPTATIF (SECTION 8) */}
+          <div className="v6-card">
+            <h3 className="v6-h3" style={{ marginBottom: 10 }}>
+              Tableaux de bord spécialisés (selon votre responsabilité)
+            </h3>
+            <div className="v6-tabs-row" style={{ marginBottom: 14 }}>
+              {WORKSPACES.map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  className={`v6-pill-btn ${workspace === w.id ? 'active' : ''}`}
+                  onClick={() => setWorkspace(w.id)}
+                >
+                  {w.label}
+                </button>
+              ))}
             </div>
 
-            <div className="v6-card">
-              <h3>Suivi des intentions de contribution ({paymentIntents.length})</h3>
-              <p className="v6-muted">
-                NENYO ne détient aucun dépôt et n’émet pas de monnaie électronique.
-              </p>
-              {paymentIntents.length === 0 ? (
-                <p className="v6-muted" style={{ marginTop: 10 }}>
-                  Aucune demande de paiement initiée sur cette session.
-                </p>
-              ) : (
-                <div className="v6-places-stack" style={{ marginTop: 10 }}>
-                  {paymentIntents.map((pi) => (
-                    <div key={pi.id} className="v6-place-row">
-                      <div>
-                        <strong>{pi.projectTitle}</strong>
-                        <div className="v6-muted">
-                          {pi.amount.toLocaleString('fr-FR')} {pi.currency} · {pi.provider}
-                        </div>
-                      </div>
-                      <span className="pill pill-amber">{pi.status}</span>
-                    </div>
-                  ))}
+            {workspace === 'citizen' && (
+              <div className="v6-grid-2">
+                <div className="v6-subcard">
+                  <strong><MapPin size={14} style={{ display: 'inline' }} /> Territoire actif</strong>
+                  <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 4 }}>{activeUnit.name}</p>
                 </div>
-              )}
-            </div>
+                <div className="v6-subcard">
+                  <strong><HeartHandshake size={14} style={{ display: 'inline' }} /> Mes contributions & demandes</strong>
+                  <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 4 }}>
+                    {paymentIntents.length} intention(s) PSP · {marketRequests.length} demande(s) marché
+                  </p>
+                </div>
+              </div>
+            )}
 
-            <div className="v6-card">
-              <h3>Données personnelles & Synchronisation ({pendingQueueCount} en file)</h3>
-              <div className="v6-btn-row" style={{ marginTop: 10 }}>
-                <button type="button" className="btn-secondary" onClick={handleExportPersonalData}>
-                  <Download size={14} /> Exporter mes données (JSON)
-                </button>
-                <button type="button" className="btn-secondary" onClick={handleSyncOffline}>
-                  <RefreshCw size={14} /> Synchroniser ({pendingQueueCount})
+            {workspace === 'diaspora' && (
+              <div className="v6-subcard">
+                <strong><Globe size={14} style={{ display: 'inline' }} /> Espace Diaspora Connect</strong>
+                <p className="v6-muted" style={{ fontSize: '0.84rem', marginTop: 6 }}>
+                  Suivez en direct les {projects.length} projet(s) de vos villages d’origine, participez aux collectes
+                  financières/matérielles, proposez votre mentorat et accédez à votre arbre NENYO FAMILY.
+                </p>
+              </div>
+            )}
+
+            {workspace === 'entrepreneur' && (
+              <div className="v6-subcard">
+                <strong><Briefcase size={14} style={{ display: 'inline' }} /> Espace Entrepreneur & Vendeur</strong>
+                <p className="v6-muted" style={{ fontSize: '0.84rem', marginTop: 6 }}>
+                  {listings.length} offre(s) active(s) dans les 10 marchés · {marketRequests.length} devis /
+                  candidatures / réservations suivis. Publiez une seule fois pour apparaître dans le village, le pays
+                  et le réseau panafricain.
+                </p>
+              </div>
+            )}
+
+            {workspace === 'village_admin' && (
+              <div className="v6-subcard">
+                <strong><Building2 size={14} style={{ display: 'inline' }} /> Tableau de bord Administrateur de Village</strong>
+                <p className="v6-muted" style={{ fontSize: '0.84rem', marginTop: 6 }}>
+                  Périmètre courant : <strong>{activeUnit.name}</strong>. Ouvrez l’onglet <em>Explorer</em> puis{' '}
+                  <em>Personnaliser & Modules</em> pour éditer la devise, l’histoire, la couleur et les Feature Flags
+                  de votre village sans affecter les autres localités.
+                </p>
+                <button
+                  type="button"
+                  className="v6-btn v6-btn-primary"
+                  style={{ marginTop: 10 }}
+                  onClick={() => onSelectUnit(activeUnit.id)}
+                >
+                  Ouvrir la vitrine de {activeUnit.name} →
                 </button>
               </div>
-              {syncMessage && (
-                <div className="v6-notice v6-notice-ok" style={{ marginTop: 10 }}>
-                  <CheckCircle2 size={15} />
-                  <span>{syncMessage}</span>
+            )}
+
+            {workspace === 'collectivite' && (
+              <div className="v6-subcard">
+                <strong><Landmark size={14} style={{ display: 'inline' }} /> Tableau de bord Commune / Préfecture</strong>
+                <p className="v6-muted" style={{ fontSize: '0.84rem', marginTop: 6 }}>
+                  {units.filter((u) => u.countryIso2 === 'TG').length} entités territoriales actives sur le pilote
+                  Togo (1 Préfecture, 2 Communes, 6 Cantons, 9+ Villages). Les pouvoirs officiels dépendent des
+                  conventions signées avec les collectivités.
+                </p>
+              </div>
+            )}
+
+            {workspace === 'association' && (
+              <div className="v6-subcard">
+                <strong><Users size={14} style={{ display: 'inline' }} /> Espace Association & Coopérative</strong>
+                <p className="v6-muted" style={{ fontSize: '0.84rem', marginTop: 6 }}>
+                  Coordonnez vos projets villageois, mobilisez la diaspora et publiez vos événements communautaires sur
+                  plusieurs cantons à la fois.
+                </p>
+              </div>
+            )}
+
+            {workspace === 'platform_admin' && (
+              <form onSubmit={handleCreateCountry} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="v6-info-banner">
+                  <Shield size={15} />
+                  <span>
+                    <strong>NENYO Replicator (Test #15) :</strong> configurez un nouveau pays africain avec sa propre
+                    hiérarchie administrative et sa devise sans reconstruire l’application ({countries.length} pays actifs).
+                  </span>
                 </div>
-              )}
-              <div className="v6-provenance-line" style={{ marginTop: 10 }}>
-                <Shield size={13} style={{ display: 'inline', marginRight: 4 }} />
-                Conformité IPDCP / CNPD Togo & RGPD : portabilité et rectification garanties.
-              </div>
-            </div>
+                <div className="v6-grid-2">
+                  <input
+                    className="v6-input"
+                    value={repCountryName}
+                    onChange={(e) => setRepCountryName(e.target.value)}
+                    placeholder="Nom du pays (ex. Cameroun, Kenya...)"
+                    required
+                  />
+                  <input
+                    className="v6-input"
+                    value={repIso2}
+                    onChange={(e) => setRepIso2(e.target.value)}
+                    placeholder="Code ISO2 (ex. CM, KE)"
+                    maxLength={2}
+                    required
+                  />
+                  <input
+                    className="v6-input"
+                    value={repCurrency}
+                    onChange={(e) => setRepCurrency(e.target.value)}
+                    placeholder="Devise (FCFA, KES, MAD...)"
+                  />
+                  <input
+                    className="v6-input"
+                    value={repPilotName}
+                    onChange={(e) => setRepPilotName(e.target.value)}
+                    placeholder="Territoire pilote (ex. Région de l’Ouest)"
+                    required
+                  />
+                </div>
+                <input
+                  className="v6-input"
+                  value={repLevels}
+                  onChange={(e) => setRepLevels(e.target.value)}
+                  placeholder="Hiérarchie administrative séparée par des virgules"
+                />
+                <button type="submit" className="v6-btn v6-btn-primary">
+                  <Plus size={14} /> Activer ce pays dans NENYO
+                </button>
+                {repFeedback && (
+                  <div className="v6-info-banner">
+                    <CheckCircle2 size={15} /> {repFeedback}
+                  </div>
+                )}
+              </form>
+            )}
           </div>
+        </>
+      )}
+
+      {/* ONGLET 2 : NENYO FAMILY */}
+      {subTab === 'family' && (
+        <NenyoFamilyView
+          units={units}
+          members={familyMembers}
+          onAddMember={onAddFamilyMember}
+          onSelectTerritory={onSelectUnit}
+        />
+      )}
+
+      {/* ONGLET 3 : COMMUNAUTÉ & DIASPORA */}
+      {subTab === 'community' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <form
+            className="v6-card"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!postTitle.trim() || !postBody.trim()) return;
+              onCreatePost({
+                id: `post-${Date.now().toString(36)}`,
+                unitId: activeUnit.id,
+                authorName: session.fullName || 'Membre NENYO',
+                category: postCat,
+                title: postTitle.trim(),
+                body: postBody.trim(),
+                locality: activeUnit.name,
+                createdAt: new Date().toISOString().slice(0, 10),
+                provenanceStatus: 'declared',
+              });
+              setPostTitle('');
+              setPostBody('');
+            }}
+          >
+            <h3 className="v6-h3" style={{ marginBottom: 8 }}>
+              Publier dans la communauté ({activeUnit.name})
+            </h3>
+            <div className="v6-grid-2">
+              <input
+                className="v6-input"
+                value={postTitle}
+                onChange={(e) => setPostTitle(e.target.value)}
+                placeholder="Titre de votre annonce / initiative..."
+                required
+              />
+              <select
+                className="v6-input"
+                value={postCat}
+                onChange={(e) => setPostCat(e.target.value as CommunityPostRecord['category'])}
+              >
+                <option value="diaspora">Diaspora</option>
+                <option value="entraide">Entraide locale</option>
+                <option value="competences">Partage de compétences / Mentorat</option>
+                <option value="evenement">Événement communautaire</option>
+              </select>
+            </div>
+            <textarea
+              className="v6-input"
+              rows={2}
+              style={{ marginTop: 8 }}
+              value={postBody}
+              onChange={(e) => setPostBody(e.target.value)}
+              placeholder="Détails de l’initiative ou du besoin..."
+              required
+            />
+            <button type="submit" className="v6-btn v6-btn-primary" style={{ marginTop: 10 }}>
+              Publier
+            </button>
+          </form>
+
+          {communityPosts.map((p) => (
+            <div key={p.id} className="v6-card">
+              <div className="v6-row-between">
+                <span className="v6-badge v6-badge-info">{p.category}</span>
+                <StatusBadge status={p.provenanceStatus} />
+              </div>
+              <h4 style={{ margin: '6px 0 4px' }}>{p.title}</h4>
+              <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
+                {p.authorName} · {p.locality} · {p.createdAt}
+              </div>
+              <p className="v6-muted" style={{ fontSize: '0.85rem', marginTop: 6 }}>
+                {p.body}
+              </p>
+            </div>
+          ))}
         </div>
       )}
     </div>

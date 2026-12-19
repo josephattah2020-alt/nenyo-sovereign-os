@@ -1,4 +1,4 @@
-// NENYO V6.2 — Modèles métier canoniques (Propriété d'HorizonXpert)
+// NENYO V6.4 — Modèles métier canoniques de l'écosystème territorial panafricain (Propriété d'HorizonXpert)
 
 export type DataVerificationStatus =
   | 'official'
@@ -10,7 +10,22 @@ export type DataVerificationStatus =
 
 export type AppSection = 'home' | 'territories' | 'economy' | 'projects' | 'account' | 'governance';
 
-export type UserRole = 'visitor' | 'citizen' | 'organization' | 'collectivite' | 'superviseur' | 'admin_nenyo';
+export type UserRole =
+  | 'visitor'
+  | 'citizen'
+  | 'organization'
+  | 'collectivite'
+  | 'superviseur'
+  | 'admin_nenyo';
+
+export type DashboardWorkspaceMode =
+  | 'citizen'
+  | 'diaspora'
+  | 'entrepreneur'
+  | 'village_admin'
+  | 'collectivite'
+  | 'association'
+  | 'platform_admin';
 
 export type AffiliationType = 'origin' | 'residence' | 'work' | 'investment' | 'civic';
 
@@ -35,12 +50,37 @@ export interface CountryConfig {
   paymentRails: string[];
 }
 
+export interface TerritorialFeatureFlags {
+  crowdfunding: boolean;
+  marketplace: boolean;
+  infrastructures: boolean;
+  publicServices: boolean;
+  community: boolean;
+  family: boolean;
+  media: boolean;
+  events: boolean;
+  resources: boolean;
+}
+
+export interface TerritorialPortalConfig {
+  accentColor?: string;
+  motto?: string;
+  emblemLabel?: string;
+  bannerUrl?: string;
+  history?: string;
+  geographyAndClimate?: string;
+  languagesSpoken?: string[];
+  traditions?: string;
+  featureFlags?: Partial<TerritorialFeatureFlags>;
+}
+
 export interface AdministrativeUnit {
   id: string;
   countryIso2: string;
   parentId: string | null;
   levelCode: string;
   levelLabel: string;
+  isTraditional?: boolean;
   name: string;
   slug: string;
   chefLieu?: string;
@@ -50,6 +90,7 @@ export interface AdministrativeUnit {
   lng: number;
   summary: string;
   cantonsOrSubdivisions?: string[];
+  portalConfig?: TerritorialPortalConfig;
   provenance: DataProvenance;
 }
 
@@ -67,6 +108,7 @@ export interface CommunityPlace {
 export interface PublicServiceRecord {
   id: string;
   unitId: string;
+  relatedUnitIds?: string[];
   name: string;
   category: 'administration' | 'sante' | 'education' | 'securite' | 'etat_civil';
   locality: string;
@@ -80,6 +122,7 @@ export interface InfrastructureAsset {
   id: string;
   qrCode: string;
   unitId: string;
+  relatedUnitIds?: string[];
   locality: string;
   name: string;
   category: 'eau' | 'education' | 'sante' | 'route' | 'energie' | 'marche';
@@ -100,6 +143,30 @@ export type ProjectLifecycleStage =
   | 'execution'
   | 'evaluation';
 
+export type ContributionType =
+  | 'financiere'
+  | 'materielle'
+  | 'professionnelle'
+  | 'intellectuelle'
+  | 'relationnelle'
+  | 'humaine'
+  | 'commerciale';
+
+export interface ProjectContributionRecord {
+  id: string;
+  projectId: string;
+  contributorName: string;
+  isAnonymous: boolean;
+  type: ContributionType;
+  amount?: number;
+  currency?: string;
+  description: string;
+  message?: string;
+  provider?: string;
+  status: 'EN_ATTENTE_PSP' | 'CONFIRME_WEBHOOK' | 'ENGAGEMENT_DECLARE' | 'VALIDE_TERRAIN';
+  createdAt: string;
+}
+
 export interface ProjectProofItem {
   id: string;
   title: string;
@@ -108,6 +175,7 @@ export interface ProjectProofItem {
   gps: string;
   imageUrl?: string;
   sha256Hash?: string;
+  validatorLevel?: string;
   status: DataVerificationStatus;
   note: string;
 }
@@ -115,6 +183,7 @@ export interface ProjectProofItem {
 export interface ProjectRecord {
   id: string;
   unitId: string;
+  relatedUnitIds?: string[];
   locality: string;
   title: string;
   sector: 'Éducation' | 'Eau & Énergie' | 'Agriculture' | 'Santé' | 'Routes & Mobilité';
@@ -128,6 +197,7 @@ export interface ProjectRecord {
   summary: string;
   beneficiaries: string;
   proofs: ProjectProofItem[];
+  contributions?: ProjectContributionRecord[];
   provenance: DataProvenance;
 }
 
@@ -136,18 +206,37 @@ export type ListingCategory =
   | 'service'
   | 'job'
   | 'real_estate'
+  | 'rental'
+  | 'agriculture'
   | 'tourism'
+  | 'training'
+  | 'event'
   | 'opportunity';
+
+export type ListingPublicationType =
+  | 'vente'
+  | 'achat_recherche'
+  | 'devis'
+  | 'offre_service'
+  | 'location'
+  | 'offre_emploi'
+  | 'partenariat'
+  | 'appel_projets'
+  | 'evenement'
+  | 'formation';
 
 export interface EconomyListing {
   id: string;
   unitId: string;
+  relatedUnitIds?: string[];
   locality: string;
   category: ListingCategory;
+  publicationType?: ListingPublicationType;
   title: string;
   providerName: string;
   providerVerified: boolean;
   priceLabel: string;
+  unitMetric?: string;
   workflowLabel: string;
   description: string;
   imageUrl?: string;
@@ -161,6 +250,7 @@ export interface MarketRequestRecord {
   listingTitle: string;
   providerName: string;
   workflowLabel: string;
+  requestType: 'devis' | 'reservation' | 'candidature' | 'contact';
   requesterName: string;
   contact: string;
   message: string;
@@ -171,6 +261,7 @@ export interface MarketRequestRecord {
 export interface CommunityPostRecord {
   id: string;
   unitId: string;
+  relatedUnitIds?: string[];
   authorName: string;
   category: 'entraide' | 'diaspora' | 'evenement' | 'competences';
   title: string;
@@ -180,13 +271,72 @@ export interface CommunityPostRecord {
   provenanceStatus: DataVerificationStatus;
 }
 
-export interface GenealogyEntry {
+export interface TerritorialEventRecord {
+  id: string;
+  unitId: string;
+  relatedUnitIds?: string[];
+  title: string;
+  category: 'reunion' | 'festival' | 'formation' | 'diaspora' | 'sport' | 'ceremonie';
+  dateLabel: string;
+  location: string;
+  organizer: string;
+  summary: string;
+  attendeesCount: number;
+  provenanceStatus: DataVerificationStatus;
+}
+
+export interface TerritorialMediaRecord {
+  id: string;
+  unitId: string;
+  relatedUnitIds?: string[];
+  title: string;
+  mediaType: 'article' | 'webradio' | 'podcast' | 'webtv' | 'archive';
+  editorialSource: 'officiel' | 'journalistique' | 'communautaire';
+  authorOrStation: string;
+  publishedAt: string;
+  durationOrReadTime: string;
+  summary: string;
+}
+
+export interface TerritorialResourceRecord {
+  id: string;
+  unitId: string;
+  relatedUnitIds?: string[];
+  name: string;
+  resourceType: 'agriculture' | 'eau' | 'foret' | 'tourisme' | 'energie' | 'competences';
+  locality: string;
+  description: string;
+  availabilityNote: string;
+  provenance: DataProvenance;
+}
+
+export type FamilyRelationKind =
+  | 'ancetre'
+  | 'parent'
+  | 'conjoint'
+  | 'enfant'
+  | 'fratrie'
+  | 'branche_elargie'
+  | 'adoption';
+
+export interface FamilyMemberNode {
   id: string;
   fullName: string;
-  relation: string;
+  traditionalName?: string;
+  generation: number; // 1 = Ancêtre fondateur, 2 = Parents, 3 = Génération actuelle, 4 = Enfants
+  relationKind: FamilyRelationKind;
+  relationLabel: string;
+  lineage: 'paternelle' | 'maternelle' | 'alliance';
+  parentId?: string;
+  birthYear?: string;
+  deathYear?: string;
+  originUnitId: string;
   originLocality: string;
-  note: string;
-  createdAt: string;
+  isLiving: boolean;
+  isMinor?: boolean;
+  privacy: 'prive_famille' | 'cercle_elargi';
+  biography: string;
+  sourceNote: string;
 }
 
 export interface TerritorialIndicator {
@@ -226,6 +376,9 @@ export interface CitizenReportRecord {
   unitId: string;
   locality: string;
   category: string;
+  isUrgent?: boolean;
+  isAnonymous?: boolean;
+  trackingCode?: string;
   description: string;
   assetQrCode?: string;
   gpsCoords?: string;

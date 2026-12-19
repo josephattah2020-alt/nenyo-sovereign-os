@@ -18,21 +18,33 @@ import {
   COMMUNITY_FEED_INITIAL,
   COUNTRIES_CONFIG,
   ECONOMY_LISTINGS,
+  FAMILY_TREE_INITIAL,
   PROJECTS_CATALOG,
+  TERRITORIAL_EVENTS_INITIAL,
+  TERRITORIAL_MEDIA_INITIAL,
+  TERRITORIAL_RESOURCES_INITIAL,
 } from './data/nenyoCanonicalData';
 import { AppLang, SUPPORTED_LANGUAGES, UI_COPY } from './services/i18n';
 import { fetchLiveTerritorialBundle, getCloudRuntime, loadSavedSession } from './services/supabaseClient';
 import {
+  AdministrativeUnit,
   AppSection,
   AuditDecisionRecord,
   AuthSession,
   CitizenReportRecord,
   CommunityPostRecord,
+  CountryConfig,
   EconomyListing,
+  FamilyMemberNode,
   ListingCategory,
   MarketRequestRecord,
   PaymentIntentRecord,
+  ProjectContributionRecord,
   ProjectRecord,
+  TerritorialEventRecord,
+  TerritorialMediaRecord,
+  TerritorialPortalConfig,
+  TerritorialResourceRecord,
 } from './types/nenyo';
 import { CommunityAccountView } from './components/v6/CommunityAccountView';
 import { EconomyAndProjectsView } from './components/v6/EconomyAndProjectsView';
@@ -46,7 +58,18 @@ export function App() {
   const [territorySubTab, setTerritorySubTab] = useState<string>('overview');
   const [accountSubTab, setAccountSubTab] = useState<string>('account');
   const [economyCategory, setEconomyCategory] = useState<ListingCategory | 'all'>('all');
-  const [activeUnitId, setActiveUnitId] = useState<string>('tg-danyi');
+
+  const [countries, setCountries] = useState<CountryConfig[]>(COUNTRIES_CONFIG);
+  const [units, setUnits] = useState<AdministrativeUnit[]>(ADMINISTRATIVE_UNITS);
+  const [activeUnitId, setActiveUnitId] = useState<string>(() => {
+    const hash = window.location.hash.replace(/^#\/site\//, '').trim();
+    if (hash) {
+      const found = ADMINISTRATIVE_UNITS.find((u) => u.slug === hash);
+      if (found) return found.id;
+    }
+    return 'tg-danyi';
+  });
+
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pickerOpen, setPickerOpen] = useState<boolean>(false);
   const [darkMode, setDarkMode] = useState<boolean>(false);
@@ -57,6 +80,10 @@ export function App() {
   const [projects, setProjects] = useState<ProjectRecord[]>(PROJECTS_CATALOG);
   const [listings, setListings] = useState<EconomyListing[]>(ECONOMY_LISTINGS);
   const [communityPosts, setCommunityPosts] = useState<CommunityPostRecord[]>(COMMUNITY_FEED_INITIAL);
+  const [events, setEvents] = useState<TerritorialEventRecord[]>(TERRITORIAL_EVENTS_INITIAL);
+  const [mediaItems, setMediaItems] = useState<TerritorialMediaRecord[]>(TERRITORIAL_MEDIA_INITIAL);
+  const [resources] = useState<TerritorialResourceRecord[]>(TERRITORIAL_RESOURCES_INITIAL);
+  const [familyMembers, setFamilyMembers] = useState<FamilyMemberNode[]>(FAMILY_TREE_INITIAL);
   const [paymentIntents, setPaymentIntents] = useState<PaymentIntentRecord[]>([]);
   const [marketRequests, setMarketRequests] = useState<MarketRequestRecord[]>([]);
   const [reports, setReports] = useState<CitizenReportRecord[]>([]);
@@ -66,13 +93,13 @@ export function App() {
   const copy = UI_COPY[lang];
 
   const activeUnit = useMemo(
-    () => ADMINISTRATIVE_UNITS.find((u) => u.id === activeUnitId) || ADMINISTRATIVE_UNITS[0],
-    [activeUnitId]
+    () => units.find((u) => u.id === activeUnitId) || units[0],
+    [units, activeUnitId]
   );
 
   const activeCountry = useMemo(
-    () => COUNTRIES_CONFIG.find((c) => c.iso2 === activeUnit.countryIso2) || COUNTRIES_CONFIG[0],
-    [activeUnit]
+    () => countries.find((c) => c.iso2 === activeUnit.countryIso2) || countries[0],
+    [countries, activeUnit]
   );
 
   useEffect(() => {
@@ -85,11 +112,20 @@ export function App() {
     document.documentElement.dir = meta?.dir || 'ltr';
   }, [lang]);
 
+  // Synchronisation URL unique par portail territorial (#/site/tg/danyi/...)
+  useEffect(() => {
+    if (section === 'territories') {
+      const targetHash = `#/site/${activeUnit.slug}`;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', targetHash);
+      }
+    }
+  }, [section, activeUnit.slug]);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [section]);
+  }, [section, activeUnitId]);
 
-  // Chargement live depuis Supabase PostgreSQL si configuré (sans casser le fallback hors-ligne)
   useEffect(() => {
     if (!cloud.configured) return;
     fetchLiveTerritorialBundle().then((bundle) => {
@@ -102,15 +138,50 @@ export function App() {
 
   const handleNavigate = (target: AppSection, subTab?: string) => {
     setSection(target);
-    if (target === 'territories') {
-      setTerritorySubTab(subTab || 'overview');
-    }
-    if (target === 'economy') {
-      setEconomyCategory(subTab === 'jobs' ? 'job' : 'all');
-    }
-    if (target === 'account') {
-      setAccountSubTab(subTab === 'community' ? 'community' : 'account');
-    }
+    if (target === 'territories') setTerritorySubTab(subTab || 'overview');
+    if (target === 'economy') setEconomyCategory(subTab === 'jobs' ? 'job' : 'all');
+    if (target === 'account') setAccountSubTab(subTab || 'account');
+  };
+
+  const handleSelectUnitAndOpenPortal = (unitId: string) => {
+    setActiveUnitId(unitId);
+    setSection('territories');
+    setTerritorySubTab('overview');
+    setPickerOpen(false);
+  };
+
+  const handleUpdatePortalConfig = (unitId: string, patch: TerritorialPortalConfig) => {
+    setUnits((prev) =>
+      prev.map((u) =>
+        u.id === unitId
+          ? {
+              ...u,
+              portalConfig: {
+                ...u.portalConfig,
+                ...patch,
+                featureFlags: {
+                  ...u.portalConfig?.featureFlags,
+                  ...patch.featureFlags,
+                },
+              },
+            }
+          : u
+      )
+    );
+  };
+
+  const handleAddContribution = (projectId: string, contribution: ProjectContributionRecord) => {
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === projectId
+          ? {
+              ...p,
+              contributorsCount: (p.contributions?.length || 0) + 1,
+              contributions: [contribution, ...(p.contributions || [])],
+            }
+          : p
+      )
+    );
   };
 
   const handleSupervisorDecision = (
@@ -154,15 +225,13 @@ export function App() {
   const shortUnitLabel =
     activeUnit.id === 'tg-danyi'
       ? 'Danyi, TG'
-      : activeUnit.id === 'tg-danyi-1'
-      ? 'Danyi 1, TG'
-      : activeUnit.id === 'tg-danyi-2'
-      ? 'Danyi 2, TG'
-      : `${activeUnit.chefLieu || activeUnit.name}, ${activeUnit.countryIso2}`;
+      : activeUnit.name.length > 16
+      ? `${activeUnit.name.slice(0, 15)}…, ${activeUnit.countryIso2}`
+      : `${activeUnit.name}, ${activeUnit.countryIso2}`;
 
   return (
     <div className="v6-shell">
-      {/* BANDEAU D'ENVIRONNEMENT ULTRA-COMPACT (1 LIGNE SUR MOBILE) */}
+      {/* BANDEAU D'ENVIRONNEMENT ULTRA-COMPACT (12 LANGUES + RTL + FAIBLE DÉBIT + SOMBRE) */}
       <div className="v6-env-bar">
         <div className="v6-container v6-env-inner">
           <span className="v6-env-label">{cloud.configured ? copy.envLive : copy.envDemo}</span>
@@ -200,80 +269,63 @@ export function App() {
             </button>
             <button
               type="button"
-              className="v6-env-btn"
+              className={`v6-env-btn ${darkMode ? 'active' : ''}`}
               onClick={() => setDarkMode((v) => !v)}
-              aria-label="Changer de thème"
+              title="Basculer le thème clair / sombre"
             >
-              {darkMode ? <Sun size={12} /> : <Moon size={12} />}
-              <span>{darkMode ? copy.light : copy.dark}</span>
+              {darkMode ? <Sun size={12} /> : <Moon size={12} />} {darkMode ? copy.light : copy.dark}
             </button>
           </div>
         </div>
       </div>
 
-      {/* HEADER APP 1 LIGNE — ZÉRO OVERFLOW MOBILE */}
+      {/* EN-TÊTE PRINCIPAL */}
       <header className="v6-header">
         <div className="v6-container v6-header-inner">
-          <NenyoBrand compact onClick={() => handleNavigate('home')} />
+          <button
+            type="button"
+            onClick={() => setSection('home')}
+            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+            aria-label="Retour à l'accueil NENYO"
+          >
+            <NenyoBrand compact />
+          </button>
 
-          <nav className="v6-desktop-nav" aria-label="Navigation principale">
-            <button
-              type="button"
-              className={`v6-nav-link ${section === 'home' ? 'active' : ''}`}
-              onClick={() => handleNavigate('home')}
-            >
-              {copy.navHome}
-            </button>
-            <button
-              type="button"
-              className={`v6-nav-link ${section === 'territories' ? 'active' : ''}`}
-              onClick={() => handleNavigate('territories', 'overview')}
-            >
-              {copy.navTerritories}
-            </button>
-            <button
-              type="button"
-              className={`v6-nav-link ${section === 'economy' ? 'active' : ''}`}
-              onClick={() => handleNavigate('economy', 'market')}
-            >
-              {copy.navMarket}
-            </button>
-            <button
-              type="button"
-              className={`v6-nav-link ${section === 'projects' ? 'active' : ''}`}
-              onClick={() => handleNavigate('projects', 'projects')}
-            >
-              {copy.navProjects}
-            </button>
-            <button
-              type="button"
-              className={`v6-nav-link ${section === 'governance' ? 'active' : ''}`}
-              onClick={() => handleNavigate('governance')}
-            >
-              {copy.navObservatory}
-            </button>
+          <nav className="v6-nav-desktop" aria-label="Navigation principale">
+            {[
+              { id: 'home', label: copy.navHome },
+              { id: 'territories', label: copy.navTerritories },
+              { id: 'economy', label: copy.navMarket },
+              { id: 'projects', label: copy.navProjects },
+              { id: 'governance', label: copy.navObservatory },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`v6-nav-link ${section === item.id ? 'active' : ''}`}
+                onClick={() => handleNavigate(item.id as AppSection)}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
-          <div className="v6-header-right">
+          <div className="v6-header-actions">
             <button
               type="button"
               className="v6-territory-pill"
               onClick={() => setPickerOpen(true)}
-              title="Changer de territoire"
+              title="Changer de territoire (Préfecture, Commune, Canton, Village ou Pays)"
             >
-              <MapPin size={14} />
-              <span>{shortUnitLabel}</span>
+              <MapPin size={14} /> {shortUnitLabel}
             </button>
-
             <button
               type="button"
-              className={`v6-account-btn ${session.authenticated ? 'connected' : ''}`}
-              onClick={() => handleNavigate('account', 'account')}
+              className="v6-account-btn"
+              onClick={() => handleNavigate('account')}
+              title={session.authenticated ? session.fullName : 'Mon compte & NENYO Family'}
             >
-              <User size={15} />
-              <span className="v6-account-label">
-                {session.authenticated ? copy.mySpace : copy.signIn}
-              </span>
+              <User size={16} />
             </button>
           </div>
         </div>
@@ -292,50 +344,89 @@ export function App() {
               listings={listings}
               onSearchChange={setSearchQuery}
               onNavigate={handleNavigate}
-              onSelectUnit={(id) => setActiveUnitId(id)}
+              onSelectUnit={handleSelectUnitAndOpenPortal}
               onOpenTerritoryPicker={() => setPickerOpen(true)}
             />
           )}
 
           {section === 'territories' && (
             <TerritoryExplorerView
+              units={units}
               activeUnit={activeUnit}
+              onSelectUnit={(id) => {
+                setActiveUnitId(id);
+                setTerritorySubTab('overview');
+              }}
+              onUpdatePortalConfig={handleUpdatePortalConfig}
+              onAddSubdivision={(u) => setUnits((prev) => [...prev, u])}
+              projects={projects}
+              listings={listings}
+              events={events}
+              mediaItems={mediaItems}
+              resources={resources}
+              onAddEvent={(ev) => setEvents((prev) => [ev, ...prev])}
+              onAddMedia={(m) => setMediaItems((prev) => [m, ...prev])}
+              onRsvpEvent={(id) =>
+                setEvents((prev) =>
+                  prev.map((ev) => (ev.id === id ? { ...ev, attendeesCount: ev.attendeesCount + 1 } : ev))
+                )
+              }
               initialSubTab={territorySubTab}
               liteMode={liteMode}
+              session={session}
               reports={reports}
-              onSelectUnit={(id) => setActiveUnitId(id)}
               onReportCreated={(rep) => setReports((prev) => [rep, ...prev])}
+              onOpenProjectSection={() => setSection('projects')}
+              onOpenEconomySection={() => setSection('economy')}
+              onOpenFamilySection={() => handleNavigate('account', 'family')}
             />
           )}
 
-          {(section === 'projects' || section === 'economy') && (
+          {(section === 'economy' || section === 'projects') && (
             <EconomyAndProjectsView
-              key={`${section}-${economyCategory}`}
-              initialMode={section === 'projects' ? 'projects' : 'economy'}
-              initialCategory={economyCategory}
+              mode={section}
+              units={units}
               activeUnit={activeUnit}
               activeCountry={activeCountry}
+              initialCategory={economyCategory}
+              searchQuery={searchQuery}
               liteMode={liteMode}
+              session={session}
               projects={projects}
               listings={listings}
+              onCreateProject={(p) => setProjects((prev) => [p, ...prev])}
+              onAddContribution={handleAddContribution}
+              onCreateListing={(l) => setListings((prev) => [l, ...prev])}
               paymentIntents={paymentIntents}
-              onCreatePaymentIntent={(intent) => setPaymentIntents((prev) => [intent, ...prev])}
-              onAddProject={(prj) => setProjects((prev) => [prj, ...prev])}
-              onAddListing={(lst) => setListings((prev) => [lst, ...prev])}
-              onCreateMarketRequest={(req) => setMarketRequests((prev) => [req, ...prev])}
+              onPaymentIntentCreated={(pi) => setPaymentIntents((prev) => [pi, ...prev])}
+              marketRequests={marketRequests}
+              onMarketRequestCreated={(mr) => setMarketRequests((prev) => [mr, ...prev])}
+              onSelectUnit={handleSelectUnitAndOpenPortal}
             />
           )}
 
           {section === 'account' && (
             <CommunityAccountView
-              initialTab={accountSubTab}
-              activeUnit={activeUnit}
               session={session}
+              onSessionChange={setSession}
+              units={units}
+              countries={countries}
+              activeUnit={activeUnit}
+              onSelectUnit={handleSelectUnitAndOpenPortal}
+              onAddCountryAndUnit={(country, rootUnit) => {
+                setCountries((prev) => [...prev, country]);
+                setUnits((prev) => [...prev, rootUnit]);
+                handleSelectUnitAndOpenPortal(rootUnit.id);
+              }}
+              communityPosts={communityPosts}
+              onCreatePost={(post) => setCommunityPosts((prev) => [post, ...prev])}
+              familyMembers={familyMembers}
+              onAddFamilyMember={(m) => setFamilyMembers((prev) => [...prev, m])}
+              projects={projects}
+              listings={listings}
               paymentIntents={paymentIntents}
               marketRequests={marketRequests}
-              communityPosts={communityPosts}
-              onSessionChange={setSession}
-              onAddCommunityPost={(post) => setCommunityPosts((prev) => [post, ...prev])}
+              initialSubTab={accountSubTab}
             />
           )}
 
@@ -353,130 +444,95 @@ export function App() {
         </div>
       </main>
 
-      {/* FOOTER INSTITUTIONNEL PROPRE (PROPRIÉTÉ HORIZONXPERT) */}
+      {/* PIED DE PAGE INSTITUTIONNEL */}
       <footer className="v6-footer">
-        <div className="v6-container v6-footer-grid">
-          <div>
-            <NenyoBrand compact inverted onClick={() => handleNavigate('home')} />
-            <p className="v6-footer-text">{copy.footerTagline}</p>
+        <div className="v6-container v6-footer-inner">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <NenyoBrand compact />
+            <p className="v6-muted" style={{ fontSize: '0.82rem', maxWidth: 460 }}>
+              Infrastructure numérique territoriale panafricaine. Propriété officielle de <strong>HorizonXpert</strong>.
+              Portails territoriaux sur 4 niveaux, NENYO Family, 10 Marchés et Crowdfunding transparent.
+            </p>
           </div>
-
-          <div>
-            <h4>Navigation</h4>
-            <ul className="v6-footer-links">
-              <li><button type="button" onClick={() => handleNavigate('territories', 'overview')}>Portail Territorial</button></li>
-              <li><button type="button" onClick={() => handleNavigate('territories', 'services')}>Services publics locaux</button></li>
-              <li><button type="button" onClick={() => handleNavigate('projects', 'projects')}>Projets & Transparence</button></li>
-              <li><button type="button" onClick={() => handleNavigate('economy', 'market')}>Marché & Services</button></li>
-              <li><button type="button" onClick={() => handleNavigate('governance')}>Observatoire & Open Data</button></li>
-            </ul>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: '0.82rem' }}>
+            <button type="button" className="v6-link-btn" onClick={() => setSection('territories')}>
+              Portails territoriaux
+            </button>
+            <button type="button" className="v6-link-btn" onClick={() => handleNavigate('account', 'family')}>
+              NENYO Family
+            </button>
+            <button type="button" className="v6-link-btn" onClick={() => setSection('economy')}>
+              10 Marchés
+            </button>
+            <button type="button" className="v6-link-btn" onClick={() => setSection('governance')}>
+              Observatoire
+            </button>
           </div>
-
-          <div>
-            <h4>Gouvernance & Conformité</h4>
-            <ul className="v6-footer-links">
-              <li><span>Territoire actif : {activeCountry.flag} {activeUnit.name}</span></li>
-              <li><span>Paiements exclusivement via PSP agréés</span></li>
-              <li><span>Protection des données : IPDCP / CNPD & RGPD</span></li>
-              <li>
-                <a href="/openapi-nenyo-v6.json" target="_blank" rel="noreferrer">
-                  Spécification API OpenAPI 3.1
-                </a>
-              </li>
-            </ul>
+          <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 6.4 (12 langues)
           </div>
-        </div>
-        <div className="v6-container v6-footer-bottom">
-          <span>© 2026 NENYO — Tous droits réservés. Propriété d’HorizonXpert.</span>
-          <span>Architecture territoriale fédérée · Version 6.3</span>
         </div>
       </footer>
 
-      {/* BARRE DE NAVIGATION BASSE MOBILE (5 ONGLETS NATIFS) */}
-      <nav className="v6-mobile-nav" aria-label="Navigation mobile">
-        <button
-          type="button"
-          className={`v6-mob-item ${section === 'home' ? 'active' : ''}`}
-          onClick={() => handleNavigate('home')}
-        >
-          <Home size={19} />
-          <span>{copy.navHome}</span>
-        </button>
-        <button
-          type="button"
-          className={`v6-mob-item ${section === 'territories' ? 'active' : ''}`}
-          onClick={() => handleNavigate('territories', 'overview')}
-        >
-          <Compass size={19} />
-          <span>{copy.navTerritories}</span>
-        </button>
-        <button
-          type="button"
-          className={`v6-mob-item ${section === 'economy' ? 'active' : ''}`}
-          onClick={() => handleNavigate('economy', 'market')}
-        >
-          <ShoppingBag size={19} />
-          <span>{copy.navMarket}</span>
-        </button>
-        <button
-          type="button"
-          className={`v6-mob-item ${section === 'projects' ? 'active' : ''}`}
-          onClick={() => handleNavigate('projects', 'projects')}
-        >
-          <FolderKanban size={19} />
-          <span>{copy.navProjects}</span>
-        </button>
-        <button
-          type="button"
-          className={`v6-mob-item ${section === 'account' || section === 'governance' ? 'active' : ''}`}
-          onClick={() => handleNavigate('account', 'account')}
-        >
-          {section === 'governance' ? <BarChart3 size={19} /> : <User size={19} />}
-          <span>{copy.navAccount}</span>
-        </button>
+      {/* BARRE DE NAVIGATION MOBILE */}
+      <nav className="v6-bottom-nav" aria-label="Navigation mobile">
+        {[
+          { id: 'home', label: copy.navHome, Icon: Home },
+          { id: 'territories', label: copy.navTerritories, Icon: Compass },
+          { id: 'economy', label: copy.navMarket, Icon: ShoppingBag },
+          { id: 'projects', label: copy.navProjects, Icon: FolderKanban },
+          { id: 'governance', label: copy.navObservatory, Icon: BarChart3 },
+          { id: 'account', label: copy.navAccount, Icon: User },
+        ].map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            className={`v6-bottom-item ${section === id ? 'active' : ''}`}
+            onClick={() => handleNavigate(id as AppSection)}
+          >
+            <Icon size={18} />
+            <span>{label}</span>
+          </button>
+        ))}
       </nav>
 
-      {/* MODAL SÉLECTEUR DE TERRITOIRE PROPRE */}
+      {/* MODALE DE SÉLECTION TERRITORIALE HIÉRARCHIQUE (4 NIVEAUX DANYI + PAYS) */}
       {pickerOpen && (
-        <div className="v6-modal-backdrop" role="dialog" aria-modal="true" aria-label="Choisir un territoire">
-          <div className="v6-modal">
-            <div className="v6-card-top">
-              <h3>Choisir un territoire</h3>
-              <button
-                type="button"
-                className="v6-icon-close"
-                onClick={() => setPickerOpen(false)}
-                aria-label="Fermer"
-              >
+        <div className="v6-modal-backdrop" onClick={() => setPickerOpen(false)}>
+          <div className="v6-modal" onClick={(e) => e.stopPropagation()} style={{ maxHeight: '85vh', overflowY: 'auto' }}>
+            <div className="v6-row-between" style={{ marginBottom: 12 }}>
+              <h3 className="v6-h3">Choisir un portail territorial</h3>
+              <button type="button" className="v6-icon-btn" onClick={() => setPickerOpen(false)} aria-label="Fermer">
                 <X size={18} />
               </button>
             </div>
-            <p className="v6-muted" style={{ marginBottom: 14 }}>
-              Sélectionnez votre espace territorial actif. La hiérarchie, la devise et les opérateurs de paiement s’adaptent automatiquement.
+            <p className="v6-muted" style={{ fontSize: '0.82rem', marginBottom: 12 }}>
+              Chaque Préfecture, Commune, Canton et Village possède sa propre vitrine dynamique.
             </p>
-            <div className="v6-places-stack">
-              {ADMINISTRATIVE_UNITS.map((unit) => {
-                const c = COUNTRIES_CONFIG.find((x) => x.iso2 === unit.countryIso2);
-                const selected = unit.id === activeUnit.id;
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {units.map((u) => {
+                const indent =
+                  u.levelCode === 'village' ? 28 : u.levelCode === 'canton' ? 16 : u.levelCode === 'commune' ? 8 : 0;
                 return (
                   <button
-                    key={unit.id}
+                    key={u.id}
                     type="button"
-                    className={`v6-picker-option ${selected ? 'selected' : ''}`}
-                    onClick={() => {
-                      setActiveUnitId(unit.id);
-                      setPickerOpen(false);
+                    className={`v6-subcard ${u.id === activeUnitId ? 'active' : ''}`}
+                    style={{
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      marginLeft: indent,
+                      borderColor: u.id === activeUnitId ? '#5B21B6' : undefined,
+                      padding: '8px 12px',
                     }}
+                    onClick={() => handleSelectUnitAndOpenPortal(u.id)}
                   >
-                    <div>
-                      <strong>
-                        {c?.flag} {unit.name}
-                      </strong>
-                      <div className="v6-muted">
-                        {unit.levelLabel} · Chef-lieu : {unit.chefLieu || '—'}
-                      </div>
+                    <div className="v6-row-between">
+                      <strong>{u.name}</strong>
+                      <span className="v6-badge v6-badge-info">
+                        {u.levelLabel} · {u.countryIso2}
+                      </span>
                     </div>
-                    {selected && <span className="pill pill-violet">Actif</span>}
                   </button>
                 );
               })}

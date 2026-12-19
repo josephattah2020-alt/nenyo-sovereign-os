@@ -89,3 +89,5 @@ export async function updateQueueItem(item: SyncQueueItem): Promise<void> {
     // ignore
   }
 }
+
+export const enqueueOperation = enqueueOfflineMutation;

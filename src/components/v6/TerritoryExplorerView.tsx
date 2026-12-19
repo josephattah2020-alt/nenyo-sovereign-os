@@ -1,631 +1,1288 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   AlertTriangle,
   Building2,
+  Calendar,
   Camera,
   CheckCircle2,
-  Clock,
-  Crosshair,
+  ChevronRight,
+  Compass,
+  FolderKanban,
+  Globe,
+  Landmark,
+  Layers,
   MapPin,
+  Palette,
+  Plus,
   QrCode,
-  Send,
-  WifiOff,
+  Radio,
+  Share2,
+  ShieldAlert,
+  ShoppingBag,
+  Sliders,
+  Sprout,
+  TreePine,
   Wrench,
-  X,
 } from 'lucide-react';
 import {
-  ADMINISTRATIVE_UNITS,
-  COMMUNITY_PLACES,
+  getAncestors,
+  getDirectChildren,
+  getResolvedPortalConfig,
   INFRASTRUCTURE_ASSETS,
+  matchesTerritoryScope,
   PUBLIC_SERVICES_CATALOG,
 } from '../../data/nenyoCanonicalData';
-import { enqueueOfflineMutation } from '../../services/offlineSyncEngine';
+import { enqueueOperation } from '../../services/offlineSyncEngine';
 import { prepareFieldEvidenceFile } from '../../services/supabaseClient';
-import { AdministrativeUnit, CitizenReportRecord, InfrastructureAsset } from '../../types/nenyo';
+import {
+  AdministrativeUnit,
+  AuthSession,
+  CitizenReportRecord,
+  EconomyListing,
+  ProjectRecord,
+  TerritorialEventRecord,
+  TerritorialFeatureFlags,
+  TerritorialMediaRecord,
+  TerritorialPortalConfig,
+  TerritorialResourceRecord,
+} from '../../types/nenyo';
 import { QrPassportSvg } from './QrPassportSvg';
 import { StatusBadge } from './StatusBadge';
 
-interface Props {
+interface TerritoryExplorerViewProps {
+  units: AdministrativeUnit[];
   activeUnit: AdministrativeUnit;
+  onSelectUnit: (unitId: string) => void;
+  onUpdatePortalConfig: (unitId: string, patch: TerritorialPortalConfig) => void;
+  onAddSubdivision: (unit: AdministrativeUnit) => void;
+  projects: ProjectRecord[];
+  listings: EconomyListing[];
+  events: TerritorialEventRecord[];
+  mediaItems: TerritorialMediaRecord[];
+  resources: TerritorialResourceRecord[];
+  onAddEvent: (event: TerritorialEventRecord) => void;
+  onAddMedia: (media: TerritorialMediaRecord) => void;
+  onRsvpEvent: (eventId: string) => void;
   initialSubTab?: string;
   liteMode: boolean;
+  session: AuthSession;
   reports: CitizenReportRecord[];
-  onSelectUnit: (unitId: string) => void;
   onReportCreated: (report: CitizenReportRecord) => void;
+  onOpenProjectSection: () => void;
+  onOpenEconomySection: () => void;
+  onOpenFamilySection: () => void;
 }
 
-const SERVICE_CAT_LABELS: Record<string, string> = {
-  administration: 'Administration',
-  etat_civil: 'État civil & Mairie',
-  sante: 'Santé',
-  education: 'Éducation',
-  securite: 'Sécurité',
-};
+const FLAG_LABELS: Array<{ key: keyof TerritorialFeatureFlags; label: string }> = [
+  { key: 'crowdfunding', label: 'Projets & Crowdfunding' },
+  { key: 'marketplace', label: 'Économie & Marchés' },
+  { key: 'infrastructures', label: 'Infrastructures & QR' },
+  { key: 'publicServices', label: 'Services publics' },
+  { key: 'events', label: 'Événements' },
+  { key: 'media', label: 'Médias & WebRadio' },
+  { key: 'resources', label: 'Ressources territoriales' },
+  { key: 'family', label: 'Familles & Généalogie' },
+  { key: 'community', label: 'Communauté & Diaspora' },
+];
 
-export const TerritoryExplorerView: React.FC<Props> = ({
+const ACCENT_PRESETS = ['#5B21B6', '#0F766E', '#EA580C', '#1D4ED8', '#B45309', '#047857', '#BE123C'];
+
+export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
+  units,
   activeUnit,
-  initialSubTab = 'overview',
-  liteMode,
-  reports,
   onSelectUnit,
+  onUpdatePortalConfig,
+  onAddSubdivision,
+  projects,
+  listings,
+  events,
+  mediaItems,
+  resources,
+  onAddEvent,
+  onAddMedia,
+  onRsvpEvent,
+  initialSubTab,
+  liteMode,
+  session,
+  reports,
   onReportCreated,
+  onOpenProjectSection,
+  onOpenEconomySection,
+  onOpenFamilySection,
 }) => {
-  const resolveTab = (t?: string): 'overview' | 'services' | 'infrastructures' | 'report' => {
-    if (t === 'infrastructures' || t === 'services' || t === 'report') return t;
-    return 'overview';
-  };
+  const [subTab, setSubTab] = useState<string>(initialSubTab || 'overview');
+  const [customizerOpen, setCustomizerOpen] = useState(false);
+  const [addVillageOpen, setAddVillageOpen] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
 
-  const [subTab, setSubTab] = useState<'overview' | 'services' | 'infrastructures' | 'report'>(
-    resolveTab(initialSubTab)
-  );
-  const [selectedPassport, setSelectedPassport] = useState<InfrastructureAsset | null>(null);
-  const [reportLocality, setReportLocality] = useState(activeUnit.chefLieu || activeUnit.name);
-  const [reportCategory, setReportCategory] = useState('Eau / Forage');
+  // Personnalisation vitrine locale
+  const resolved = useMemo(() => getResolvedPortalConfig(units, activeUnit.id), [units, activeUnit.id]);
+  const [draftAccent, setDraftAccent] = useState(resolved.accentColor);
+  const [draftMotto, setDraftMotto] = useState(resolved.motto);
+  const [draftHistory, setDraftHistory] = useState(resolved.history);
+
+  // Ajout localité / village
+  const [newLocName, setNewLocName] = useState('');
+  const [newLocLevel, setNewLocLevel] = useState('Village');
+  const [newLocSummary, setNewLocSummary] = useState('');
+
+  // Signalement citoyen avancé
+  const [reportCategory, setReportCategory] = useState('Point d’eau / Forage');
+  const [reportLocality, setReportLocality] = useState(activeUnit.name);
+  const [reportDescription, setReportDescription] = useState('');
   const [reportAssetQr, setReportAssetQr] = useState('');
-  const [reportDesc, setReportDesc] = useState('');
+  const [reportUrgent, setReportUrgent] = useState(false);
+  const [reportAnonymous, setReportAnonymous] = useState(false);
   const [reportGps, setReportGps] = useState('');
-  const [gpsLoading, setGpsLoading] = useState(false);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [photoHash, setPhotoHash] = useState<string | null>(null);
-  const [photoSizeKb, setPhotoSizeKb] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [gpsStatus, setGpsStatus] = useState('');
+  const [reportPhotoDataUrl, setReportPhotoDataUrl] = useState('');
+  const [reportSha256, setReportSha256] = useState('');
+  const [reportPhotoInfo, setReportPhotoInfo] = useState('');
+  const [reportFeedback, setReportFeedback] = useState<string | null>(null);
+  const [qrModalAssetId, setQrModalAssetId] = useState<string | null>(null);
+
+  // Création événement / média rapide
+  const [newEvtTitle, setNewEvtTitle] = useState('');
+  const [newEvtDate, setNewEvtDate] = useState('');
+  const [newMediaTitle, setNewMediaTitle] = useState('');
+  const [newMediaSummary, setNewMediaSummary] = useState('');
+
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
 
   useEffect(() => {
-    setSubTab(resolveTab(initialSubTab));
+    if (initialSubTab) setSubTab(initialSubTab);
   }, [initialSubTab]);
 
   useEffect(() => {
-    setReportLocality(activeUnit.chefLieu || activeUnit.name);
-  }, [activeUnit]);
+    setDraftAccent(resolved.accentColor);
+    setDraftMotto(resolved.motto);
+    setDraftHistory(resolved.history);
+    setReportLocality(activeUnit.name);
+  }, [activeUnit.id, resolved.accentColor, resolved.motto, resolved.history, activeUnit.name]);
 
+  const ancestors = useMemo(() => getAncestors(units, activeUnit.id), [units, activeUnit.id]);
+  const directChildren = useMemo(() => getDirectChildren(units, activeUnit.id), [units, activeUnit.id]);
+
+  // Agrégation dynamique multi-territoriale (zéro duplication !)
+  const scopedProjects = useMemo(
+    () => projects.filter((p) => matchesTerritoryScope(units, activeUnit.id, p.unitId, p.relatedUnitIds)),
+    [units, activeUnit.id, projects]
+  );
+  const scopedListings = useMemo(
+    () => listings.filter((l) => matchesTerritoryScope(units, activeUnit.id, l.unitId, l.relatedUnitIds)),
+    [units, activeUnit.id, listings]
+  );
+  const scopedAssets = useMemo(
+    () => INFRASTRUCTURE_ASSETS.filter((a) => matchesTerritoryScope(units, activeUnit.id, a.unitId, a.relatedUnitIds)),
+    [units, activeUnit.id]
+  );
+  const scopedServices = useMemo(
+    () => PUBLIC_SERVICES_CATALOG.filter((s) => matchesTerritoryScope(units, activeUnit.id, s.unitId, s.relatedUnitIds)),
+    [units, activeUnit.id]
+  );
+  const scopedEvents = useMemo(
+    () => events.filter((ev) => matchesTerritoryScope(units, activeUnit.id, ev.unitId, ev.relatedUnitIds)),
+    [units, activeUnit.id, events]
+  );
+  const scopedMedia = useMemo(
+    () => mediaItems.filter((m) => matchesTerritoryScope(units, activeUnit.id, m.unitId, m.relatedUnitIds)),
+    [units, activeUnit.id, mediaItems]
+  );
+  const scopedResources = useMemo(
+    () => resources.filter((r) => matchesTerritoryScope(units, activeUnit.id, r.unitId, r.relatedUnitIds)),
+    [units, activeUnit.id, resources]
+  );
+  const scopedReports = useMemo(
+    () => reports.filter((r) => matchesTerritoryScope(units, activeUnit.id, r.unitId)),
+    [units, activeUnit.id, reports]
+  );
+
+  // Carte Leaflet dynamique sur le territoire actif + ses subdivisions & infrastructures
   useEffect(() => {
     if (subTab !== 'overview' || liteMode || !mapContainerRef.current) return;
-
     if (mapInstanceRef.current) {
       mapInstanceRef.current.remove();
       mapInstanceRef.current = null;
     }
-
-    const map = L.map(mapContainerRef.current, {
-      center: [activeUnit.lat, activeUnit.lng],
-      zoom: activeUnit.countryIso2 === 'TG' ? 11 : 9,
-      scrollWheelZoom: false,
-    });
-
+    const map = L.map(mapContainerRef.current, { scrollWheelZoom: false }).setView(
+      [activeUnit.lat, activeUnit.lng],
+      activeUnit.levelCode === 'village' ? 14 : activeUnit.levelCode === 'canton' ? 13 : 11
+    );
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap',
       maxZoom: 18,
     }).addTo(map);
 
-    const places = COMMUNITY_PLACES.filter(
-      (p) => p.unitId === activeUnit.id || (activeUnit.parentId && p.unitId === activeUnit.parentId)
-    );
+    L.circleMarker([activeUnit.lat, activeUnit.lng], {
+      radius: 9,
+      color: resolved.accentColor,
+      fillColor: resolved.accentColor,
+      fillOpacity: 0.85,
+    })
+      .addTo(map)
+      .bindPopup(`<strong>${activeUnit.name}</strong><br/>${activeUnit.levelLabel}`);
 
-    places.forEach((plc) => {
-      L.circleMarker([plc.lat, plc.lng], {
-        radius: 8,
-        fillColor: '#5B2D8E',
-        color: '#FFFFFF',
-        weight: 2,
-        fillOpacity: 0.92,
+    directChildren.forEach((child) => {
+      L.circleMarker([child.lat, child.lng], {
+        radius: 6,
+        color: '#EA580C',
+        fillColor: '#FB923C',
+        fillOpacity: 0.85,
       })
         .addTo(map)
-        .bindPopup(`<strong>${plc.name}</strong><br/>${plc.description}`);
+        .bindPopup(`<strong>${child.name}</strong><br/>${child.levelLabel}`);
     });
 
-    const infras = INFRASTRUCTURE_ASSETS.filter(
-      (i) => i.unitId === activeUnit.id || (activeUnit.parentId && i.unitId === activeUnit.parentId)
-    );
-    infras.forEach((inf) => {
-      L.circleMarker([inf.lat, inf.lng], {
-        radius: 6,
-        fillColor: inf.condition === 'operational' ? '#00966E' : '#FF6B35',
-        color: '#FFFFFF',
-        weight: 2,
-        fillOpacity: 0.92,
+    scopedAssets.forEach((a) => {
+      L.circleMarker([a.lat, a.lng], {
+        radius: 5,
+        color: a.condition === 'operational' ? '#15803D' : '#D97706',
+        fillColor: a.condition === 'operational' ? '#22C55E' : '#F59E0B',
+        fillOpacity: 0.9,
       })
         .addTo(map)
-        .bindPopup(`<strong>${inf.name}</strong><br/>Code : ${inf.qrCode}`);
+        .bindPopup(`<strong>${a.name}</strong><br/>QR : ${a.qrCode}`);
     });
 
     mapInstanceRef.current = map;
-
     return () => {
       map.remove();
       mapInstanceRef.current = null;
     };
-  }, [activeUnit, subTab, liteMode]);
+  }, [subTab, liteMode, activeUnit, directChildren, scopedAssets, resolved.accentColor]);
 
-  const unitPlaces = COMMUNITY_PLACES.filter(
-    (p) => p.unitId === activeUnit.id || (activeUnit.parentId && p.unitId === activeUnit.parentId)
-  );
-  const unitInfras = INFRASTRUCTURE_ASSETS.filter(
-    (i) => i.unitId === activeUnit.id || (activeUnit.parentId && i.unitId === activeUnit.parentId)
-  );
-  const unitServices = PUBLIC_SERVICES_CATALOG.filter(
-    (s) =>
-      s.unitId === activeUnit.id ||
-      (activeUnit.parentId && s.unitId === activeUnit.parentId) ||
-      (activeUnit.id === 'tg-danyi' && (s.unitId === 'tg-danyi-1' || s.unitId === 'tg-danyi-2'))
-  );
+  const portalShareUrl = `${window.location.origin}/#/site/${activeUnit.slug}`;
+
+  const handleCopyPortalUrl = () => {
+    navigator.clipboard?.writeText(portalShareUrl).catch(() => {});
+    setCopiedUrl(true);
+    setTimeout(() => setCopiedUrl(false), 2000);
+  };
+
+  const handleSavePortalCustomization = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUpdatePortalConfig(activeUnit.id, {
+      accentColor: draftAccent,
+      motto: draftMotto.trim(),
+      history: draftHistory.trim(),
+    });
+    setCustomizerOpen(false);
+  };
+
+  const handleToggleFlag = (key: keyof TerritorialFeatureFlags) => {
+    onUpdatePortalConfig(activeUnit.id, {
+      featureFlags: {
+        ...activeUnit.portalConfig?.featureFlags,
+        [key]: !resolved.featureFlags[key],
+      },
+    });
+  };
+
+  const handleCreateSubdivision = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newLocName.trim()) return;
+    const slugPart = newLocName
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-');
+    const newUnit: AdministrativeUnit = {
+      id: `${activeUnit.countryIso2.toLowerCase()}-${slugPart}-${Date.now().toString(36).slice(-3)}`,
+      countryIso2: activeUnit.countryIso2,
+      parentId: activeUnit.id,
+      levelCode: newLocLevel.toLowerCase().includes('canton') ? 'canton' : 'village',
+      levelLabel: newLocLevel,
+      name: newLocName.trim(),
+      slug: `${activeUnit.slug}/${slugPart}`,
+      lat: activeUnit.lat + (Math.random() - 0.5) * 0.02,
+      lng: activeUnit.lng + (Math.random() - 0.5) * 0.02,
+      summary: newLocSummary.trim() || `Espace numérique territorial rattaché à ${activeUnit.name}.`,
+      portalConfig: {
+        accentColor: resolved.accentColor,
+        motto: `${newLocName.trim()} — Portail communautaire NENYO`,
+        emblemLabel: newLocName.trim().slice(0, 10).toUpperCase(),
+      },
+      provenance: {
+        status: 'declared',
+        source: `Créé par ${session.fullName} (en attente de validation territoriale)`,
+        updatedAt: new Date().toISOString().slice(0, 10),
+      },
+    };
+    onAddSubdivision(newUnit);
+    setNewLocName('');
+    setNewLocSummary('');
+    setAddVillageOpen(false);
+    onSelectUnit(newUnit.id);
+  };
 
   const handleCaptureGps = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setReportGps(`${activeUnit.lat.toFixed(4)}, ${activeUnit.lng.toFixed(4)} (repère territoire)`);
+    if (!navigator.geolocation) {
+      setGpsStatus('Géolocalisation non supportée par ce navigateur.');
       return;
     }
-    setGpsLoading(true);
+    setGpsStatus('Acquisition GPS...');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setReportGps(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)} (±${Math.round(pos.coords.accuracy)} m)`);
-        setGpsLoading(false);
+        const coords = `${pos.coords.latitude.toFixed(5)}° N, ${pos.coords.longitude.toFixed(5)}° E (±${Math.round(
+          pos.coords.accuracy
+        )}m)`;
+        setReportGps(coords);
+        setGpsStatus('Position GPS vérifiée.');
       },
-      () => {
-        setReportGps(`${activeUnit.lat.toFixed(4)}, ${activeUnit.lng.toFixed(4)} (GPS refusé — repère unité)`);
-        setGpsLoading(false);
-      },
+      () => setGpsStatus('Impossible d’obtenir le GPS (autorisation refusée).'),
       { enableHighAccuracy: true, timeout: 8000 }
     );
   };
 
-  const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleEvidencePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const prepared = await prepareFieldEvidenceFile(file);
-    setPhotoPreview(prepared.dataUrl);
-    setPhotoHash(prepared.sha256Hex);
-    setPhotoSizeKb(prepared.sizeKb);
-  };
-
-  const handleReportFromAsset = (asset: InfrastructureAsset) => {
-    setSelectedPassport(null);
-    setReportLocality(asset.locality);
-    setReportAssetQr(asset.qrCode);
-    setReportGps(`${asset.lat.toFixed(4)}, ${asset.lng.toFixed(4)}`);
-    setReportCategory(
-      asset.category === 'eau'
-        ? 'Eau / Forage'
-        : asset.category === 'education'
-        ? 'École / Éducation'
-        : asset.category === 'sante'
-        ? 'Centre de santé'
-        : 'Route / Piste rurale'
-    );
-    setReportDesc(`Signalement lié au Passeport ${asset.qrCode} (${asset.name}) : `);
-    setSubTab('report');
+    setReportPhotoInfo('Compression 2G/3G & calcul SHA-256...');
+    const res = await prepareFieldEvidenceFile(file);
+    setReportPhotoDataUrl(res.dataUrl);
+    setReportSha256(res.sha256Hex);
+    setReportPhotoInfo(`Compressée (${res.sizeKb} Ko) · SHA-256 : ${res.sha256Hex.slice(0, 14)}…`);
   };
 
   const handleSubmitReport = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reportDesc.trim()) return;
-
-    const queued = await enqueueOfflineMutation('civic_reports', 'INSERT', {
+    if (!reportDescription.trim()) return;
+    const trackingCode = `SIG-${Date.now().toString(36).toUpperCase()}`;
+    const queued = await enqueueOperation('civic_reports', 'INSERT', {
       unit_id: activeUnit.id,
-      locality: reportLocality,
+      locality: reportLocality.trim(),
       category: reportCategory,
+      is_urgent: reportUrgent,
+      is_anonymous: reportAnonymous,
+      tracking_code: trackingCode,
+      description: reportDescription.trim(),
       asset_qr_code: reportAssetQr || null,
       gps_coords: reportGps || null,
-      sha256_hash: photoHash || null,
-      description: reportDesc.trim(),
-      provenance_status: 'declared',
+      sha256_hash: reportSha256 || null,
     });
-
-    const newRecord: CitizenReportRecord = {
+    const rec: CitizenReportRecord = {
       id: queued.id,
       idempotencyKey: queued.idempotencyKey,
       unitId: activeUnit.id,
-      locality: reportLocality,
+      locality: reportLocality.trim() || activeUnit.name,
       category: reportCategory,
-      description: reportDesc.trim(),
+      isUrgent: reportUrgent,
+      isAnonymous: reportAnonymous,
+      trackingCode,
+      description: reportDescription.trim(),
       assetQrCode: reportAssetQr || undefined,
       gpsCoords: reportGps || undefined,
-      photoDataUrl: photoPreview || undefined,
-      sha256Hash: photoHash || undefined,
-      createdAt: queued.createdAt,
+      photoDataUrl: reportPhotoDataUrl || undefined,
+      sha256Hash: reportSha256 || undefined,
+      createdAt: new Date().toISOString().slice(0, 10),
       syncStatus: 'queued',
-      provenanceStatus: 'declared',
+      provenanceStatus: 'pending_verification',
     };
-
-    onReportCreated(newRecord);
-    setReportDesc('');
+    onReportCreated(rec);
+    setReportDescription('');
     setReportAssetQr('');
     setReportGps('');
-    setPhotoPreview(null);
-    setPhotoHash(null);
-    setPhotoSizeKb(null);
-    setFeedback(
-      `Signalement enregistré en file hors-ligne idempotente (${queued.idempotencyKey.slice(0, 18)}…). Statut : Déclaré, en attente de vérification locale.`
-    );
+    setReportPhotoDataUrl('');
+    setReportSha256('');
+    setReportPhotoInfo('');
+    setReportFeedback(`Signalement ${trackingCode} enregistré (file hors-ligne sécurisée, statut : En attente de vérification).`);
   };
 
+  const qrAsset = qrModalAssetId ? INFRASTRUCTURE_ASSETS.find((a) => a.id === qrModalAssetId) : null;
+
   return (
-    <div className="v6-stack">
-      <div className="v6-page-header">
-        <div>
-          <span className="v6-eyebrow">Portail Territorial</span>
-          <h1>{activeUnit.name}</h1>
-          <p className="v6-muted">{activeUnit.summary}</p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* FIL D'ARIANE HIÉRARCHIQUE INTERACTIF */}
+      <div className="v6-card" style={{ padding: '10px 14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', fontSize: '0.82rem' }}>
+          <span className="v6-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <Globe size={13} /> Afrique · {activeUnit.countryIso2}
+          </span>
+          {ancestors.map((node, idx) => (
+            <React.Fragment key={node.id}>
+              <ChevronRight size={13} className="v6-muted" />
+              <button
+                type="button"
+                className="v6-link-btn"
+                style={{
+                  fontWeight: idx === ancestors.length - 1 ? 700 : 500,
+                  color: idx === ancestors.length - 1 ? resolved.accentColor : undefined,
+                }}
+                onClick={() => onSelectUnit(node.id)}
+              >
+                {node.name}
+              </button>
+            </React.Fragment>
+          ))}
         </div>
-        <StatusBadge status={activeUnit.provenance.status} title={activeUnit.provenance.source} />
       </div>
 
-      {/* SÉLECTEUR RAPIDE D'UNITÉ ADMINISTRATIVE */}
-      <div className="v6-scroll-pills" role="tablist" aria-label="Unités territoriales">
-        {ADMINISTRATIVE_UNITS.map((u) => (
-          <button
-            key={u.id}
-            type="button"
-            className={`v6-filter-pill ${u.id === activeUnit.id ? 'active' : ''}`}
-            onClick={() => onSelectUnit(u.id)}
-          >
-            {u.name}
-          </button>
-        ))}
-      </div>
+      {/* EN-TÊTE VITRINE TERRITORIALE DYNAMIQUE & PERSONNALISÉE */}
+      <section
+        className="v6-hero"
+        style={{
+          background: `linear-gradient(135deg, ${resolved.accentColor} 0%, #0F172A 100%)`,
+          padding: '22px 20px',
+        }}
+      >
+        <div className="v6-row-between" style={{ alignItems: 'flex-start', gap: 12 }}>
+          <div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+              <span
+                style={{
+                  background: 'rgba(255,255,255,0.18)',
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
+                }}
+              >
+                {resolved.emblemLabel} · {activeUnit.levelLabel}
+                {activeUnit.isTraditional ? ' (Traditionnel)' : ''}
+              </span>
+              <span style={{ fontSize: '0.75rem', opacity: 0.88 }}>#/site/{activeUnit.slug}</span>
+            </div>
+            <h1 style={{ fontSize: '1.55rem', fontWeight: 800, margin: '4px 0' }}>{activeUnit.name}</h1>
+            <p style={{ fontSize: '0.9rem', opacity: 0.92, margin: '4px 0 10px', maxWidth: 680 }}>
+              {resolved.motto}
+            </p>
+            <p style={{ fontSize: '0.84rem', opacity: 0.85, maxWidth: 700 }}>{activeUnit.summary}</p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="v6-btn"
+              style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}
+              onClick={handleCopyPortalUrl}
+            >
+              <Share2 size={14} /> {copiedUrl ? 'Lien copié !' : 'Partager la vitrine'}
+            </button>
+            <button
+              type="button"
+              className="v6-btn"
+              style={{ background: '#FFFFFF', color: '#0F172A' }}
+              onClick={() => setCustomizerOpen((v) => !v)}
+            >
+              <Sliders size={14} /> Personnaliser & Modules
+            </button>
+          </div>
+        </div>
 
-      {/* SOUS-ONGLETS DU PORTAIL TERRITORIAL */}
-      <div className="v6-subtabs">
+        {/* COMPTEURS AGRÉGÉS EN TEMPS RÉEL DEPUIS TOUTES LES SUBDIVISIONS */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
+            gap: 8,
+            marginTop: 16,
+          }}
+        >
+          {[
+            { label: 'Subdivisions', value: String(directChildren.length) },
+            { label: 'Projets', value: String(scopedProjects.length) },
+            { label: 'Offres Marchés', value: String(scopedListings.length) },
+            { label: 'Infrastructures', value: String(scopedAssets.length) },
+            { label: 'Événements', value: String(scopedEvents.length) },
+            { label: 'Médias', value: String(scopedMedia.length) },
+          ].map((kpi) => (
+            <div
+              key={kpi.label}
+              style={{
+                background: 'rgba(255,255,255,0.12)',
+                borderRadius: 10,
+                padding: '8px 10px',
+                border: '1px solid rgba(255,255,255,0.16)',
+              }}
+            >
+              <div style={{ fontSize: '1.15rem', fontWeight: 800 }}>{kpi.value}</div>
+              <div style={{ fontSize: '0.73rem', opacity: 0.85 }}>{kpi.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* STUDIO DE PERSONNALISATION GRAPHIQUE & FEATURE FLAGS PAR TERRITOIRE */}
+      {customizerOpen && (
+        <div className="v6-card" style={{ border: `2px solid ${resolved.accentColor}` }}>
+          <div className="v6-row-between" style={{ marginBottom: 10 }}>
+            <h3 className="v6-h3" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Palette size={16} /> Studio de vitrine & Feature Flags — {activeUnit.name}
+            </h3>
+            <span className="v6-badge v6-badge-info">Héritage parent → enfant actif</span>
+          </div>
+          <form onSubmit={handleSavePortalCustomization} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div>
+              <label className="v6-label">Couleur d’identité du portail</label>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                {ACCENT_PRESETS.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    onClick={() => setDraftAccent(hex)}
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: '50%',
+                      background: hex,
+                      border: draftAccent === hex ? '3px solid #0F172A' : '2px solid #fff',
+                      cursor: 'pointer',
+                    }}
+                    aria-label={hex}
+                  />
+                ))}
+                <input
+                  type="color"
+                  value={draftAccent}
+                  onChange={(e) => setDraftAccent(e.target.value)}
+                  style={{ width: 34, height: 28, border: 'none', background: 'transparent' }}
+                />
+              </div>
+            </div>
+            <div>
+              <label className="v6-label">Devise / Slogan de la vitrine</label>
+              <input className="v6-input" value={draftMotto} onChange={(e) => setDraftMotto(e.target.value)} />
+            </div>
+            <div>
+              <label className="v6-label">Histoire & identité locale</label>
+              <textarea
+                className="v6-input"
+                rows={2}
+                value={draftHistory}
+                onChange={(e) => setDraftHistory(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="v6-label">Modules activés sur le portail de {activeUnit.name} (Feature Flags)</label>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {FLAG_LABELS.map((f) => {
+                  const enabled = resolved.featureFlags[f.key];
+                  return (
+                    <button
+                      key={f.key}
+                      type="button"
+                      className={`v6-pill-btn ${enabled ? 'active' : ''}`}
+                      onClick={() => handleToggleFlag(f.key)}
+                    >
+                      {enabled ? '✓ ' : '✕ '}
+                      {f.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="submit" className="v6-btn v6-btn-primary">
+                Appliquer à cette vitrine
+              </button>
+              <button type="button" className="v6-btn v6-btn-ghost" onClick={() => setCustomizerOpen(false)}>
+                Fermer
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* BARRE D'ONGLETS DU PORTAIL TERRITORIAL (PILOTÉE PAR LES FEATURE FLAGS) */}
+      <div className="v6-tabs-row">
         <button
           type="button"
-          className={`v6-subtab ${subTab === 'overview' ? 'active' : ''}`}
+          className={`v6-pill-btn ${subTab === 'overview' ? 'active' : ''}`}
           onClick={() => setSubTab('overview')}
         >
-          <MapPin size={15} /> Fiche & Carte
+          <Compass size={14} /> Découvrir & Carte
         </button>
         <button
           type="button"
-          className={`v6-subtab ${subTab === 'services' ? 'active' : ''}`}
-          onClick={() => setSubTab('services')}
+          className={`v6-pill-btn ${subTab === 'subdivisions' ? 'active' : ''}`}
+          onClick={() => setSubTab('subdivisions')}
         >
-          <Building2 size={15} /> Services publics ({unitServices.length})
+          <Layers size={14} /> Subdivisions ({directChildren.length})
         </button>
+        {resolved.featureFlags.crowdfunding && (
+          <button
+            type="button"
+            className={`v6-pill-btn ${subTab === 'projects' ? 'active' : ''}`}
+            onClick={() => setSubTab('projects')}
+          >
+            <FolderKanban size={14} /> Projets & Crowdfunding ({scopedProjects.length})
+          </button>
+        )}
+        {resolved.featureFlags.marketplace && (
+          <button
+            type="button"
+            className={`v6-pill-btn ${subTab === 'economy' ? 'active' : ''}`}
+            onClick={() => setSubTab('economy')}
+          >
+            <ShoppingBag size={14} /> Économie ({scopedListings.length})
+          </button>
+        )}
+        {resolved.featureFlags.infrastructures && (
+          <button
+            type="button"
+            className={`v6-pill-btn ${subTab === 'infrastructures' ? 'active' : ''}`}
+            onClick={() => setSubTab('infrastructures')}
+          >
+            <Wrench size={14} /> Infrastructures & QR ({scopedAssets.length})
+          </button>
+        )}
+        {resolved.featureFlags.publicServices && (
+          <button
+            type="button"
+            className={`v6-pill-btn ${subTab === 'services' ? 'active' : ''}`}
+            onClick={() => setSubTab('services')}
+          >
+            <Landmark size={14} /> Services publics ({scopedServices.length})
+          </button>
+        )}
+        {(resolved.featureFlags.media || resolved.featureFlags.events || resolved.featureFlags.resources) && (
+          <button
+            type="button"
+            className={`v6-pill-btn ${subTab === 'transversal' ? 'active' : ''}`}
+            onClick={() => setSubTab('transversal')}
+          >
+            <Radio size={14} /> Médias, Événements & Ressources
+          </button>
+        )}
         <button
           type="button"
-          className={`v6-subtab ${subTab === 'infrastructures' ? 'active' : ''}`}
-          onClick={() => setSubTab('infrastructures')}
-        >
-          <Wrench size={15} /> Infrastructures ({unitInfras.length})
-        </button>
-        <button
-          type="button"
-          className={`v6-subtab ${subTab === 'report' ? 'active' : ''}`}
+          className={`v6-pill-btn ${subTab === 'report' ? 'active' : ''}`}
           onClick={() => setSubTab('report')}
         >
-          <AlertTriangle size={15} /> Signaler
+          <ShieldAlert size={14} /> Signaler ({scopedReports.length})
         </button>
       </div>
 
+      {/* ONGLET 1 : DÉCOUVRIR, HISTOIRE & CARTE */}
       {subTab === 'overview' && (
-        <div className="v6-split-section">
-          <div className="v6-card">
-            <h3>Carte interactive du territoire</h3>
-            {liteMode ? (
-              <div className="v6-empty-box">
-                <WifiOff size={20} />
-                <p>Mode Faible Débit actif : la carte satellite/OSM est suspendue pour économiser vos données mobiles.</p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {directChildren.length > 0 && (
+            <div className="v6-card">
+              <div className="v6-row-between" style={{ marginBottom: 10 }}>
+                <h3 className="v6-h3">
+                  Explorer les portails rattachés à {activeUnit.name} ({directChildren.length})
+                </h3>
+                <button type="button" className="v6-link-btn" onClick={() => setAddVillageOpen((v) => !v)}>
+                  <Plus size={14} /> Ajouter une localité
+                </button>
               </div>
-            ) : (
-              <div ref={mapContainerRef} className="v6-map-box" aria-label="Carte territoriale" />
-            )}
-            <div className="v6-provenance-line">
-              Source : {activeUnit.provenance.source} · Mise à jour : {activeUnit.provenance.updatedAt}
+              <div className="v6-grid-2">
+                {directChildren.map((child) => {
+                  const childCfg = getResolvedPortalConfig(units, child.id);
+                  const childProjCount = projects.filter((p) =>
+                    matchesTerritoryScope(units, child.id, p.unitId, p.relatedUnitIds)
+                  ).length;
+                  return (
+                    <button
+                      key={child.id}
+                      type="button"
+                      className="v6-subcard"
+                      style={{
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        borderLeft: `4px solid ${childCfg.accentColor}`,
+                      }}
+                      onClick={() => onSelectUnit(child.id)}
+                    >
+                      <div className="v6-row-between">
+                        <strong>{child.name}</strong>
+                        <span className="v6-badge v6-badge-info">{child.levelLabel}</span>
+                      </div>
+                      <p className="v6-muted" style={{ fontSize: '0.82rem', margin: '6px 0' }}>
+                        {child.summary}
+                      </p>
+                      <div className="v6-meta-row" style={{ color: childCfg.accentColor, fontWeight: 600 }}>
+                        <span>Ouvrir la vitrine →</span>
+                        <span>• {childProjCount} projet(s)</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {addVillageOpen && (
+            <form className="v6-card" onSubmit={handleCreateSubdivision}>
+              <h3 className="v6-h3" style={{ marginBottom: 8 }}>
+                Créer un nouveau portail rattaché à {activeUnit.name}
+              </h3>
+              <div className="v6-grid-2">
+                <div>
+                  <label className="v6-label">Nom du village / canton / quartier *</label>
+                  <input
+                    className="v6-input"
+                    value={newLocName}
+                    onChange={(e) => setNewLocName(e.target.value)}
+                    placeholder="Ex. Danyi-N’Digbé ou Quartier Marché"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="v6-label">Type de subdivision</label>
+                  <select className="v6-input" value={newLocLevel} onChange={(e) => setNewLocLevel(e.target.value)}>
+                    <option value="Village">Village</option>
+                    <option value="Ville">Ville</option>
+                    <option value="Canton">Canton</option>
+                    <option value="Quartier">Quartier / Hameau</option>
+                  </select>
+                </div>
+              </div>
+              <label className="v6-label" style={{ marginTop: 8 }}>
+                Présentation rapide
+              </label>
+              <input
+                className="v6-input"
+                value={newLocSummary}
+                onChange={(e) => setNewLocSummary(e.target.value)}
+                placeholder="Activités locales, histoire, besoins prioritaires..."
+              />
+              <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                <button type="submit" className="v6-btn v6-btn-primary">
+                  Créer et ouvrir la vitrine
+                </button>
+                <button type="button" className="v6-btn v6-btn-ghost" onClick={() => setAddVillageOpen(false)}>
+                  Annuler
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="v6-grid-2">
+            <div className="v6-card">
+              <div className="v6-row-between" style={{ marginBottom: 8 }}>
+                <h3 className="v6-h3">Histoire, identité & repères</h3>
+                <StatusBadge status={activeUnit.provenance.status} />
+              </div>
+              <p className="v6-muted" style={{ fontSize: '0.86rem', lineHeight: 1.55 }}>
+                {resolved.history || activeUnit.summary}
+              </p>
+              {resolved.geographyAndClimate && (
+                <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 8 }}>
+                  <strong>Géographie & climat :</strong> {resolved.geographyAndClimate}
+                </p>
+              )}
+              <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 6 }}>
+                <strong>Langues :</strong> {resolved.languagesSpoken.join(', ')}
+              </p>
+              {resolved.featureFlags.family && (
+                <button
+                  type="button"
+                  className="v6-btn v6-btn-ghost"
+                  style={{ marginTop: 12 }}
+                  onClick={onOpenFamilySection}
+                >
+                  <TreePine size={15} /> Ouvrir NENYO FAMILY (Familles & origines)
+                </button>
+              )}
+            </div>
+
+            <div className="v6-card">
+              <div className="v6-row-between" style={{ marginBottom: 8 }}>
+                <h3 className="v6-h3">Carte interactive — {activeUnit.name}</h3>
+                <span className="v6-muted" style={{ fontSize: '0.75rem' }}>
+                  {activeUnit.lat.toFixed(4)}° N, {activeUnit.lng.toFixed(4)}° E
+                </span>
+              </div>
+              {liteMode ? (
+                <div className="v6-info-banner">
+                  Mode Faible Débit actif : carte Leaflet masquée pour économiser les données mobiles.
+                </div>
+              ) : (
+                <div ref={mapContainerRef} style={{ height: 240, borderRadius: 12, overflow: 'hidden' }} />
+              )}
             </div>
           </div>
+        </div>
+      )}
 
-          <div className="v6-card">
-            <h3>Repères territoriaux</h3>
-            <div className="v6-kv-list">
-              <div className="v6-kv">
-                <span>Niveau administratif</span>
-                <strong>{activeUnit.levelLabel}</strong>
-              </div>
-              <div className="v6-kv">
-                <span>Chef-lieu</span>
-                <strong>{activeUnit.chefLieu || 'Non renseigné'}</strong>
-              </div>
-              {activeUnit.population && (
-                <div className="v6-kv">
-                  <span>Population de référence</span>
-                  <strong>{activeUnit.population.toLocaleString('fr-FR')} hab.</strong>
-                </div>
-              )}
-              {activeUnit.areaKm2 && (
-                <div className="v6-kv">
-                  <span>Superficie indicative</span>
-                  <strong>{activeUnit.areaKm2} km²</strong>
-                </div>
-              )}
+      {/* ONGLET 2 : SUBDIVISIONS COMPLÈTES */}
+      {subTab === 'subdivisions' && (
+        <div className="v6-card">
+          <div className="v6-row-between" style={{ marginBottom: 12 }}>
+            <div>
+              <h3 className="v6-h3">Subdivisions rattachées à {activeUnit.name}</h3>
+              <p className="v6-muted" style={{ fontSize: '0.83rem' }}>
+                Cliquez sur une commune, un canton ou un village pour ouvrir son portail dédié.
+              </p>
             </div>
+            <button type="button" className="v6-btn v6-btn-primary" onClick={() => setAddVillageOpen(true)}>
+              <Plus size={14} /> Nouvelle localité
+            </button>
+          </div>
+          {directChildren.length === 0 ? (
+            <div className="v6-info-banner">
+              Vous êtes au niveau localité/village ({activeUnit.name}). Vous pouvez ajouter un quartier/hameau ou
+              remonter dans le fil d’Ariane ci-dessus.
+            </div>
+          ) : (
+            <div className="v6-grid-2">
+              {directChildren.map((child) => (
+                <div key={child.id} className="v6-subcard">
+                  <div className="v6-row-between">
+                    <strong>{child.name}</strong>
+                    <StatusBadge status={child.provenance.status} />
+                  </div>
+                  <p className="v6-muted" style={{ fontSize: '0.83rem', margin: '6px 0' }}>
+                    {child.summary}
+                  </p>
+                  <div className="v6-row-between" style={{ marginTop: 8 }}>
+                    <span className="v6-muted" style={{ fontSize: '0.75rem' }}>
+                      #/site/{child.slug}
+                    </span>
+                    <button type="button" className="v6-btn v6-btn-primary" onClick={() => onSelectUnit(child.id)}>
+                      Ouvrir la vitrine →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
-            {activeUnit.cantonsOrSubdivisions && (
-              <div style={{ marginTop: 16 }}>
-                <span className="v6-meta-label">Subdivisions rattachées</span>
-                <ul className="v6-clean-list">
-                  {activeUnit.cantonsOrSubdivisions.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {unitPlaces.length > 0 && (
-              <div style={{ marginTop: 16 }}>
-                <span className="v6-meta-label">Localités & sites communautaires</span>
-                <div className="v6-places-stack">
-                  {unitPlaces.map((p) => (
-                    <div key={p.id} className="v6-place-row">
-                      <div>
-                        <strong>{p.name}</strong>
-                        <p className="v6-muted">{p.description}</p>
-                      </div>
+      {/* ONGLET 3 : PROJETS & CROWDFUNDING DU TERRITOIRE / VILLAGE */}
+      {subTab === 'projects' && (
+        <div className="v6-card">
+          <div className="v6-row-between" style={{ marginBottom: 12 }}>
+            <div>
+              <h3 className="v6-h3">Projets & Crowdfunding — {activeUnit.name}</h3>
+              <p className="v6-muted" style={{ fontSize: '0.83rem' }}>
+                Affichage multi-territorial automatique : inclut les projets de {activeUnit.name} et de ses
+                subdivisions.
+              </p>
+            </div>
+            <button type="button" className="v6-btn v6-btn-primary" onClick={onOpenProjectSection}>
+              Contribuer / Proposer un projet →
+            </button>
+          </div>
+          {scopedProjects.length === 0 ? (
+            <div className="v6-info-banner">
+              Aucun projet n’est encore publié pour {activeUnit.name}. Utilisez l’onglet Projets pour lancer une
+              campagne villageoise.
+            </div>
+          ) : (
+            <div className="v6-grid-2">
+              {scopedProjects.map((p) => {
+                const pct = p.targetAmount > 0 ? Math.min(100, Math.round((p.mobilizedAmount / p.targetAmount) * 100)) : 0;
+                return (
+                  <div key={p.id} className="v6-subcard">
+                    <div className="v6-row-between">
+                      <span className="v6-kicker">{p.sector}</span>
                       <StatusBadge status={p.provenance.status} />
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {subTab === 'services' && (
-        <div className="v6-cards-grid">
-          {unitServices.length === 0 ? (
-            <div className="v6-card">
-              <p className="v6-muted">
-                L’annuaire des services publics de {activeUnit.name} sera publié dès la validation du référentiel avec les collectivités locales partenaires.
-              </p>
-            </div>
-          ) : (
-            unitServices.map((srv) => (
-              <div key={srv.id} className="v6-card">
-                <div className="v6-card-top">
-                  <span className="v6-eyebrow">{SERVICE_CAT_LABELS[srv.category] || srv.category}</span>
-                  <StatusBadge status={srv.provenance.status} title={srv.provenance.source} />
-                </div>
-                <h3>{srv.name}</h3>
-                <p className="v6-muted">{srv.locality}</p>
-                <div className="v6-provenance-line" style={{ marginTop: 8 }}>
-                  <Clock size={13} style={{ display: 'inline', marginRight: 5 }} />
-                  {srv.hours}
-                </div>
-                <div className="v6-sub-tags" style={{ marginTop: 10 }}>
-                  {srv.servicesOffered.map((item) => (
-                    <span key={item} className="v6-mini-tag">{item}</span>
-                  ))}
-                </div>
-                <p className="v6-muted" style={{ marginTop: 10, fontSize: '0.84rem' }}>
-                  {srv.contactNote}
-                </p>
-              </div>
-            ))
-          )}
-        </div>
-      )}
-
-      {subTab === 'infrastructures' && (
-        <div className="v6-cards-grid">
-          {unitInfras.length === 0 ? (
-            <div className="v6-card">
-              <p className="v6-muted">
-                Aucune infrastructure recensée sur {activeUnit.name} pour le moment. Les données sont publiées progressivement après collecte terrain.
-              </p>
-            </div>
-          ) : (
-            unitInfras.map((inf) => (
-              <div key={inf.id} className="v6-card">
-                <div className="v6-card-top">
-                  <span className="v6-qr-code">
-                    <QrCode size={14} /> {inf.qrCode}
-                  </span>
-                  <StatusBadge status={inf.provenance.status} title={inf.provenance.source} />
-                </div>
-                <h3>{inf.name}</h3>
-                <p className="v6-muted">{inf.locality}</p>
-                {inf.managerNote && (
-                  <p className="v6-muted" style={{ marginTop: 6, fontSize: '0.84rem' }}>
-                    {inf.managerNote}
-                  </p>
-                )}
-                <div className="v6-infra-foot">
-                  <span
-                    className={`pill ${
-                      inf.condition === 'operational'
-                        ? 'pill-green'
-                        : inf.condition === 'maintenance_needed'
-                        ? 'pill-amber'
-                        : 'pill-slate'
-                    }`}
-                  >
-                    {inf.condition === 'operational'
-                      ? 'Fonctionnel'
-                      : inf.condition === 'maintenance_needed'
-                      ? 'Entretien requis'
-                      : 'Hors service'}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => setSelectedPassport(inf)}
-                  >
-                    <QrCode size={14} /> Passeport QR
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      )}
-
-      {subTab === 'report' && (
-        <div className="v6-split-section">
-          <form className="v6-card v6-form" onSubmit={handleSubmitReport}>
-            <h3>Signaler un incident ou un besoin terrain</h3>
-            <p className="v6-muted">
-              Sauvegarde hors-ligne idempotente avec capture GPS réelle et empreinte photo <strong>SHA-256</strong>. Statut initial : <strong>Déclaré</strong>.
-            </p>
-
-            {reportAssetQr && (
-              <div className="v6-notice v6-notice-info">
-                <QrCode size={16} />
-                <span>Rattaché au Passeport Infrastructure : <strong>{reportAssetQr}</strong></span>
-              </div>
-            )}
-
-            <label className="v6-field">
-              <span>Localité / Village</span>
-              <input
-                type="text"
-                value={reportLocality}
-                onChange={(e) => setReportLocality(e.target.value)}
-                required
-              />
-            </label>
-
-            <label className="v6-field">
-              <span>Catégorie</span>
-              <select value={reportCategory} onChange={(e) => setReportCategory(e.target.value)}>
-                <option value="Eau / Forage">Eau / Forage</option>
-                <option value="Route / Piste rurale">Route / Piste rurale</option>
-                <option value="École / Éducation">École / Éducation</option>
-                <option value="Centre de santé">Centre de santé</option>
-                <option value="Électricité / Solaire">Électricité / Solaire</option>
-              </select>
-            </label>
-
-            <div className="v6-field">
-              <span>Position GPS & Photo terrain (optionnel · compressée 2G/3G)</span>
-              <div className="v6-btn-row">
-                <button type="button" className="btn-secondary" onClick={handleCaptureGps} disabled={gpsLoading}>
-                  <Crosshair size={14} /> {gpsLoading ? 'Localisation...' : 'Capturer ma position GPS'}
-                </button>
-                <label className="btn-secondary" style={{ cursor: 'pointer' }}>
-                  <Camera size={14} /> Joindre photo (SHA-256)
-                  <input type="file" accept="image/*" capture="environment" onChange={handlePhotoSelect} style={{ display: 'none' }} />
-                </label>
-              </div>
-              {reportGps && <div className="v6-provenance-line">GPS capturé : <strong>{reportGps}</strong></div>}
-              {photoHash && (
-                <div className="v6-provenance-line">
-                  Photo prête ({photoSizeKb} Ko) · SHA-256 : <code>{photoHash.slice(0, 24)}…</code>
-                </div>
-              )}
-            </div>
-
-            <label className="v6-field">
-              <span>Description précise</span>
-              <textarea
-                rows={3}
-                value={reportDesc}
-                onChange={(e) => setReportDesc(e.target.value)}
-                placeholder="Décrivez le problème observé et les repères utiles..."
-                required
-              />
-            </label>
-
-            <button type="submit" className="btn-primary">
-              <Send size={15} /> Enregistrer le signalement
-            </button>
-
-            {feedback && (
-              <div className="v6-notice v6-notice-ok">
-                <CheckCircle2 size={16} />
-                <span>{feedback}</span>
-              </div>
-            )}
-          </form>
-
-          <div className="v6-card">
-            <h3>Signalements enregistrés ({reports.length})</h3>
-            {reports.length === 0 ? (
-              <p className="v6-muted">Aucun signalement soumis sur cet appareil pour le moment.</p>
-            ) : (
-              <div className="v6-places-stack">
-                {reports.map((r) => (
-                  <div key={r.id} className="v6-place-row">
-                    <div>
-                      <strong>{r.category} · {r.locality}</strong>
-                      {r.assetQrCode && <div className="v6-qr-code" style={{ marginTop: 4 }}>{r.assetQrCode}</div>}
-                      <p className="v6-muted">{r.description}</p>
-                      {r.gpsCoords && <div className="v6-provenance-line">GPS : {r.gpsCoords}</div>}
-                      {r.sha256Hash && (
-                        <div className="v6-provenance-line">SHA-256 : <code>{r.sha256Hash.slice(0, 20)}…</code></div>
-                      )}
-                      <span className="v6-provenance-line">
-                        Sync : {r.syncStatus === 'synced' ? 'Synchronisé' : 'En file hors-ligne'}
-                      </span>
+                    <h4 style={{ margin: '6px 0 4px', fontSize: '1rem' }}>{p.title}</h4>
+                    <div className="v6-muted" style={{ fontSize: '0.8rem', marginBottom: 6 }}>
+                      <MapPin size={12} style={{ display: 'inline' }} /> {p.locality} · {p.carrier}
                     </div>
-                    <StatusBadge status={r.provenanceStatus} />
+                    <p className="v6-muted" style={{ fontSize: '0.83rem' }}>
+                      {p.summary}
+                    </p>
+                    <div style={{ marginTop: 10 }}>
+                      <div className="v6-row-between" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                        <span>Encaissé PSP : {p.mobilizedAmount.toLocaleString('fr-FR')} {p.currency}</span>
+                        <span>Objectif : {p.targetAmount.toLocaleString('fr-FR')} {p.currency} ({pct}%)</span>
+                      </div>
+                      <div style={{ height: 7, background: '#E2E8F0', borderRadius: 999, marginTop: 5, overflow: 'hidden' }}>
+                        <div style={{ width: `${pct}%`, height: '100%', background: resolved.accentColor }} />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="v6-btn v6-btn-ghost"
+                      style={{ marginTop: 10, width: '100%' }}
+                      onClick={onOpenProjectSection}
+                    >
+                      Voir les preuves, donateurs & contribuer →
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ONGLET 4 : ÉCONOMIE LOCALE DU TERRITOIRE */}
+      {subTab === 'economy' && (
+        <div className="v6-card">
+          <div className="v6-row-between" style={{ marginBottom: 12 }}>
+            <div>
+              <h3 className="v6-h3">Acteurs économiques & offres — {activeUnit.name}</h3>
+              <p className="v6-muted" style={{ fontSize: '0.83rem' }}>
+                Producteurs, artisans, prestataires et opportunités reliés à ce territoire.
+              </p>
+            </div>
+            <button type="button" className="v6-btn v6-btn-primary" onClick={onOpenEconomySection}>
+              Ouvrir les 10 Marchés →
+            </button>
+          </div>
+          {scopedListings.length === 0 ? (
+            <div className="v6-info-banner">Aucune offre publiée pour ce périmètre pour le moment.</div>
+          ) : (
+            <div className="v6-grid-2">
+              {scopedListings.map((l) => (
+                <div key={l.id} className="v6-subcard">
+                  <div className="v6-row-between">
+                    <span className="v6-badge v6-badge-info">{l.category}</span>
+                    <strong>{l.priceLabel}</strong>
+                  </div>
+                  <h4 style={{ margin: '6px 0 4px' }}>{l.title}</h4>
+                  <div className="v6-muted" style={{ fontSize: '0.8rem' }}>
+                    {l.providerName} · {l.locality}
+                  </div>
+                  <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 6 }}>
+                    {l.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ONGLET 5 : INFRASTRUCTURES & PASSEPORTS QR */}
+      {subTab === 'infrastructures' && (
+        <div className="v6-card">
+          <h3 className="v6-h3" style={{ marginBottom: 12 }}>
+            Inventaire des infrastructures & Passeports QR — {activeUnit.name}
+          </h3>
+          {scopedAssets.length === 0 ? (
+            <div className="v6-info-banner">Aucune infrastructure référencée sur ce sous-territoire.</div>
+          ) : (
+            <div className="v6-grid-2">
+              {scopedAssets.map((a) => (
+                <div key={a.id} className="v6-subcard">
+                  <div className="v6-row-between">
+                    <strong>{a.name}</strong>
+                    <StatusBadge status={a.provenance.status} />
+                  </div>
+                  <div className="v6-meta-row" style={{ marginTop: 4 }}>
+                    <span>{a.locality}</span>
+                    <span>• QR : {a.qrCode}</span>
+                  </div>
+                  <div className="v6-row-between" style={{ marginTop: 10 }}>
+                    <span
+                      className={`v6-badge ${
+                        a.condition === 'operational' ? 'v6-badge-ok' : 'v6-badge-warn'
+                      }`}
+                    >
+                      {a.condition === 'operational' ? 'Opérationnel' : 'Maintenance requise'}
+                    </span>
+                    <button
+                      type="button"
+                      className="v6-btn v6-btn-ghost"
+                      onClick={() => setQrModalAssetId(a.id)}
+                    >
+                      <QrCode size={14} /> Passeport QR
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ONGLET 6 : SERVICES PUBLICS */}
+      {subTab === 'services' && (
+        <div className="v6-card">
+          <h3 className="v6-h3" style={{ marginBottom: 12 }}>
+            Services publics & établissements — {activeUnit.name}
+          </h3>
+          {scopedServices.length === 0 ? (
+            <div className="v6-info-banner">Aucun service public référencé directement dans ce village (consultez la commune).</div>
+          ) : (
+            <div className="v6-grid-2">
+              {scopedServices.map((s) => (
+                <div key={s.id} className="v6-subcard">
+                  <div className="v6-row-between">
+                    <strong>
+                      <Building2 size={14} style={{ display: 'inline' }} /> {s.name}
+                    </strong>
+                    <StatusBadge status={s.provenance.status} />
+                  </div>
+                  <div className="v6-muted" style={{ fontSize: '0.8rem', marginTop: 4 }}>
+                    {s.locality} · {s.hours}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+                    {s.servicesOffered.map((srv) => (
+                      <span key={srv} className="v6-badge v6-badge-neutral">
+                        {srv}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ONGLET 7 : MÉDIAS, ÉVÉNEMENTS & RESSOURCES TERRITORIALES (TRANSVERSAL) */}
+      {subTab === 'transversal' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {resolved.featureFlags.events && (
+            <div className="v6-card">
+              <h3 className="v6-h3" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                <Calendar size={15} /> NENYO EVENTS — Agenda communautaire ({scopedEvents.length})
+              </h3>
+              <div className="v6-grid-2">
+                {scopedEvents.map((ev) => (
+                  <div key={ev.id} className="v6-subcard">
+                    <div className="v6-row-between">
+                      <strong>{ev.title}</strong>
+                      <span className="v6-badge v6-badge-info">{ev.category}</span>
+                    </div>
+                    <div className="v6-muted" style={{ fontSize: '0.8rem', marginTop: 4 }}>
+                      {ev.dateLabel} · {ev.location}
+                    </div>
+                    <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 6 }}>
+                      {ev.summary}
+                    </p>
+                    <div className="v6-row-between" style={{ marginTop: 8 }}>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>{ev.attendeesCount} inscrit(s)</span>
+                      <button type="button" className="v6-btn v6-btn-ghost" onClick={() => onRsvpEvent(ev.id)}>
+                        Je participe
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
+              <form
+                style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newEvtTitle.trim()) return;
+                  onAddEvent({
+                    id: `evt-${Date.now().toString(36)}`,
+                    unitId: activeUnit.id,
+                    title: newEvtTitle.trim(),
+                    category: 'reunion',
+                    dateLabel: newEvtDate.trim() || 'À confirmer',
+                    location: activeUnit.name,
+                    organizer: session.fullName,
+                    summary: `Événement publié sur la vitrine de ${activeUnit.name}.`,
+                    attendeesCount: 1,
+                    provenanceStatus: 'declared',
+                  });
+                  setNewEvtTitle('');
+                  setNewEvtDate('');
+                }}
+              >
+                <input
+                  className="v6-input"
+                  style={{ flex: 2, minWidth: 180 }}
+                  value={newEvtTitle}
+                  onChange={(e) => setNewEvtTitle(e.target.value)}
+                  placeholder="Publier un événement local..."
+                />
+                <input
+                  className="v6-input"
+                  style={{ flex: 1, minWidth: 130 }}
+                  value={newEvtDate}
+                  onChange={(e) => setNewEvtDate(e.target.value)}
+                  placeholder="Date / heure"
+                />
+                <button type="submit" className="v6-btn v6-btn-primary">
+                  Publier
+                </button>
+              </form>
+            </div>
+          )}
+
+          {resolved.featureFlags.media && (
+            <div className="v6-card">
+              <h3 className="v6-h3" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                <Radio size={15} /> NENYO MEDIA — WebRadio, actualités & archives ({scopedMedia.length})
+              </h3>
+              <div className="v6-grid-2">
+                {scopedMedia.map((m) => (
+                  <div key={m.id} className="v6-subcard">
+                    <div className="v6-row-between">
+                      <span className="v6-badge v6-badge-info">{m.mediaType.toUpperCase()}</span>
+                      <span className="v6-badge v6-badge-neutral">{m.editorialSource}</span>
+                    </div>
+                    <h4 style={{ margin: '6px 0 4px' }}>{m.title}</h4>
+                    <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
+                      {m.authorOrStation} · {m.durationOrReadTime}
+                    </div>
+                    <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 6 }}>
+                      {m.summary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <form
+                style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newMediaTitle.trim()) return;
+                  onAddMedia({
+                    id: `med-${Date.now().toString(36)}`,
+                    unitId: activeUnit.id,
+                    title: newMediaTitle.trim(),
+                    mediaType: 'article',
+                    editorialSource: 'communautaire',
+                    authorOrStation: session.fullName,
+                    publishedAt: new Date().toISOString().slice(0, 10),
+                    durationOrReadTime: 'Contribution locale',
+                    summary: newMediaSummary.trim() || `Publication communautaire sur ${activeUnit.name}.`,
+                  });
+                  setNewMediaTitle('');
+                  setNewMediaSummary('');
+                }}
+              >
+                <input
+                  className="v6-input"
+                  style={{ flex: 1, minWidth: 180 }}
+                  value={newMediaTitle}
+                  onChange={(e) => setNewMediaTitle(e.target.value)}
+                  placeholder="Titre d’une actualité / archive locale..."
+                />
+                <input
+                  className="v6-input"
+                  style={{ flex: 2, minWidth: 200 }}
+                  value={newMediaSummary}
+                  onChange={(e) => setNewMediaSummary(e.target.value)}
+                  placeholder="Résumé court..."
+                />
+                <button type="submit" className="v6-btn v6-btn-primary">
+                  Publier
+                </button>
+              </form>
+            </div>
+          )}
+
+          {resolved.featureFlags.resources && (
+            <div className="v6-card">
+              <h3 className="v6-h3" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                <Sprout size={15} /> NENYO RESOURCES — Ressources naturelles & patrimoine ({scopedResources.length})
+              </h3>
+              <div className="v6-grid-2">
+                {scopedResources.map((r) => (
+                  <div key={r.id} className="v6-subcard">
+                    <div className="v6-row-between">
+                      <strong>{r.name}</strong>
+                      <StatusBadge status={r.provenance.status} />
+                    </div>
+                    <div className="v6-muted" style={{ fontSize: '0.8rem', marginTop: 4 }}>
+                      {r.locality} · {r.resourceType}
+                    </div>
+                    <p className="v6-muted" style={{ fontSize: '0.83rem', marginTop: 6 }}>
+                      {r.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {/* MODAL PASSEPORT INFRASTRUCTURE QR */}
-      {selectedPassport && (
-        <div className="v6-modal-backdrop" role="dialog" aria-modal="true" aria-label="Passeport Infrastructure QR">
-          <div className="v6-modal">
-            <div className="v6-card-top">
-              <span className="v6-eyebrow">Passeport Infrastructure NENYO</span>
-              <button
-                type="button"
-                className="v6-icon-close"
-                onClick={() => setSelectedPassport(null)}
-                aria-label="Fermer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <h3 style={{ marginTop: 8 }}>{selectedPassport.name}</h3>
-            <p className="v6-muted">{selectedPassport.locality}</p>
-
-            <div className="v6-passport-box">
-              <QrPassportSvg code={selectedPassport.qrCode} size={124} />
-              <div className="v6-kv-list" style={{ flex: 1, minWidth: 0 }}>
-                <div className="v6-kv">
-                  <span>Identifiant QR</span>
-                  <strong>{selectedPassport.qrCode}</strong>
-                </div>
-                <div className="v6-kv">
-                  <span>GPS</span>
-                  <strong>{selectedPassport.lat.toFixed(4)}° N, {selectedPassport.lng.toFixed(4)}° E</strong>
-                </div>
-                <div className="v6-kv">
-                  <span>Dernier relevé</span>
-                  <strong>{selectedPassport.lastInspection}</strong>
-                </div>
-                <div className="v6-kv">
-                  <span>Statut</span>
-                  <StatusBadge status={selectedPassport.provenance.status} />
-                </div>
+      {/* ONGLET 8 : SIGNALEMENT CITOYEN AVANCÉ (GPS + SHA-256 + ANONYMAT + URGENCE) */}
+      {subTab === 'report' && (
+        <div className="v6-card">
+          <h3 className="v6-h3" style={{ marginBottom: 6 }}>
+            Signalement citoyen géolocalisé — {activeUnit.name}
+          </h3>
+          <p className="v6-muted" style={{ fontSize: '0.84rem', marginBottom: 12 }}>
+            Preuve photo compressée 2G/3G avec empreinte cryptographique SHA-256, coordonnées GPS, suivi par code UUID
+            et anonymat optionnel.
+          </p>
+          <form onSubmit={handleSubmitReport} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="v6-grid-2">
+              <div>
+                <label className="v6-label">Catégorie</label>
+                <select className="v6-input" value={reportCategory} onChange={(e) => setReportCategory(e.target.value)}>
+                  <option>Point d’eau / Forage</option>
+                  <option>Route / Piste dégradée</option>
+                  <option>École / Centre de santé</option>
+                  <option>Éclairage public / Énergie</option>
+                  <option>Insalubrité / Inondation</option>
+                  <option>Alerte sécurité / Incident grave</option>
+                </select>
+              </div>
+              <div>
+                <label className="v6-label">Localité précise</label>
+                <input
+                  className="v6-input"
+                  value={reportLocality}
+                  onChange={(e) => setReportLocality(e.target.value)}
+                />
               </div>
             </div>
-
-            {selectedPassport.managerNote && (
-              <p className="v6-muted" style={{ marginTop: 12 }}>
-                {selectedPassport.managerNote}
-              </p>
-            )}
-            <p className="v6-provenance-line" style={{ marginTop: 8 }}>
-              Source : {selectedPassport.provenance.source}
-            </p>
-
-            <div className="v6-btn-row" style={{ marginTop: 16 }}>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => handleReportFromAsset(selectedPassport)}
-              >
-                <AlertTriangle size={15} /> Signaler une panne sur cet équipement
-              </button>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
+                <input type="checkbox" checked={reportUrgent} onChange={(e) => setReportUrgent(e.target.checked)} />
+                <AlertTriangle size={14} color="#DC2626" /> Signalement prioritaire / urgence
+              </label>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
+                <input type="checkbox" checked={reportAnonymous} onChange={(e) => setReportAnonymous(e.target.checked)} />
+                Signalement anonyme (suivi par code UUID uniquement)
+              </label>
             </div>
+            <textarea
+              className="v6-input"
+              rows={3}
+              value={reportDescription}
+              onChange={(e) => setReportDescription(e.target.value)}
+              placeholder="Décrivez précisément le constat terrain..."
+              required
+            />
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button type="button" className="v6-btn v6-btn-ghost" onClick={handleCaptureGps}>
+                <MapPin size={14} /> Capturer GPS
+              </button>
+              <label className="v6-btn v6-btn-ghost" style={{ cursor: 'pointer' }}>
+                <Camera size={14} /> Photo + SHA-256
+                <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleEvidencePhoto} />
+              </label>
+              <input
+                className="v6-input"
+                style={{ maxWidth: 220 }}
+                value={reportAssetQr}
+                onChange={(e) => setReportAssetQr(e.target.value)}
+                placeholder="Code QR équipement (optionnel)"
+              />
+            </div>
+            {(gpsStatus || reportGps || reportPhotoInfo) && (
+              <div className="v6-info-banner">
+                {reportGps && <span>GPS : {reportGps} </span>}
+                {gpsStatus && !reportGps && <span>{gpsStatus} </span>}
+                {reportPhotoInfo && <span>· {reportPhotoInfo}</span>}
+              </div>
+            )}
+            <button type="submit" className="v6-btn v6-btn-primary">
+              Enregistrer le signalement
+            </button>
+          </form>
+          {reportFeedback && (
+            <div className="v6-info-banner" style={{ marginTop: 10 }}>
+              <CheckCircle2 size={15} /> {reportFeedback}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODALE PASSEPORT QR */}
+      {qrAsset && (
+        <div className="v6-modal-backdrop" onClick={() => setQrModalAssetId(null)}>
+          <div className="v6-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 380, textAlign: 'center' }}>
+            <h3 className="v6-h3">{qrAsset.name}</h3>
+            <p className="v6-muted" style={{ fontSize: '0.82rem', margin: '4px 0 12px' }}>
+              Passeport Infrastructure NENYO · {qrAsset.locality}
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0' }}>
+              <QrPassportSvg code={qrAsset.qrCode} size={172} />
+            </div>
+            <div style={{ fontWeight: 700, fontFamily: 'monospace', marginBottom: 12 }}>{qrAsset.qrCode}</div>
+            <button type="button" className="v6-btn v6-btn-primary" onClick={() => setQrModalAssetId(null)}>
+              Fermer
+            </button>
           </div>
         </div>
       )}
