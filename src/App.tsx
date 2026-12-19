@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Compass,
@@ -112,15 +112,117 @@ export function App() {
     document.documentElement.dir = meta?.dir || 'ltr';
   }, [lang]);
 
-  // Synchronisation URL unique par portail territorial (#/site/tg/danyi/...)
-  useEffect(() => {
-    if (section === 'territories') {
-      const targetHash = `#/site/${activeUnit.slug}`;
-      if (window.location.hash !== targetHash) {
-        window.history.replaceState(null, '', targetHash);
+  const isPoppingRef = useRef<boolean>(false);
+
+  const buildHashForState = useCallback(
+    (sec: AppSection, unitId: string) => {
+      if (sec === 'territories') {
+        const u = units.find((x) => x.id === unitId) || units[0];
+        return `#/site/${u.slug}`;
       }
+      return `#/${sec}`;
+    },
+    [units]
+  );
+
+  const pushNavState = useCallback(
+    (
+      nextSection: AppSection,
+      nextUnitId: string,
+      nextSubTab?: string,
+      nextAccountTab?: string,
+      nextEconCat?: ListingCategory | 'all'
+    ) => {
+      const stateObj = {
+        section: nextSection,
+        unitId: nextUnitId,
+        territorySubTab: nextSubTab ?? territorySubTab,
+        accountSubTab: nextAccountTab ?? accountSubTab,
+        economyCategory: nextEconCat ?? economyCategory,
+      };
+      const targetHash = buildHashForState(nextSection, nextUnitId);
+      if (!isPoppingRef.current) {
+        window.history.pushState(stateObj, '', targetHash);
+      }
+    },
+    [buildHashForState, territorySubTab, accountSubTab, economyCategory]
+  );
+
+  // Initialiser l'état racine dans l'historique navigateur pour le bouton Retour Android
+  useEffect(() => {
+    const hash = window.location.hash || '#/home';
+    let initialSec: AppSection = 'home';
+    let initialUnit = activeUnitId;
+    if (hash.startsWith('#/site/')) {
+      const slug = hash.replace(/^#\/site\//, '').trim();
+      const found = units.find((u) => u.slug === slug);
+      if (found) {
+        initialUnit = found.id;
+        initialSec = 'territories';
+        setActiveUnitId(found.id);
+        setSection('territories');
+      }
+    } else if (hash === '#/economy' || hash === '#/projects' || hash === '#/account' || hash === '#/governance') {
+      initialSec = hash.slice(2) as AppSection;
+      setSection(initialSec);
     }
-  }, [section, activeUnit.slug]);
+    window.history.replaceState(
+      {
+        section: initialSec,
+        unitId: initialUnit,
+        territorySubTab: 'overview',
+        accountSubTab: 'account',
+        economyCategory: 'all',
+      },
+      '',
+      buildHashForState(initialSec, initialUnit)
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Écouter le bouton Retour du téléphone (popstate) sans jamais quitter le site prématurément
+  useEffect(() => {
+    const onPopState = (ev: PopStateEvent) => {
+      if (pickerOpen) {
+        setPickerOpen(false);
+        return;
+      }
+      isPoppingRef.current = true;
+      const st = ev.state as {
+        section?: AppSection;
+        unitId?: string;
+        territorySubTab?: string;
+        accountSubTab?: string;
+        economyCategory?: ListingCategory | 'all';
+      } | null;
+
+      if (st && st.section) {
+        setSection(st.section);
+        if (st.unitId) setActiveUnitId(st.unitId);
+        if (st.territorySubTab) setTerritorySubTab(st.territorySubTab);
+        if (st.accountSubTab) setAccountSubTab(st.accountSubTab);
+        if (st.economyCategory) setEconomyCategory(st.economyCategory);
+      } else {
+        const hash = window.location.hash || '#/home';
+        if (hash.startsWith('#/site/')) {
+          const slug = hash.replace(/^#\/site\//, '').trim();
+          const found = units.find((u) => u.slug === slug);
+          if (found) setActiveUnitId(found.id);
+          setSection('territories');
+        } else if (hash === '#/economy' || hash === '#/projects' || hash === '#/account' || hash === '#/governance') {
+          setSection(hash.slice(2) as AppSection);
+        } else {
+          setSection('home');
+        }
+      }
+      setTimeout(() => {
+        isPoppingRef.current = false;
+      }, 0);
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [pickerOpen, units]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -137,10 +239,16 @@ export function App() {
   }, [cloud.configured]);
 
   const handleNavigate = (target: AppSection, subTab?: string) => {
+    const nextTerrTab = target === 'territories' ? subTab || 'overview' : territorySubTab;
+    const nextEconCat: ListingCategory | 'all' =
+      target === 'economy' ? (subTab === 'jobs' ? 'job' : 'all') : economyCategory;
+    const nextAccTab = target === 'account' ? subTab || 'account' : accountSubTab;
+
     setSection(target);
-    if (target === 'territories') setTerritorySubTab(subTab || 'overview');
-    if (target === 'economy') setEconomyCategory(subTab === 'jobs' ? 'job' : 'all');
-    if (target === 'account') setAccountSubTab(subTab || 'account');
+    if (target === 'territories') setTerritorySubTab(nextTerrTab);
+    if (target === 'economy') setEconomyCategory(nextEconCat);
+    if (target === 'account') setAccountSubTab(nextAccTab);
+    pushNavState(target, activeUnitId, nextTerrTab, nextAccTab, nextEconCat);
   };
 
   const handleSelectUnitAndOpenPortal = (unitId: string) => {
@@ -148,6 +256,23 @@ export function App() {
     setSection('territories');
     setTerritorySubTab('overview');
     setPickerOpen(false);
+    pushNavState('territories', unitId, 'overview', accountSubTab, economyCategory);
+  };
+
+  const handleOpenPicker = () => {
+    setPickerOpen(true);
+    window.history.pushState(
+      {
+        section,
+        unitId: activeUnitId,
+        territorySubTab,
+        accountSubTab,
+        economyCategory,
+        modal: 'picker',
+      },
+      '',
+      window.location.hash || '#/home'
+    );
   };
 
   const handleUpdatePortalConfig = (unitId: string, patch: TerritorialPortalConfig) => {
@@ -284,7 +409,7 @@ export function App() {
         <div className="v6-container v6-header-inner">
           <button
             type="button"
-            onClick={() => setSection('home')}
+            onClick={() => handleNavigate('home')}
             style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
             aria-label="Retour à l'accueil NENYO"
           >
@@ -314,7 +439,7 @@ export function App() {
             <button
               type="button"
               className="v6-territory-pill"
-              onClick={() => setPickerOpen(true)}
+              onClick={handleOpenPicker}
               title="Changer de territoire (Préfecture, Commune, Canton, Village ou Pays)"
             >
               <MapPin size={14} /> {shortUnitLabel}
@@ -337,6 +462,7 @@ export function App() {
           {section === 'home' && (
             <HomePortalView
               lang={lang}
+              units={units}
               activeUnit={activeUnit}
               liteMode={liteMode}
               searchQuery={searchQuery}
@@ -345,7 +471,7 @@ export function App() {
               onSearchChange={setSearchQuery}
               onNavigate={handleNavigate}
               onSelectUnit={handleSelectUnitAndOpenPortal}
-              onOpenTerritoryPicker={() => setPickerOpen(true)}
+              onOpenTerritoryPicker={handleOpenPicker}
             />
           )}
 
@@ -353,10 +479,9 @@ export function App() {
             <TerritoryExplorerView
               units={units}
               activeUnit={activeUnit}
-              onSelectUnit={(id) => {
-                setActiveUnitId(id);
-                setTerritorySubTab('overview');
-              }}
+              onSelectUnit={handleSelectUnitAndOpenPortal}
+              onOpenTerritoryPicker={handleOpenPicker}
+              onBackToHome={() => handleNavigate('home')}
               onUpdatePortalConfig={handleUpdatePortalConfig}
               onAddSubdivision={(u) => setUnits((prev) => [...prev, u])}
               projects={projects}
@@ -376,8 +501,8 @@ export function App() {
               session={session}
               reports={reports}
               onReportCreated={(rep) => setReports((prev) => [rep, ...prev])}
-              onOpenProjectSection={() => setSection('projects')}
-              onOpenEconomySection={() => setSection('economy')}
+              onOpenProjectSection={() => handleNavigate('projects')}
+              onOpenEconomySection={() => handleNavigate('economy')}
               onOpenFamilySection={() => handleNavigate('account', 'family')}
             />
           )}
@@ -455,21 +580,21 @@ export function App() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: '0.82rem' }}>
-            <button type="button" className="v6-link-btn" onClick={() => setSection('territories')}>
+            <button type="button" className="v6-link-btn" onClick={() => handleNavigate('territories')}>
               Portails territoriaux
             </button>
             <button type="button" className="v6-link-btn" onClick={() => handleNavigate('account', 'family')}>
               NENYO Family
             </button>
-            <button type="button" className="v6-link-btn" onClick={() => setSection('economy')}>
+            <button type="button" className="v6-link-btn" onClick={() => handleNavigate('economy')}>
               10 Marchés
             </button>
-            <button type="button" className="v6-link-btn" onClick={() => setSection('governance')}>
+            <button type="button" className="v6-link-btn" onClick={() => handleNavigate('governance')}>
               Observatoire
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 6.4 (12 langues)
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 6.4.2 (12 langues)
           </div>
         </div>
       </footer>

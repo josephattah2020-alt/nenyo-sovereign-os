@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   AlertTriangle,
+  ArrowLeft,
   Building2,
   Calendar,
   Camera,
@@ -55,6 +56,8 @@ interface TerritoryExplorerViewProps {
   units: AdministrativeUnit[];
   activeUnit: AdministrativeUnit;
   onSelectUnit: (unitId: string) => void;
+  onOpenTerritoryPicker?: () => void;
+  onBackToHome?: () => void;
   onUpdatePortalConfig: (unitId: string, patch: TerritorialPortalConfig) => void;
   onAddSubdivision: (unit: AdministrativeUnit) => void;
   projects: ProjectRecord[];
@@ -93,6 +96,8 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
   units,
   activeUnit,
   onSelectUnit,
+  onOpenTerritoryPicker,
+  onBackToHome,
   onUpdatePortalConfig,
   onAddSubdivision,
   projects,
@@ -396,8 +401,37 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* FIL D'ARIANE HIÉRARCHIQUE INTERACTIF */}
-      <div className="v6-card" style={{ padding: '10px 14px' }}>
+      {/* BARRE DE RETOUR + SÉLECTEUR RAPIDE 4 NIVEAUX + FIL D'ARIANE */}
+      <div className="v6-card" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="v6-row-between">
+          <button
+            type="button"
+            className="v6-btn v6-btn-ghost"
+            style={{ padding: '6px 11px', fontSize: '0.8rem' }}
+            onClick={() => {
+              if (ancestors.length > 1) {
+                onSelectUnit(ancestors[ancestors.length - 2].id);
+              } else if (onBackToHome) {
+                onBackToHome();
+              } else {
+                window.history.back();
+              }
+            }}
+          >
+            <ArrowLeft size={14} />
+            {ancestors.length > 1 ? `Retour : ${ancestors[ancestors.length - 2].name}` : 'Retour Accueil'}
+          </button>
+          {onOpenTerritoryPicker && (
+            <button
+              type="button"
+              className="v6-btn v6-btn-primary"
+              style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+              onClick={onOpenTerritoryPicker}
+            >
+              <Layers size={14} /> Tous les portails (4 niveaux)
+            </button>
+          )}
+        </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', fontSize: '0.82rem' }}>
           <span className="v6-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <Globe size={13} /> Afrique · {activeUnit.countryIso2}

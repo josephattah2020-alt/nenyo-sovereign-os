@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
@@ -26,6 +26,7 @@ import { StatusBadge } from './StatusBadge';
 
 interface Props {
   lang: AppLang;
+  units: AdministrativeUnit[];
   activeUnit: AdministrativeUnit;
   liteMode: boolean;
   searchQuery: string;
@@ -39,6 +40,7 @@ interface Props {
 
 export const HomePortalView: React.FC<Props> = ({
   lang,
+  units,
   activeUnit,
   liteMode,
   searchQuery,
@@ -86,7 +88,20 @@ export const HomePortalView: React.FC<Props> = ({
   }, [q, projects, listings]);
 
   const featuredProject = projects[0];
-  const danyiCommunes = ADMINISTRATIVE_UNITS.filter((u) => u.parentId === 'tg-danyi');
+  const [portalLevelTab, setPortalLevelTab] = useState<'prefecture' | 'commune' | 'canton' | 'village'>('commune');
+  const danyiUnits = useMemo(
+    () => units.filter((u) => u.countryIso2 === 'TG'),
+    [units]
+  );
+  const danyiByLevel = useMemo(
+    () => ({
+      prefecture: danyiUnits.filter((u) => u.levelCode === 'prefecture'),
+      commune: danyiUnits.filter((u) => u.levelCode === 'commune'),
+      canton: danyiUnits.filter((u) => u.levelCode === 'canton'),
+      village: danyiUnits.filter((u) => u.levelCode === 'village'),
+    }),
+    [danyiUnits]
+  );
 
   const quickActions: Array<{
     title: string;
@@ -240,10 +255,7 @@ export const HomePortalView: React.FC<Props> = ({
                   key={u.id}
                   type="button"
                   className="v6-result-item"
-                  onClick={() => {
-                    onSelectUnit(u.id);
-                    onNavigate('territories', 'overview');
-                  }}
+                  onClick={() => onSelectUnit(u.id)}
                 >
                   <span className="v6-result-kind">Territoire</span>
                   <strong>{u.name}</strong>
@@ -328,40 +340,60 @@ export const HomePortalView: React.FC<Props> = ({
       <section className="v6-split-section">
         <div className="v6-card">
           <div className="v6-card-top">
-            <span className="v6-eyebrow">Territoire Pilote · Togo</span>
+            <span className="v6-eyebrow">Portails Officiels · Préfecture de Danyi (4 niveaux)</span>
             <StatusBadge status={activeUnit.provenance.status} title={activeUnit.provenance.source} />
           </div>
-          <h3>Préfecture de Danyi</h3>
-          <p className="v6-muted">
-            Chef-lieu : <strong>Danyi-Apéyémé</strong> · 2 communes, 6 cantons et plus de 49 villages au cœur de la Région des Plateaux.
+          <h3>Accès direct à chaque vitrine territoriale</h3>
+          <p className="v6-muted" style={{ marginTop: 4 }}>
+            Chaque Préfecture, Commune, Canton et Ville / Village possède son propre portail personnalisé, ses projets crowdfunding et ses modules locaux.
           </p>
 
-          <div className="v6-communes-list">
-            {danyiCommunes.map((commune) => (
-              <div key={commune.id} className="v6-commune-row">
-                <div>
-                  <strong>{commune.name}</strong>
-                  <div className="v6-muted">Chef-lieu : {commune.chefLieu}</div>
-                  {commune.cantonsOrSubdivisions && (
-                    <div className="v6-sub-tags">
-                      {commune.cantonsOrSubdivisions.map((c) => (
-                        <span key={c} className="v6-mini-tag">{c}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="btn-link"
-                  onClick={() => {
-                    onSelectUnit(commune.id);
-                    onNavigate('territories', 'overview');
-                  }}
-                >
-                  Ouvrir <ArrowRight size={14} />
-                </button>
-              </div>
+          <div className="v6-portal-levels-bar" role="tablist" aria-label="Niveaux territoriaux de Danyi">
+            {[
+              { id: 'prefecture', label: `Préfecture (${danyiByLevel.prefecture.length})` },
+              { id: 'commune', label: `Communes (${danyiByLevel.commune.length})` },
+              { id: 'canton', label: `Cantons (${danyiByLevel.canton.length})` },
+              { id: 'village', label: `Villes & Villages (${danyiByLevel.village.length})` },
+            ].map((lvl) => (
+              <button
+                key={lvl.id}
+                type="button"
+                className={`v6-pill-btn ${portalLevelTab === lvl.id ? 'active' : ''}`}
+                onClick={() => setPortalLevelTab(lvl.id as 'prefecture' | 'commune' | 'canton' | 'village')}
+              >
+                {lvl.label}
+              </button>
             ))}
+          </div>
+
+          <div className="v6-grid-2">
+            {danyiByLevel[portalLevelTab].map((u) => {
+              const accent = u.portalConfig?.accentColor || '#5B2D8E';
+              const parentUnit = u.parentId ? units.find((p) => p.id === u.parentId) : null;
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  className="v6-portal-card"
+                  style={{ borderLeftColor: accent }}
+                  onClick={() => onSelectUnit(u.id)}
+                >
+                  <div className="v6-row-between">
+                    <strong style={{ fontSize: '0.95rem' }}>{u.name}</strong>
+                    <span className="v6-badge v6-badge-neutral">{u.levelLabel}</span>
+                  </div>
+                  <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
+                    {u.chefLieu ? `Chef-lieu : ${u.chefLieu}` : parentUnit ? `Rattaché à : ${parentUnit.name}` : 'Territoire pilote'}
+                  </div>
+                  <p className="v6-muted" style={{ fontSize: '0.79rem', lineHeight: 1.4 }}>
+                    {u.summary.slice(0, 105)}{u.summary.length > 105 ? '…' : ''}
+                  </p>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: accent, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    Ouvrir le portail <ArrowRight size={13} />
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -420,10 +452,7 @@ export const HomePortalView: React.FC<Props> = ({
               key={country.iso2}
               type="button"
               className="v6-country-card v6-country-btn"
-              onClick={() => {
-                onSelectUnit(country.pilotUnitId);
-                onNavigate('territories', 'overview');
-              }}
+              onClick={() => onSelectUnit(country.pilotUnitId)}
             >
               <div className="v6-country-top">
                 <span className="v6-country-name">
