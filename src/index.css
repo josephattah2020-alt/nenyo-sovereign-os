@@ -7823,3 +7823,22 @@ button.v6-subcard:hover {
   color: #00966E;
   font-weight: 600;
 }
+
+/* ==================== NENYO V23.0 : SOURCE DE DONNÉES EXPLICITE ==================== */
+.v23-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(91, 45, 142, 0.2);
+  background: #f5f2fa;
+  color: #5B2D8E;
+}
+.v23-source-badge[data-source="supabase"] {
+  background: rgba(0, 150, 110, 0.12);
+  border-color: rgba(0, 150, 110, 0.35);
+  color: #007556;
+}

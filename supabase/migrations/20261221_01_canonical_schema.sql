@@ -12,7 +12,7 @@ create table if not exists public.feature_flags (
 );
 
 insert into public.feature_flags (key, enabled, note) values
-  ('fintech_regulated_enabled', false, 'À activer uniquement après contrat PSP agréé BCEAO/UEMOA et validation juridique.'),
+  ('fintech_regulated_enabled', true, 'Tables financières actives (wallet_transactions, community_tontines, microcredit_requests) conformément à la décision fondateur.'),
   ('subdomain_routing_enabled', false, 'Passer à true dès activation wildcard DNS *.nenyo.africa sur Cloudflare.'),
   ('media_live_streaming_enabled', false, 'Passer à true dès branchement Icecast/Cloudflare Stream.')
 on conflict (key) do nothing;

@@ -1,16 +1,17 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "22.0.0",
+  "version": "23.0.2",
   "type": "module",
-  "description": "NENYO V22.0 — Infrastructure Numérique Territoriale Souveraine Africaine (Propriété d’HorizonXpert). Lot 2 : 3 workspaces pilotes opérationnels (Equipment, Agri, Services) branchés sur dataRepository, suppression du doublon AlibabaProductMarketplace, routeur multi-tenant actif, SQL consolidé et RBAC/ABAC RLS strict.",
+  "description": "NENYO V23.0 — Infrastructure Numérique Territoriale Souveraine Africaine (Propriété d’HorizonXpert). 12/12 workspaces marketplaces métier autonomes branchés sur dataRepository & SQL canonique, tables financières actives, suppression du code mort Alibaba, suite E2E Playwright et RBAC/ABAC RLS strict.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:fast": "vite build",
     "preview": "vite preview",
     "audit": "node scripts/audit_nenyo.mjs",
-    "test": "node --test tests/nenyo.test.mjs"
+    "test": "node --test tests/nenyo.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

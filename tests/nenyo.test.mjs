@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (22.0.0)', () => {
+test('package.json and README.md versions are synchronized (23.0.2)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '22.0.0');
-  assert.ok(readme.includes('22.0.0'));
+  assert.equal(pkg.version, '23.0.2');
+  assert.ok(readme.includes('23.0.2'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -139,4 +139,54 @@ test('EconomyAndProjectsView no longer renders duplicate AlibabaProductMarketpla
   assert.equal(econ.includes('<AlibabaProductMarketplace'), false);
   assert.equal(econ.includes('showProformaModule'), false);
   assert.ok(econ.includes('NENYO Equipment'));
+});
+
+test('all 12 vertical workspaces exist and use dataRepository', () => {
+  const map = {
+    products: 'ProductsWorkspace.tsx',
+    agri: 'AgriWorkspace.tsx',
+    equipment: 'EquipmentWorkspace.tsx',
+    services: 'ServicesWorkspace.tsx',
+    logistics: 'LogisticsWorkspace.tsx',
+    realestate: 'RealEstateWorkspace.tsx',
+    careers: 'CareersWorkspace.tsx',
+    tourism: 'TourismWorkspace.tsx',
+    opportunities: 'OpportunitiesWorkspace.tsx',
+    learning: 'LearningWorkspace.tsx',
+    rent: 'RentWorkspace.tsx',
+    events: 'EventsWorkspace.tsx',
+  };
+  for (const [dir, file] of Object.entries(map)) {
+    const p = path.join(root, 'src', 'apps', 'markets', dir, file);
+    assert.equal(fs.existsSync(p), true, `Missing workspace: ${p}`);
+    const content = fs.readFileSync(p, 'utf8');
+    assert.ok(content.includes('dataRepository'), `${file} must import dataRepository`);
+  }
+});
+
+test('dead AlibabaProductMarketplace.tsx file is deleted and fintech SQL flag is active', () => {
+  assert.equal(fs.existsSync(path.join(root, 'src', 'components', 'v6', 'AlibabaProductMarketplace.tsx')), false);
+  const canonSql = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261221_01_canonical_schema.sql'), 'utf8');
+  assert.ok(canonSql.includes("('fintech_regulated_enabled', true,"));
+  const vSql = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261222_01_market_verticals_schema.sql'), 'utf8');
+  assert.ok(vSql.includes('product_orders') && vSql.includes('event_registrations'));
+});
+
+test('Playwright E2E suite config and spec exist', () => {
+  assert.equal(fs.existsSync(path.join(root, 'playwright.config.ts')), true);
+  assert.equal(fs.existsSync(path.join(root, 'tests', 'e2e', 'nenyo.spec.ts')), true);
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.scripts['test:e2e'], 'playwright test');
+});
+test('no single-brace JSX style object syntax regression in market workspaces', () => {
+  const dirs = fs.readdirSync(path.join(root, 'src', 'apps', 'markets'), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
+  for (const d of dirs) {
+    const dirPath = path.join(root, 'src', 'apps', 'markets', d);
+    for (const f of fs.readdirSync(dirPath).filter((x) => x.endsWith('.tsx'))) {
+      const content = fs.readFileSync(path.join(dirPath, f), 'utf8');
+      assert.equal(/style=\{(?!\{)[^}]*:/.test(content), false, `Bad JSX style in ${d}/${f}`);
+    }
+  }
 });

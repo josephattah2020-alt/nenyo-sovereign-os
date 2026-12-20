@@ -2,6 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { EquipmentWorkspace } from '../../apps/markets/equipment/EquipmentWorkspace';
 import { AgriWorkspace } from '../../apps/markets/agri/AgriWorkspace';
 import { ServicesWorkspace } from '../../apps/markets/services/ServicesWorkspace';
+import { ProductsWorkspace } from '../../apps/markets/products/ProductsWorkspace';
+import { LogisticsWorkspace } from '../../apps/markets/logistics/LogisticsWorkspace';
+import { RealEstateWorkspace } from '../../apps/markets/realestate/RealEstateWorkspace';
+import { CareersWorkspace } from '../../apps/markets/careers/CareersWorkspace';
+import { TourismWorkspace } from '../../apps/markets/tourism/TourismWorkspace';
+import { OpportunitiesWorkspace } from '../../apps/markets/opportunities/OpportunitiesWorkspace';
+import { LearningWorkspace } from '../../apps/markets/learning/LearningWorkspace';
+import { RentWorkspace } from '../../apps/markets/rent/RentWorkspace';
+import { EventsWorkspace } from '../../apps/markets/events/EventsWorkspace';
 import {
   ArrowLeft,
   ArrowRight,
@@ -1370,6 +1379,33 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
       )}
       {workspaceTab === 'catalog' && activeMarket.id === 'services' && (
         <ServicesWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'products' && (
+        <ProductsWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'logistics' && (
+        <LogisticsWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'real_estate' && (
+        <RealEstateWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'careers' && (
+        <CareersWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'tourism' && (
+        <TourismWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'opportunities' && (
+        <OpportunitiesWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'learning' && (
+        <LearningWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'rent' && (
+        <RentWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'events' && (
+        <EventsWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
       )}
 
       {/* ==================== ONGLET 1 : CATALOGUE B2B PRO ==================== */}
