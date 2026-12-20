@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `27.2.0`
+> **Version** : `27.3.1`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -103,6 +103,6 @@ npm run build
   - `supabase/functions/seal-document/index.ts` (empreinte **SHA-256 côté serveur** horodatée dans `document_seals`)
 - `EcosystemLivingHub.tsx` et `SocialShareFeedbackBar.tsx` branchés automatiquement sur ces endpoints.
 
-## Nouveautés V27.2.0 — Centralisation 100 % dataRepository (0 `localStorage` UI)
+## Nouveautés V27.3.1 — Centralisation 100 % dataRepository (0 `localStorage` UI)
 - Les **17 derniers appels directs à `localStorage`** dans `NenyoMediaHub.tsx`, `DevelopmentAndFundingHub.tsx`, `TwelveMarketplacesHub.tsx` et `TerritorialShowcaseCMS.tsx` ont été centralisés dans `src/services/dataRepository.ts` (`readLocalCache`, `writeLocalCache`, `clearLocalCache`).
 - Vérifié par un test unitaire automatique : **0 appel `localStorage` direct** dans `src/components/` et `src/apps/`.

@@ -545,9 +545,30 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
                           borderRadius: 8,
                         }}
                       >
-                        <div className="v6-row-between">
-                          <strong>{c.isAnonymous ? 'Contributeur anonyme' : c.contributorName}</strong>
-                          <span className="v6-badge v6-badge-info">{c.type}</span>
+                        <div className="v6-row-between" style={{ gap: 8 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span className="v273-avatar">
+                              {c.isAnonymous ? 'A' : (c.contributorName || 'C').slice(0, 1).toUpperCase()}
+                            </span>
+                            <strong>{c.isAnonymous ? 'Contributeur anonyme' : c.contributorName}</strong>
+                          </div>
+                          <span className="v6-badge v6-badge-info">
+                            {c.type === 'materielle'
+                              ? 'Matérielle'
+                              : c.type === 'professionnelle'
+                              ? 'Professionnelle'
+                              : c.type === 'financiere'
+                              ? 'Financière'
+                              : c.type === 'intellectuelle'
+                              ? 'Intellectuelle'
+                              : c.type === 'relationnelle'
+                              ? 'Relationnelle'
+                              : c.type === 'humaine'
+                              ? 'Humaine'
+                              : c.type === 'commerciale'
+                              ? 'Commerciale'
+                              : c.type}
+                          </span>
                         </div>
                         <div className="v6-muted">{c.description}</div>
                         {c.message && <div style={{ fontStyle: 'italic', marginTop: 2 }}>« {c.message} »</div>}

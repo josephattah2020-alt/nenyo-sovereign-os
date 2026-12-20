@@ -225,6 +225,38 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
   const [versions, setVersions] = useState<PortalVersionSnapshot[]>(() => loadVersionsForUnit(unit.id));
 
   const [activeSection, setActiveSection] = useState<PublicPortalSection>('all');
+  const [activePreview, setActivePreview] = useState<{
+    kicker: string;
+    title: string;
+    meta: string;
+    body: string;
+    image: string;
+    copyText?: string;
+    ctaLabel?: string;
+    onCta?: () => void;
+  } | null>(null);
+  const [copiedPreview, setCopiedPreview] = useState(false);
+
+  const pickServiceImage = (title: string, idx: number): string => {
+    const t = title.toLowerCase();
+    if (t.includes('projet') || t.includes('chantier') || t.includes('intercommun')) return '/images/chantier-danyi-wetrope.jpg';
+    if (t.includes('invest') || t.includes('diaspora') || t.includes('foncier')) return '/images/promo-equipment.jpg';
+    if (t.includes('météo') || t.includes('meteo') || t.includes('route') || t.includes('alerte')) return '/images/danyi-hero-plateau.jpg';
+    if (t.includes('agri') || t.includes('café') || t.includes('cacao')) return '/images/promo-agri.jpg';
+    if (t.includes('touris') || t.includes('patrimoine')) return '/images/promo-tourism.jpg';
+    const fallbacks = ['/images/danyi-marche.jpg', '/images/danyi-village.jpg', '/images/promo-agri.jpg'];
+    return fallbacks[idx % fallbacks.length];
+  };
+
+  const sharePreview = async (title: string, text: string) => {
+    const payload = `${title} — ${text}`;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try { await navigator.share({ title, text, url: window.location.href }); return; } catch { /* ignore */ }
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      try { await navigator.clipboard.writeText(`${payload} (${window.location.href})`); setCopiedPreview(true); setTimeout(() => setCopiedPreview(false), 2000); } catch { /* ignore */ }
+    }
+  };
   const [studioOpen, setStudioOpen] = useState(false);
   const [studioTab, setStudioTab] = useState<StudioToolTab>('page_builder');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
@@ -1400,8 +1432,38 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                       </span>
                     )}
                   </div>
+                  <img
+                    src={pickServiceImage(`${actor.type} ${actor.name} ${actor.specialty}`, 0)}
+                    alt={actor.name}
+                    className="v273-card-media"
+                    loading="lazy"
+                  />
                   <h3>{actor.name}</h3>
                   <p>{actor.specialty}</p>
+                  <div className="v273-card-actions">
+                    <button
+                      type="button"
+                      className="v273-action-btn primary"
+                      onClick={() => setActivePreview({
+                        kicker: actor.type,
+                        title: actor.name,
+                        meta: `${unit.name} · ${actor.verified ? 'Acteur vérifié' : 'Fiche territoriale'}`,
+                        body: `${actor.specialty}. Consultez les opportunités commerciales et les projets reliés à ${unit.name} via le hub économique NENYO.`,
+                        image: pickServiceImage(`${actor.type} ${actor.name} ${actor.specialty}`, 0),
+                        ctaLabel: onOpenEconomy ? 'Ouvrir les marchés' : undefined,
+                        onCta: onOpenEconomy,
+                      })}
+                    >
+                      <Eye size={12} /> Voir la fiche
+                    </button>
+                    <button
+                      type="button"
+                      className="v273-action-btn"
+                      onClick={() => sharePreview(actor.name, actor.specialty)}
+                    >
+                      <Copy size={12} /> Partager
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
@@ -1436,16 +1498,44 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
               <h2><Activity size={17} /> Vivre dans le territoire & Services numériques</h2>
             </div>
             <div className="v12-cards-grid">
-              {showcase.services.map((srv) => (
-                <article key={srv.id} className="v12-content-card">
-                  <div className="v12-content-top">
-                    <span className="v12-tag-green">{srv.channel}</span>
-                    <span className="v12-content-date">{srv.schedule}</span>
-                  </div>
-                  <h3>{srv.title}</h3>
-                  <p>{srv.description}</p>
-                </article>
-              ))}
+              {showcase.services.map((srv, idx) => {
+                const srvImg = pickServiceImage(`${srv.title} ${srv.description}`, idx);
+                return (
+                  <article key={srv.id} className="v12-content-card">
+                    <img src={srvImg} alt={srv.title} className="v273-card-media" loading="lazy" />
+                    <div className="v12-content-top">
+                      <span className="v12-tag-green">{srv.channel}</span>
+                      <span className="v12-content-date">{srv.schedule}</span>
+                    </div>
+                    <h3>{srv.title}</h3>
+                    <p>{srv.description}</p>
+                    <div className="v273-card-actions">
+                      <button
+                        type="button"
+                        className="v273-action-btn primary"
+                        onClick={() => setActivePreview({
+                          kicker: srv.channel,
+                          title: srv.title,
+                          meta: `${srv.schedule} · ${unit.name}`,
+                          body: `${srv.description} Ce service territorial est accessible en continu sur le portail ${unit.name}.`,
+                          image: srvImg,
+                          ctaLabel: onOpenEconomy && /invest|diaspora|march/i.test(srv.title) ? 'Explorer NENYO Invest' : undefined,
+                          onCta: onOpenEconomy,
+                        })}
+                      >
+                        <Eye size={12} /> Consulter
+                      </button>
+                      <button
+                        type="button"
+                        className="v273-action-btn"
+                        onClick={() => sharePreview(srv.title, srv.description)}
+                      >
+                        <Copy size={12} /> Partager
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         )}
@@ -1461,16 +1551,41 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
               {config.acts
                 .filter((a) => !(config.productionMode && a.contentState === 'demo'))
                 .map((act) => (
-                  <div key={act.id} className="v16-act-row">
-                    <div>
-                      <strong>{act.reference}</strong> · {act.title}
-                      <div style={{ fontSize: '0.74rem', color: '#6B6580' }}>
-                        Date : {act.date} · Circuit : <strong>{act.stage}</strong>
+                  <div key={act.id} className="v16-act-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                      <div>
+                        <strong>{act.reference}</strong> · {act.title}
+                        <div style={{ fontSize: '0.74rem', color: '#6B6580', marginTop: 3 }}>
+                          Date : {act.date} · Circuit : <strong>{act.stage}</strong>
+                        </div>
                       </div>
+                      <span className="v12-tag-purple">
+                        {act.contentState === 'modele' ? 'Modèle' : act.contentState === 'brouillon' ? 'Brouillon' : act.contentState === 'demo' ? 'Démo' : 'Vérifié'}
+                      </span>
                     </div>
-                    <span className="v12-tag-purple">
-                      {act.contentState === 'modele' ? 'Modèle' : act.contentState === 'brouillon' ? 'Brouillon' : act.contentState === 'demo' ? 'Démo' : 'Vérifié'}
-                    </span>
+                    <div className="v273-card-actions" style={{ marginTop: 2, paddingTop: 8 }}>
+                      <button
+                        type="button"
+                        className="v273-action-btn primary"
+                        onClick={() => setActivePreview({
+                          kicker: `Acte · ${act.reference}`,
+                          title: act.title,
+                          meta: `Date : ${act.date} · Étape : ${act.stage}`,
+                          body: `Document territorial rattaché à ${unit.name}. Utilisez cette trame officielle pour préparer la délibération, la consultation publique ou la feuille de route prioritaire avant publication signée.`,
+                          image: '/images/epp-danyi-wetrope.jpg',
+                          copyText: `${act.reference} — ${act.title} (${unit.name})`,
+                        })}
+                      >
+                        <FileText size={12} /> Consulter l’aperçu
+                      </button>
+                      <button
+                        type="button"
+                        className="v273-action-btn"
+                        onClick={() => sharePreview(act.reference, act.title)}
+                      >
+                        <Copy size={12} /> Copier / Partager
+                      </button>
+                    </div>
                   </div>
                 ))}
             </div>
@@ -1485,16 +1600,42 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             </div>
             <NenyoMediaHub territoryId={unit.id} territoryName={unit.name} />
             <div className="v12-cards-grid">
-              {showcase.news.map((item) => (
-                <article key={item.id} className="v12-content-card">
-                  <div className="v12-content-top">
-                    <span className="v12-tag-purple">{item.category}</span>
-                    <span className="v12-content-date">{item.date}</span>
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.summary}</p>
-                </article>
-              ))}
+              {showcase.news.map((item, idx) => {
+                const newsImg = pickServiceImage(`${item.category} ${item.title}`, idx);
+                return (
+                  <article key={item.id} className="v12-content-card">
+                    <img src={newsImg} alt={item.title} className="v273-card-media" loading="lazy" />
+                    <div className="v12-content-top">
+                      <span className="v12-tag-purple">{item.category}</span>
+                      <span className="v12-content-date">{item.date}</span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.summary}</p>
+                    <div className="v273-card-actions">
+                      <button
+                        type="button"
+                        className="v273-action-btn primary"
+                        onClick={() => setActivePreview({
+                          kicker: item.category,
+                          title: item.title,
+                          meta: `${item.date} · ${unit.name}`,
+                          body: item.summary,
+                          image: newsImg,
+                        })}
+                      >
+                        <Eye size={12} /> Lire l’actualité
+                      </button>
+                      <button
+                        type="button"
+                        className="v273-action-btn"
+                        onClick={() => sharePreview(item.title, item.summary)}
+                      >
+                        <Copy size={12} /> Partager
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         )}
@@ -1528,6 +1669,67 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
           </div>
         )}
       </div>
+      {activePreview && (
+        <div
+          className="v273-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePreview.title}
+          onClick={() => setActivePreview(null)}
+        >
+          <div className="v273-modal" onClick={(e) => e.stopPropagation()}>
+            <img src={activePreview.image} alt={activePreview.title} className="v273-modal-hero" />
+            <div className="v273-modal-body">
+              <div className="v273-modal-head">
+                <div>
+                  <span className="v12-tag-purple">{activePreview.kicker}</span>
+                  <h3 style={{ marginTop: 6 }}>{activePreview.title}</h3>
+                </div>
+                <button
+                  type="button"
+                  className="v273-modal-close"
+                  aria-label="Fermer"
+                  onClick={() => setActivePreview(null)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <p style={{ fontSize: '0.78rem', color: '#6B6580', marginBottom: 10 }}>{activePreview.meta}</p>
+              <p style={{ fontSize: '0.9rem', lineHeight: 1.55, color: '#2b2440', marginBottom: 16 }}>{activePreview.body}</p>
+              <div className="v273-card-actions" style={{ borderTop: '1px solid #ede9fe', paddingTop: 12 }}>
+                {activePreview.ctaLabel && activePreview.onCta && (
+                  <button
+                    type="button"
+                    className="v273-action-btn primary"
+                    onClick={() => {
+                      const fn = activePreview.onCta;
+                      setActivePreview(null);
+                      fn && fn();
+                    }}
+                  >
+                    <Store size={13} /> {activePreview.ctaLabel}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="v273-action-btn"
+                  onClick={() => sharePreview(activePreview.title, activePreview.copyText || activePreview.body)}
+                >
+                  {copiedPreview ? <Check size={13} /> : <Copy size={13} />}
+                  {copiedPreview ? 'Lien copié' : 'Partager'}
+                </button>
+                <button
+                  type="button"
+                  className="v273-action-btn"
+                  onClick={() => window.print()}
+                >
+                  <FileCheck2 size={13} /> Imprimer / PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

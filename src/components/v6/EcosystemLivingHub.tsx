@@ -253,24 +253,64 @@ export const EcosystemLivingHub: React.FC<EcosystemLivingHubProps> = ({ activeUn
           </div>
 
           <div className="v27-card-grid">
-            {filteredDirectory.map((entry) => (
-              <article key={entry.id} className="v27-dir-card">
-                <div className="v27-card-top">
-                  <span className="v27-cat-tag">{categoryLabel(entry.category)}</span>
-                  <span className={`v27-ver-tag ${entry.verified ? 'ok' : 'sample'}`}>
-                    {entry.verified ? <BadgeCheck size={12} /> : null}
-                    {entry.verified ? 'Référence active' : 'Profil exemple'}
-                  </span>
-                </div>
-                <h3>{entry.name}</h3>
-                <p className="v27-role">{entry.roleOrSector}</p>
-                <p className="v27-desc">{entry.skillsOrOffers}</p>
-                <div className="v27-card-foot">
-                  <span>{entry.city}</span>
-                  <span>{entry.territory}</span>
-                </div>
-              </article>
-            ))}
+            {filteredDirectory.map((entry) => {
+              const catImg =
+                entry.category === 'cooperative'
+                  ? '/images/promo-agri.jpg'
+                  : entry.category === 'entreprise'
+                  ? '/images/danyi-marche.jpg'
+                  : entry.category === 'diaspora'
+                  ? '/images/promo-tourism.jpg'
+                  : entry.category === 'transporteur'
+                  ? '/images/promo-equipment.jpg'
+                  : '/images/danyi-hero-plateau.jpg';
+              return (
+                <article key={entry.id} className="v27-dir-card">
+                  <img src={catImg} alt={entry.name} className="v273-card-media" loading="lazy" />
+                  <div className="v27-card-top">
+                    <span className="v27-cat-tag">{categoryLabel(entry.category)}</span>
+                    <span className={`v27-ver-tag ${entry.verified ? 'ok' : 'sample'}`}>
+                      {entry.verified ? <BadgeCheck size={12} /> : null}
+                      {entry.verified ? 'Référence active' : 'Profil exemple'}
+                    </span>
+                  </div>
+                  <h3>{entry.name}</h3>
+                  <p className="v27-role">{entry.roleOrSector}</p>
+                  <p className="v27-desc">{entry.skillsOrOffers}</p>
+                  <div className="v27-card-foot">
+                    <span>{entry.city}</span>
+                    <span>{entry.territory}</span>
+                  </div>
+                  <div className="v273-card-actions">
+                    <button
+                      type="button"
+                      className="v273-action-btn primary"
+                      onClick={() => {
+                        setSellerName(entry.name);
+                        setItemDesc(`${entry.roleOrSector} — ${entry.city}`);
+                        setTab('facture');
+                      }}
+                    >
+                      <FileCheck2 size={12} /> Créer une facture
+                    </button>
+                    <button
+                      type="button"
+                      className="v273-action-btn"
+                      onClick={() => {
+                        const text = `${entry.name} (${entry.roleOrSector}) · ${entry.city}, ${entry.territory}`;
+                        if (typeof navigator !== 'undefined' && navigator.share) {
+                          navigator.share({ title: entry.name, text, url: window.location.href }).catch(() => {});
+                        } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                          navigator.clipboard.writeText(`${text} — ${window.location.href}`).catch(() => {});
+                        }
+                      }}
+                    >
+                      Partager
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       )}
@@ -341,8 +381,14 @@ export const EcosystemLivingHub: React.FC<EcosystemLivingHubProps> = ({ activeUn
               <BookOpen size={15} /> Mémoire, culture &amp; sagesses locales
             </h3>
             <div className="v27-schedule-list">
-              {CULTURAL_HIGHLIGHTS_SEED.map((c) => (
+              {CULTURAL_HIGHLIGHTS_SEED.map((c, idx) => (
                 <article key={c.id} className="v27-culture-card">
+                  <img
+                    src={idx % 2 === 0 ? '/images/danyi-village.jpg' : '/images/promo-tourism.jpg'}
+                    alt={c.title}
+                    className="v273-card-media"
+                    loading="lazy"
+                  />
                   <span className="v27-cat-tag">{c.category}</span>
                   <h4>{c.title}</h4>
                   <p>{c.summary}</p>

@@ -330,7 +330,7 @@ export function buildDefaultShowcase(unit: AdministrativeUnit, childrenCount: nu
         },
       ],
       services: [
-        { id: 's1', title: 'Coordination des projets intercommunaux', schedule: 'Lun – Ven · 08h–17h', channel: 'Back-office territorial', description: 'Suivi consolidé des chantiers, validations et rapports d’avancement.' },
+        { id: 's1', title: 'Coordination des projets intercommunaux', schedule: 'Lun – Ven · 08h–17h', channel: 'Portail citoyen', description: 'Suivi consolidé des chantiers, validations et rapports d’avancement.' },
         { id: 's2', title: 'Guichet Investisseurs & Diaspora', schedule: 'Sur rendez-vous / En ligne', channel: 'NENYO Invest', description: 'Présentation des opportunités foncières, agro-industrielles et énergétiques.' },
         { id: 's3', title: 'Alertes Météo, Routes & Sécurité', schedule: '24h/24', channel: 'Diffusion locale', description: 'Informations terrain sur l’état des pistes, pluies et avis publics.' },
       ],

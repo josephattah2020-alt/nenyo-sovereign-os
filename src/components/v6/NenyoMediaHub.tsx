@@ -175,7 +175,7 @@ export const NenyoMediaHub: React.FC<NenyoMediaHubProps> = ({
       <div className="v17-media-banner">
         <div>
           <span className="v17-media-kicker">
-            <Radio size={13} /> MÉDIAS COMMUNAUTAIRES DANYICONNECT {cloudSynced ? '· CLOUD SYNC' : ''}
+            <Radio size={13} /> MÉDIAS COMMUNAUTAIRES NENYO {cloudSynced ? '· CLOUD SYNC' : ''}
           </span>
           <h3>WebRadio, WebTV, Podcasts & RadioReporter — {territoryName}</h3>
           <p>Valorisation de la vie locale, archives culturelles, langues et reportages terrain de la diaspora.</p>
