@@ -44,11 +44,13 @@ export async function saveRecord<T extends Record<string, unknown>>(
   table: string,
   localKey: string,
   record: T
-): Promise<{ savedRemote: boolean; source: DataSourceMode }> {
+): Promise<{ savedRemote: boolean; status?: number; source: DataSourceMode }> {
   let savedRemote = false;
+  let status: number | undefined;
   try {
     const res = await persistToSupabaseTable(table, record);
-    savedRemote = Boolean(res);
+    savedRemote = Boolean(res?.ok);
+    status = res?.status;
   } catch {
     savedRemote = false;
   }
@@ -61,5 +63,5 @@ export async function saveRecord<T extends Record<string, unknown>>(
       // ignore storage errors
     }
   }
-  return { savedRemote, source: savedRemote ? 'supabase' : 'local-fallback' };
+  return { savedRemote, status, source: savedRemote ? 'supabase' : 'local-fallback' };
 }

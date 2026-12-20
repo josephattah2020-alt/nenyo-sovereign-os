@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (23.2.0)', () => {
+test('package.json and README.md versions are synchronized (23.3.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '23.2.0');
-  assert.ok(readme.includes('23.2.0'));
+  assert.equal(pkg.version, '23.3.0');
+  assert.ok(readme.includes('23.3.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -211,4 +211,9 @@ test('V23.2 DanyiHeritageGallery real photo carousel is wired with safe offline 
   assert.ok(code.includes('Plateaux_prefectures.png'));
   const cms = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritorialShowcaseCMS.tsx'), 'utf8');
   assert.ok(cms.includes('<DanyiHeritageGallery'));
+});
+test('dataRepository.saveRecord checks res?.ok (never truthy object bug)', () => {
+  const repo = fs.readFileSync(path.join(root, 'src', 'services', 'dataRepository.ts'), 'utf8');
+  assert.ok(repo.includes('Boolean(res?.ok)'));
+  assert.equal(repo.includes('Boolean(res);'), false);
 });
