@@ -1,11 +1,33 @@
 {
+  "id": "/",
   "name": "NENYO — Infrastructure Territoriale Souveraine",
-  "short_name": "nenyo",
+  "short_name": "NENYO",
   "description": "Connecter les territoires. Transformer les vies.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0D0D2B",
   "theme_color": "#5B2D8E",
   "orientation": "portrait-primary",
-  "lang": "fr"
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

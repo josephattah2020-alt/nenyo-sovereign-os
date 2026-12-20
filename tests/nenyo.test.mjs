@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (23.3.0)', () => {
+test('package.json and README.md versions are synchronized (23.4.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '23.3.0');
-  assert.ok(readme.includes('23.3.0'));
+  assert.equal(pkg.version, '23.4.0');
+  assert.ok(readme.includes('23.4.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -216,4 +216,11 @@ test('dataRepository.saveRecord checks res?.ok (never truthy object bug)', () =>
   const repo = fs.readFileSync(path.join(root, 'src', 'services', 'dataRepository.ts'), 'utf8');
   assert.ok(repo.includes('Boolean(res?.ok)'));
   assert.equal(repo.includes('Boolean(res);'), false);
+});
+test('PWA manifest declares 192x192 & 512x512 icons for Android/iOS install', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'public', 'manifest.webmanifest'), 'utf8'));
+  assert.ok(Array.isArray(m.icons) && m.icons.length >= 2);
+  assert.equal(fs.existsSync(path.join(root, 'public', 'icons', 'icon-192.png')), true);
+  assert.equal(fs.existsSync(path.join(root, 'public', 'icons', 'icon-512.png')), true);
+  assert.equal(fs.existsSync(path.join(root, 'public', 'icons', 'apple-touch-icon.png')), true);
 });

@@ -162,7 +162,7 @@ begin
     execute format('drop policy if exists %I on public.%I', t || '_select_own_or_admin', t);
     execute format('drop policy if exists %I on public.%I', t || '_insert_auth', t);
     execute format(
-      'create policy %I on public.%I for select using (auth.uid() = created_by or public.has_permission(auth.uid(), array[''super_admin'',''country_admin'',''territory_admin'',''moderator'']))',
+      'create policy %I on public.%I for select using (auth.uid() = created_by or public.has_permission(auth.uid(), array[''global_operator'',''country_admin'',''territory_admin'',''auditor''], ''global'', ''*''))',
       t || '_select_own_or_admin', t
     );
     execute format(
