@@ -1,3 +1,4 @@
+import { SellerAiAssistant } from '../SellerAiAssistant';
 import React, { useState } from 'react';
 import { Calendar, Leaf, MapPin, Scale } from 'lucide-react';
 import { saveRecord } from '../../../services/dataRepository';
@@ -95,6 +96,7 @@ export const AgriWorkspace: React.FC<AgriWorkspaceProps> = ({ territoryName, onN
         </button>
         {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
       </form>
+      <SellerAiAssistant territoryName={territoryName} tableName="agri_lot_contracts" localKey="nenyo_v24_agri" onNotify={onNotify} />
     </section>
   );
 };

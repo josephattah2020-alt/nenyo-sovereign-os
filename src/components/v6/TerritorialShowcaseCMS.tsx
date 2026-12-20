@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { PromoSpotlightStrip } from './PromoSpotlightStrip';
+import { TerritorialLevelLayout } from './TerritorialLevelLayout';
 import { DanyiHeritageGallery } from './DanyiHeritageGallery';
 import {
   Activity,
@@ -558,6 +559,8 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
           </div>
         </div>
       </div>
+
+      <TerritorialLevelLayout unit={unit} childrenCount={childrenCount} />
 
       <PromoSpotlightStrip
         territoryName={unit.name}

@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (23.4.0)', () => {
+test('package.json and README.md versions are synchronized (24.0.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '23.4.0');
-  assert.ok(readme.includes('23.4.0'));
+  assert.equal(pkg.version, '24.0.0');
+  assert.ok(readme.includes('24.0.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -223,4 +223,22 @@ test('PWA manifest declares 192x192 & 512x512 icons for Android/iOS install', ()
   assert.equal(fs.existsSync(path.join(root, 'public', 'icons', 'icon-192.png')), true);
   assert.equal(fs.existsSync(path.join(root, 'public', 'icons', 'icon-512.png')), true);
   assert.equal(fs.existsSync(path.join(root, 'public', 'icons', 'apple-touch-icon.png')), true);
+});
+test('V24.0 TerritorialLevelLayout differentiates macro/hub/local tiers and saves presets', () => {
+  const p = path.join(root, 'src', 'components', 'v6', 'TerritorialLevelLayout.tsx');
+  assert.equal(fs.existsSync(p), true);
+  const code = fs.readFileSync(p, 'utf8');
+  assert.ok(code.includes("'macro'") && code.includes("'hub'") && code.includes("'local'"));
+  assert.ok(code.includes("loadCollection<PortalBlockPreset>('contents'"));
+  const cms = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritorialShowcaseCMS.tsx'), 'utf8');
+  assert.ok(cms.includes('<TerritorialLevelLayout '));
+});
+
+test('V24.0 SellerAiAssistant is wired into Products and Agri marketplaces', () => {
+  const p = path.join(root, 'src', 'apps', 'markets', 'SellerAiAssistant.tsx');
+  assert.equal(fs.existsSync(p), true);
+  const prd = fs.readFileSync(path.join(root, 'src', 'apps', 'markets', 'products', 'ProductsWorkspace.tsx'), 'utf8');
+  const agr = fs.readFileSync(path.join(root, 'src', 'apps', 'markets', 'agri', 'AgriWorkspace.tsx'), 'utf8');
+  assert.ok(prd.includes('<SellerAiAssistant '));
+  assert.ok(agr.includes('<SellerAiAssistant '));
 });

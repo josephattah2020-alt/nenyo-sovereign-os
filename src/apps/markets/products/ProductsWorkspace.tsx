@@ -1,3 +1,4 @@
+import { SellerAiAssistant } from '../SellerAiAssistant';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, Send } from 'lucide-react';
 import { loadCollection, saveRecord } from '../../../services/dataRepository';
@@ -144,6 +145,7 @@ export const ProductsWorkspace: React.FC<ProductsWorkspaceProps> = ({ territoryN
           </p>
         )}
       </form>
+      <SellerAiAssistant territoryName={territoryName} tableName="product_orders" localKey="nenyo_v24_products" onNotify={onNotify} />
     </section>
   );
 };
