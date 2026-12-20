@@ -52,6 +52,7 @@ import {
 } from './types/nenyo';
 import { CommunityAccountView } from './components/v6/CommunityAccountView';
 import { EconomyAndProjectsView } from './components/v6/EconomyAndProjectsView';
+import { MarketplaceId } from './components/v6/TwelveMarketplacesHub';
 import { GovernanceObservatoryView } from './components/v6/GovernanceObservatoryView';
 import { HomePortalView } from './components/v6/HomePortalView';
 import { NenyoBrand } from './components/v6/NenyoBrand';
@@ -78,7 +79,16 @@ export function App() {
   const [pickerOpen, setPickerOpen] = useState<boolean>(false);
   const [darkMode, setDarkMode] = useState<boolean>(false);
   const [liteMode, setLiteMode] = useState<boolean>(false);
-  const [lang, setLang] = useState<AppLang>('fr');
+  const [activeMarketId, setActiveMarketId] = useState<MarketplaceId | null>(null);
+  const [lang, setLang] = useState<AppLang>(() => {
+    try {
+      const saved = localStorage.getItem('nenyo_lang') as AppLang | null;
+      if (saved && SUPPORTED_LANGUAGES.some((l) => l.code === saved)) return saved;
+    } catch {
+      // ignore
+    }
+    return 'fr';
+  });
 
   const [session, setSession] = useState<AuthSession>(() => loadSavedSession());
   const [projects, setProjects] = useState<ProjectRecord[]>(PROJECTS_CATALOG);
@@ -116,17 +126,23 @@ export function App() {
     const meta = SUPPORTED_LANGUAGES.find((l) => l.code === lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = meta?.dir || 'ltr';
+    try { localStorage.setItem('nenyo_lang', lang); } catch { /* ignore */ }
   }, [lang]);
 
   const isPoppingRef = useRef<boolean>(false);
 
   const buildHashForState = useCallback(
-    (sec: AppSection, unitId: string) => {
+    (sec: AppSection, unitId: string, marketId?: MarketplaceId | null) => {
       if (sec === 'territories') {
         const u = units.find((x) => x.id === unitId) || units[0];
-        return `#/site/${u.slug}`;
+        return `/site/${u.slug}`;
       }
-      return `#/${sec}`;
+      if (sec === 'economy') {
+        return marketId ? `/markets/${marketId}` : '/markets';
+      }
+      if (sec === 'governance') return '/observatory';
+      if (sec === 'home') return '/';
+      return `/${sec}`;
     },
     [units]
   );
@@ -154,24 +170,47 @@ export function App() {
     [buildHashForState, territorySubTab, accountSubTab, economyCategory]
   );
 
-  // Initialiser l'état racine dans l'historique navigateur pour le bouton Retour Android
+  // Initialiser l'état racine depuis l'URL réelle (pathname OU hash hérité)
   useEffect(() => {
-    const hash = window.location.hash || '#/home';
+    const rawPath = (window.location.hash && window.location.hash.startsWith('#/')
+      ? window.location.hash.slice(1)
+      : window.location.pathname) || '/';
+    const cleanPath = rawPath.replace(/\/+$/, '') || '/';
     let initialSec: AppSection = 'home';
     let initialUnit = activeUnitId;
-    if (hash.startsWith('#/site/')) {
-      const slug = hash.replace(/^#\/site\//, '').trim();
-      const found = units.find((u) => u.slug === slug);
+    let initialMkt: MarketplaceId | null = null;
+
+    if (cleanPath.startsWith('/site/')) {
+      const slug = decodeURIComponent(cleanPath.replace(/^\/site\//, '')).trim().toLowerCase();
+      const found = units.find((u) => u.slug.toLowerCase() === slug || u.id.toLowerCase() === slug);
       if (found) {
         initialUnit = found.id;
         initialSec = 'territories';
         setActiveUnitId(found.id);
         setSection('territories');
       }
-    } else if (hash === '#/economy' || hash === '#/projects' || hash === '#/account' || hash === '#/governance') {
-      initialSec = hash.slice(2) as AppSection;
-      setSection(initialSec);
+    } else if (cleanPath.startsWith('/markets')) {
+      initialSec = 'economy';
+      const sub = cleanPath.replace(/^\/markets\/?/, '').trim() as MarketplaceId;
+      if (sub) {
+        initialMkt = sub;
+        setActiveMarketId(sub);
+      }
+      setSection('economy');
+    } else if (cleanPath === '/economy') {
+      initialSec = 'economy';
+      setSection('economy');
+    } else if (cleanPath === '/projects') {
+      initialSec = 'projects';
+      setSection('projects');
+    } else if (cleanPath === '/account') {
+      initialSec = 'account';
+      setSection('account');
+    } else if (cleanPath === '/governance' || cleanPath === '/observatory') {
+      initialSec = 'governance';
+      setSection('governance');
     }
+
     window.history.replaceState(
       {
         section: initialSec,
@@ -181,7 +220,7 @@ export function App() {
         economyCategory: 'all',
       },
       '',
-      buildHashForState(initialSec, initialUnit)
+      buildHashForState(initialSec, initialUnit, initialMkt)
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -596,6 +635,16 @@ export function App() {
           {(section === 'economy' || section === 'projects') && (
             <EconomyAndProjectsView
               mode={section}
+              lang={lang}
+              initialMarketId={activeMarketId}
+              onMarketUrlChange={(mktId) => {
+                setActiveMarketId(mktId);
+                window.history.pushState(
+                  { section: 'economy', unitId: activeUnitId },
+                  '',
+                  buildHashForState('economy', activeUnitId, mktId)
+                );
+              }}
               units={units}
               activeUnit={activeUnit}
               activeCountry={activeCountry}
@@ -662,7 +711,7 @@ export function App() {
             <NenyoBrand compact />
             <p className="v6-muted" style={{ fontSize: '0.82rem', maxWidth: 460 }}>
               Infrastructure numérique territoriale panafricaine. Propriété officielle de <strong>HorizonXpert</strong>.
-              Portails territoriaux sur 4 niveaux, NENYO Family, 10 Marchés et Crowdfunding transparent.
+              {copy.footerTagline}
             </p>
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: '0.82rem' }}>
@@ -692,7 +741,6 @@ export function App() {
           { id: 'territories', label: copy.navTerritories, Icon: Compass },
           { id: 'economy', label: copy.navMarket, Icon: ShoppingBag },
           { id: 'projects', label: copy.navProjects, Icon: FolderKanban },
-          { id: 'governance', label: copy.navObservatory, Icon: BarChart3 },
           { id: 'account', label: copy.navAccount, Icon: User },
         ].map(({ id, label, Icon }) => (
           <button

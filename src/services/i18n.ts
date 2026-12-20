@@ -1,4 +1,4 @@
-// NENYO V6.3 — Couche Multilingue 12 Langues (Panafricain + Langues Locales + RTL Arabe)
+// NENYO V10.0 — Moteur Multilingue Opérationnel (12 Langues + RTL Arabe)
 // Propriété : HorizonXpert
 
 export type AppLang =
@@ -54,6 +54,7 @@ export interface UiDictionary {
   mySpace: string;
   switchLabel: string;
   clearLabel: string;
+  heroBadge: string;
   heroTitle: string;
   heroSubtitle: string;
   searchPlaceholder: string;
@@ -62,18 +63,71 @@ export interface UiDictionary {
   needsTitle: string;
   needsSubtitle: string;
   footerTagline: string;
+  // V10.0 — 8 Piliers & Architecture Fédérée
+  ecosystemKicker: string;
+  ecosystemTitle: string;
+  ecosystemSubtitle: string;
+  federationKicker: string;
+  federationTitle: string;
+  federationSubtitle: string;
+  territoriesKicker: string;
+  territoriesTitle: string;
+  territoriesSubtitle: string;
+  visitPortal: string;
+  pilotProjectsKicker: string;
+  pilotProjectsTitle: string;
+  pilotProjectsSubtitle: string;
+  viewProjectProofs: string;
+  budgetTarget: string;
+  mobilizedVerified: string;
+  pilotActiveBadge: string;
+  // V10.0 — 8 Espaces Territoriaux
+  spaceInstitutional: string;
+  spaceTerritory: string;
+  spaceServices: string;
+  spaceEconomy: string;
+  spaceDevelopment: string;
+  spacePopulation: string;
+  spaceInformation: string;
+  spaceObservatory: string;
+  backOfficeBtn: string;
+  copyUrlBtn: string;
+  urlCopied: string;
+  // V10.0 — 12 Marketplaces
+  marketsKicker: string;
+  marketsTitle: string;
+  marketsSubtitle: string;
+  publishOffer: string;
+  allMarkets: string;
+  searchMarketsPlaceholder: string;
+  allTerritoriesScope: string;
+  activeTerritoryScope: string;
+  openMarket: string;
+  backToHub: string;
+  rfqTab: string;
+  tradeRoomTab: string;
+  logisticsTab: string;
+  offersCount: string;
+  submitAction: string;
+  requestQuote: string;
+  bookNow: string;
+  applyNow: string;
+  orderNow: string;
+  savedConfirmation: string;
+  noResultsTitle: string;
+  noResultsSub: string;
 }
 
 const FR_BASE: UiDictionary = {
-  envDemo: 'Mode Démo · Pilote Danyi',
-  envLive: 'Connecté · Supabase NENYO',
-  liteOff: 'Faible débit',
-  liteOn: '2G : actif',
-  dark: 'Sombre',
-  light: 'Clair',
+  envDemo: 'NENYO · Pilote Danyi & Togo',
+  envLive: 'NENYO · Cloud Souverain',
+  liteOff: '3G',
+  liteOn: 'Éco',
+  dark: 'Nuit',
+  light: 'Jour',
   navHome: 'Accueil',
-  navTerritories: 'Explorer',
-  navMarket: 'Marché',
+  navTerritories: 'Territoires',
+  navMarket: 'Marchés',
   navProjects: 'Projets',
   navObservatory: 'Observatoire',
   navAccount: 'Compte',
@@ -81,283 +135,371 @@ const FR_BASE: UiDictionary = {
   mySpace: 'Mon espace',
   switchLabel: 'Changer',
   clearLabel: 'Effacer',
+  heroBadge: 'INFRASTRUCTURE NUMÉRIQUE TERRITORIALE PANAFRICAINE · HORIZONXPERT',
   heroTitle: 'Connecter les territoires. Transformer les vies.',
   heroSubtitle:
-    'L’infrastructure numérique territoriale africaine qui relie habitants, diaspora, entreprises, projets et collectivités — à commencer par la Préfecture de Danyi.',
-  searchPlaceholder: 'Rechercher un territoire, un projet, une mairie, un service...',
-  exploreBtn: 'Explorer',
-  projectsBtn: 'Voir les projets',
-  needsTitle: 'Que souhaitez-vous faire ?',
-  needsSubtitle: 'Accès direct aux services de votre territoire, sans complexité technique.',
-  footerTagline:
-    'Connecter les territoires. Transformer les vies. Infrastructure numérique territoriale panafricaine, déployée à partir de la Préfecture de Danyi (Togo).',
+    'La plateforme souveraine fédérée qui dote chaque village, canton, commune, préfecture, métropole et pays de son propre portail autonome, de ses 12 marketplaces et de son observatoire vérifié.',
+  searchPlaceholder: 'Rechercher Danyi, Wétropé, DAGL, café, projet…',
+  exploreBtn: 'Ouvrir le portail',
+  projectsBtn: 'Projets & Investir',
+  needsTitle: 'Marché des Besoins',
+  needsSubtitle: 'Besoins prioritaires exprimés par les localités',
+  footerTagline: 'Propriété exclusive d’HorizonXpert — Infrastructure numérique territoriale fédérée.',
+  ecosystemKicker: 'ÉCOSYSTÈME NENYO · 8 PILIERS INTERCONNECTÉS',
+  ecosystemTitle: 'Une architecture complète, du village au continent',
+  ecosystemSubtitle:
+    'Huit domaines opérationnels reliés par une identité unique, un graphe territorial officiel et une traçabilité vérifiable.',
+  federationKicker: 'ARCHITECTURE FÉDÉRÉE · 4 NIVEAUX AUTONOMES',
+  federationTitle: 'Chaque territoire est un produit numérique complet',
+  federationSubtitle:
+    'Navigation directe entre le niveau continental, sous-régional, national et chaque collectivité locale.',
+  territoriesKicker: 'PORTAILS TERRITORIAUX OFFICIELS',
+  territoriesTitle: 'Explorer les sous-sites autonomes',
+  territoriesSubtitle:
+    'Préfecture pilote de Danyi (2 communes, 2 villes, 6 cantons, 55 villages), District Autonome du Grand Lomé (13 communes) et 5 régions du Togo.',
+  visitPortal: 'Ouvrir le portail',
+  pilotProjectsKicker: 'DÉVELOPPEMENT & TRAÇABILITÉ TERRAIN',
+  pilotProjectsTitle: 'Projets territoriaux documentés',
+  pilotProjectsSubtitle:
+    'Suivi par jalons, factures vérifiées et preuves photographiques géolocalisées.',
+  viewProjectProofs: 'Dossier projet & preuves',
+  budgetTarget: 'Budget cible',
+  mobilizedVerified: 'Mobilisé vérifié',
+  pilotActiveBadge: 'Pilote actif',
+  spaceInstitutional: 'Institutionnel',
+  spaceTerritory: 'Territoire',
+  spaceServices: 'Services',
+  spaceEconomy: 'Économie',
+  spaceDevelopment: 'Développement',
+  spacePopulation: 'Population',
+  spaceInformation: 'Information',
+  spaceObservatory: 'Observatoire',
+  backOfficeBtn: 'Espace de gestion du territoire',
+  copyUrlBtn: 'Copier le lien du portail',
+  urlCopied: 'Lien copié',
+  marketsKicker: 'NENYO MARKETS · 12 MARKETPLACES SPÉCIALISÉES',
+  marketsTitle: 'L’économie locale et panafricaine en action',
+  marketsSubtitle:
+    'Douze plateformes métier dotées chacune de son catalogue, de son workflow transactionnel, du Reverse RFQ et de NENYO Logistics.',
+  publishOffer: 'Publier une offre',
+  allMarkets: 'Les 12 marchés',
+  searchMarketsPlaceholder: 'Rechercher un produit, service, terrain, emploi, circuit…',
+  allTerritoriesScope: 'Réseau panafricain',
+  activeTerritoryScope: 'Territoire actif',
+  openMarket: 'Entrer dans le marché',
+  backToHub: 'Tous les 12 marchés',
+  rfqTab: 'Devis inversé (RFQ)',
+  tradeRoomTab: 'Trade Room B2B',
+  logisticsTab: 'NENYO Logistics',
+  offersCount: 'offres actives',
+  submitAction: 'Valider et enregistrer',
+  requestQuote: 'Demander un devis',
+  bookNow: 'Réserver',
+  applyNow: 'Postuler',
+  orderNow: 'Commander',
+  savedConfirmation: 'Enregistré avec succès dans votre espace territorial.',
+  noResultsTitle: 'Aucune offre sur ce filtre',
+  noResultsSub: 'Élargissez la recherche au réseau panafricain ou publiez la première offre.',
+};
+
+const EN_BASE: UiDictionary = {
+  envDemo: 'NENYO · Danyi & Togo Pilot',
+  envLive: 'NENYO · Sovereign Cloud',
+  liteOff: '3G',
+  liteOn: 'Lite',
+  dark: 'Dark',
+  light: 'Light',
+  navHome: 'Home',
+  navTerritories: 'Territories',
+  navMarket: 'Markets',
+  navProjects: 'Projects',
+  navObservatory: 'Observatory',
+  navAccount: 'Account',
+  signIn: 'Sign in',
+  mySpace: 'My space',
+  switchLabel: 'Switch',
+  clearLabel: 'Clear',
+  heroBadge: 'PAN-AFRICAN TERRITORIAL DIGITAL INFRASTRUCTURE · HORIZONXPERT',
+  heroTitle: 'Connecting territories. Transforming lives.',
+  heroSubtitle:
+    'The federated sovereign platform giving every village, canton, municipality, prefecture, metropolis and nation its own autonomous portal, 12 specialized marketplaces and verified observatory.',
+  searchPlaceholder: 'Search Danyi, Wetrope, DAGL, coffee, project…',
+  exploreBtn: 'Open portal',
+  projectsBtn: 'Projects & Invest',
+  needsTitle: 'Territorial Needs',
+  needsSubtitle: 'Priority needs voiced by local communities',
+  footerTagline: 'Exclusively owned by HorizonXpert — Federated Territorial Digital Infrastructure.',
+  ecosystemKicker: 'NENYO ECOSYSTEM · 8 INTERCONNECTED PILLARS',
+  ecosystemTitle: 'A complete architecture, from village to continent',
+  ecosystemSubtitle:
+    'Eight operational domains connected by one identity, an official territorial graph and verifiable proof-of-impact.',
+  federationKicker: 'FEDERATED ARCHITECTURE · 4 AUTONOMOUS TIERS',
+  federationTitle: 'Every territory operates as a full digital product',
+  federationSubtitle:
+    'Direct navigation across continental, regional, national and local territorial portals.',
+  territoriesKicker: 'OFFICIAL TERRITORIAL PORTALS',
+  territoriesTitle: 'Explore autonomous sub-portals',
+  territoriesSubtitle:
+    'Pilot Prefecture of Danyi (2 municipalities, 2 towns, 6 cantons, 55 villages), Greater Lomé Autonomous District (13 municipalities) and Togo’s 5 regions.',
+  visitPortal: 'Open portal',
+  pilotProjectsKicker: 'DEVELOPMENT & FIELD TRACEABILITY',
+  pilotProjectsTitle: 'Documented territorial projects',
+  pilotProjectsSubtitle:
+    'Milestone tracking, verified invoices and geolocated field proof.',
+  viewProjectProofs: 'Project file & proofs',
+  budgetTarget: 'Target budget',
+  mobilizedVerified: 'Verified raised',
+  pilotActiveBadge: 'Active pilot',
+  spaceInstitutional: 'Institutional',
+  spaceTerritory: 'Territory',
+  spaceServices: 'Services',
+  spaceEconomy: 'Economy',
+  spaceDevelopment: 'Development',
+  spacePopulation: 'Population',
+  spaceInformation: 'Information',
+  spaceObservatory: 'Observatory',
+  backOfficeBtn: 'Territory management workspace',
+  copyUrlBtn: 'Copy portal URL',
+  urlCopied: 'Link copied',
+  marketsKicker: 'NENYO MARKETS · 12 SPECIALIZED MARKETPLACES',
+  marketsTitle: 'Local and pan-African commerce in action',
+  marketsSubtitle:
+    'Twelve dedicated vertical platforms with specialized catalogs, transactional workflows, Reverse RFQ and NENYO Logistics.',
+  publishOffer: 'Publish an offer',
+  allMarkets: 'All 12 markets',
+  searchMarketsPlaceholder: 'Search product, service, land, job, tour…',
+  allTerritoriesScope: 'Pan-African network',
+  activeTerritoryScope: 'Active territory',
+  openMarket: 'Enter marketplace',
+  backToHub: 'All 12 markets',
+  rfqTab: 'Reverse RFQ',
+  tradeRoomTab: 'B2B Trade Room',
+  logisticsTab: 'NENYO Logistics',
+  offersCount: 'active listings',
+  submitAction: 'Save & submit',
+  requestQuote: 'Request quote',
+  bookNow: 'Book now',
+  applyNow: 'Apply now',
+  orderNow: 'Order now',
+  savedConfirmation: 'Successfully saved to your territorial workspace.',
+  noResultsTitle: 'No offers match this filter',
+  noResultsSub: 'Switch to the pan-African network or publish the first listing.',
+};
+
+const EE_BASE: UiDictionary = {
+  ...FR_BASE,
+  envDemo: 'NENYO · Danyi kple Togo',
+  envLive: 'NENYO · Cloud',
+  navHome: 'Aƒe',
+  navTerritories: 'Anyigbawo',
+  navMarket: 'Asime',
+  navProjects: 'Dɔwɔwɔwo',
+  navObservatory: 'Ŋkuléle',
+  navAccount: 'Nye Akɔnta',
+  heroTitle: 'Míekpe anyigbawo ɖekae. Míetrɔa agbewo.',
+  heroSubtitle:
+    'Afrika ƒe mɔ̃ɖaŋu gã si naa kɔƒe, nuto, du kple dukɔ ɖesiaɖe eƒe agbo, asime 12 kple dɔwɔwɔwo ƒe kpɔɖeŋu vavã.',
+  searchPlaceholder: 'Di Danyi, Wétropé, DAGL, kɔfi, dɔwɔwɔ…',
+  exploreBtn: 'Ʋu agbo la',
+  projectsBtn: 'Dɔwɔwɔwo',
+  visitPortal: 'Ʋu anyigba ƒe agbo',
+  marketsTitle: 'Asime 12 siwo le dɔ wɔm',
+  publishOffer: 'Da nu ɖe asi me',
+  openMarket: 'Ge ɖe asime',
+  backToHub: 'Asime 12 la katã',
+  orderNow: 'Ƒle fifia',
+  requestQuote: 'Bia asi',
+  bookNow: 'Lé teƒe',
+  applyNow: 'Dɔ lɛta ɖa',
+};
+
+const AR_BASE: UiDictionary = {
+  ...EN_BASE,
+  envDemo: 'NENYO · داني وتوغو',
+  envLive: 'NENYO · السحابة السيادية',
+  liteOff: '3G',
+  liteOn: 'خفيف',
+  dark: 'داكن',
+  light: 'فاتح',
+  navHome: 'الرئيسية',
+  navTerritories: 'الأقاليم',
+  navMarket: 'الأسواق',
+  navProjects: 'المشاريع',
+  navObservatory: 'المرصد',
+  navAccount: 'حسابي',
+  heroBadge: 'البنية الرقمية الإقليمية الإفريقية · HORIZONXPERT',
+  heroTitle: 'ربط الأقاليم. تغيير الحياة.',
+  heroSubtitle:
+    'المنصة الإفريقية الفيدرالية التي تمنح كل قرية وبلدية ومحافظة ودولة بوابتها المستقلة و12 سوقاً متخصصاً ومرصداً موثقاً.',
+  searchPlaceholder: 'ابحث عن داني، لومي، مشروع، منتج…',
+  exploreBtn: 'افتح البوابة',
+  projectsBtn: 'المشاريع والاستثمار',
+  ecosystemTitle: 'بنية متكاملة من القرية إلى القارة',
+  federationTitle: 'كل إقليم منتج رقمي متكامل ومستقل',
+  territoriesTitle: 'استكشف البوابات الإقليمية المستقلة',
+  visitPortal: 'افتح البوابة',
+  marketsKicker: 'أسواق NENYO · 12 سوقاً متخصصاً',
+  marketsTitle: 'الاقتصاد المحلي والإفريقي في الميدان',
+  publishOffer: 'انشر عرضاً',
+  openMarket: 'ادخل السوق',
+  backToHub: 'جميع الأسواق الـ 12',
+  orderNow: 'اطلب الآن',
+  requestQuote: 'اطلب عرض سعر',
+  bookNow: 'احجز الآن',
+  applyNow: 'قدّم الآن',
+  copyUrlBtn: 'نسخ رابط البوابة',
+  urlCopied: 'تم النسخ',
+};
+
+const PT_BASE: UiDictionary = {
+  ...EN_BASE,
+  envDemo: 'NENYO · Piloto Danyi & Togo',
+  navHome: 'Início',
+  navTerritories: 'Territórios',
+  navMarket: 'Mercados',
+  navProjects: 'Projetos',
+  navObservatory: 'Observatório',
+  navAccount: 'Conta',
+  heroTitle: 'Conectar territórios. Transformar vidas.',
+  heroSubtitle:
+    'A infraestrutura digital federada que dá a cada aldeia, município, prefeitura e país o seu portal autónomo e 12 mercados especializados.',
+  exploreBtn: 'Abrir portal',
+  projectsBtn: 'Projetos e Investir',
+  visitPortal: 'Abrir portal',
+  marketsTitle: '12 Mercados Especializados',
+  publishOffer: 'Publicar oferta',
+  openMarket: 'Entrar no mercado',
+  backToHub: 'Todos os 12 mercados',
+  orderNow: 'Encomendar',
+  requestQuote: 'Pedir orçamento',
+  bookNow: 'Reservar',
+  applyNow: 'Candidatar-se',
+};
+
+const ES_BASE: UiDictionary = {
+  ...EN_BASE,
+  envDemo: 'NENYO · Piloto Danyi & Togo',
+  navHome: 'Inicio',
+  navTerritories: 'Territorios',
+  navMarket: 'Mercados',
+  navProjects: 'Proyectos',
+  navObservatory: 'Observatorio',
+  navAccount: 'Cuenta',
+  heroTitle: 'Conectar territorios. Transformar vidas.',
+  heroSubtitle:
+    'La infraestructura digital federada que dota a cada aldea, municipio, prefectura y país de su portal autónomo y 12 mercados especializados.',
+  exploreBtn: 'Abrir portal',
+  projectsBtn: 'Proyectos e Inversión',
+  visitPortal: 'Abrir portal',
+  marketsTitle: '12 Mercados Especializados',
+  publishOffer: 'Publicar oferta',
+  openMarket: 'Entrar al mercado',
+  backToHub: 'Los 12 mercados',
+  orderNow: 'Pedir ahora',
+  requestQuote: 'Solicitar cotización',
+  bookNow: 'Reservar',
+  applyNow: 'Postular',
+};
+
+const SW_BASE: UiDictionary = {
+  ...EN_BASE,
+  navHome: 'Mwanzo',
+  navTerritories: 'Maeneo',
+  navMarket: 'Masoko',
+  navProjects: 'Miradi',
+  navObservatory: 'Uangalizi',
+  navAccount: 'Akaunti',
+  heroTitle: 'Kuunganisha maeneo. Kubadilisha maisha.',
+  exploreBtn: 'Fungua tovuti',
+  projectsBtn: 'Miradi',
+  visitPortal: 'Fungua tovuti',
+  marketsTitle: 'Masoko 12 Maalum',
+  publishOffer: 'Chapisha tangazo',
+  openMarket: 'Ingia sokoni',
+  orderNow: 'Agiza sasa',
+  requestQuote: 'Omba bei',
+  bookNow: 'Hifadhi sasa',
+  applyNow: 'Omba kazi',
+};
+
+const ZH_BASE: UiDictionary = {
+  ...EN_BASE,
+  navHome: '首页',
+  navTerritories: '领地门户',
+  navMarket: '12大市场',
+  navProjects: '发展项目',
+  navObservatory: '观测站',
+  navAccount: '我的账户',
+  heroTitle: '连接非洲领地，改变当地生活。',
+  heroSubtitle: '联邦式数字基础设施：为每个村庄、市镇、省区与国家提供独立门户、12大专业市场与可验证的项目追踪。',
+  exploreBtn: '打开门户',
+  projectsBtn: '项目与投资',
+  visitPortal: '进入门户',
+  marketsTitle: '12大专业市场平台',
+  publishOffer: '发布供应',
+  openMarket: '进入市场',
+  backToHub: '返回12大市场',
+  orderNow: '立即下单',
+  requestQuote: '询价 (RFQ)',
+  bookNow: '立即预订',
+  applyNow: '立即申请',
 };
 
 export const UI_COPY: Record<AppLang, UiDictionary> = {
   fr: FR_BASE,
-  en: {
-    envDemo: 'Demo Mode · Danyi Pilot',
-    envLive: 'Connected · NENYO Cloud',
-    liteOff: 'Low data',
-    liteOn: '2G: on',
-    dark: 'Dark',
-    light: 'Light',
-    navHome: 'Home',
-    navTerritories: 'Explore',
-    navMarket: 'Market',
-    navProjects: 'Projects',
-    navObservatory: 'Observatory',
-    navAccount: 'Account',
-    signIn: 'Sign in',
-    mySpace: 'My space',
-    switchLabel: 'Switch',
-    clearLabel: 'Clear',
-    heroTitle: 'Connecting territories. Transforming lives.',
-    heroSubtitle:
-      'Pan-African digital territorial infrastructure connecting residents, diaspora, businesses, projects, and local authorities — starting in Danyi Prefecture.',
-    searchPlaceholder: 'Search a territory, project, town hall, service...',
-    exploreBtn: 'Explore',
-    projectsBtn: 'View projects',
-    needsTitle: 'What would you like to do?',
-    needsSubtitle: 'Direct access to local territorial services with zero technical friction.',
-    footerTagline:
-      'Connecting territories. Transforming lives. Pan-African territorial digital infrastructure deployed from Danyi Prefecture (Togo).',
-  },
-  ee: {
-    ...FR_BASE,
-    envDemo: 'Kpɔɖeŋu · Danyi (Togo)',
-    navHome: 'Gɔmedzedze',
-    navTerritories: 'Anyigbawo',
-    navMarket: 'Asime',
-    navProjects: 'Dɔwɔwɔwo',
-    navObservatory: 'Nyatakaka',
-    navAccount: 'Akɔnta',
-    signIn: 'Ge ɖe eme',
-    mySpace: 'Nye teƒe',
-    switchLabel: 'Trɔ',
-    heroTitle: 'Miabɔ anyigbawo ɖekae. Miatrɔ agbenɔnɔ.',
-    heroSubtitle:
-      'Afrika anyigbawo ƒe mɔ̃ɖaŋununya si blaa dukɔmeviwo, dutatɔwo, dɔwɔƒewo kple dziɖuɖuwo ɖekae — tso Danyi.',
-    searchPlaceholder: 'Di anyigba, dɔwɔwɔ, asime alo dɔdzikpɔƒe...',
-    exploreBtn: 'Kpɔ',
-    projectsBtn: 'Kpɔ dɔwɔwɔwo',
-    needsTitle: 'Nu ka nèdi be yeawɔ?',
-    needsSubtitle: 'Mɔ kpui na wò anyigba ƒe dɔwɔƒewo katã.',
-  },
+  en: EN_BASE,
+  ee: EE_BASE,
+  ar: AR_BASE,
+  pt: PT_BASE,
+  es: ES_BASE,
+  sw: SW_BASE,
   bm: {
     ...FR_BASE,
-    envDemo: 'Misali · Danyi / Sikasso',
-    navHome: 'Daminɛ',
-    navTerritories: 'Jamana',
-    navMarket: 'Sugu',
-    navProjects: 'Baarakɛtaw',
-    navObservatory: 'Kibaruyɔrɔ',
-    navAccount: 'Jate',
-    signIn: 'Don',
-    mySpace: 'N ka yɔrɔ',
-    switchLabel: 'Yɛlɛma',
-    heroTitle: 'Ka duguw ni jamanaw siri ɲɔgɔn na. Ka ɲɛnamaya yɛlɛma.',
-    heroSubtitle:
-      'Farafinna dugukolo baarakɛminɛn min bɛ sigidaw, diyaspora, jago ni fanga lajɛ ɲɔgɔn kan.',
-    searchPlaceholder: 'Dugu, baarakɛta, sugu walima baara ɲini...',
-    exploreBtn: 'Lajɛ',
-    projectsBtn: 'Baarakɛtaw lajɛ',
-    needsTitle: 'I b’a fɛ ka mun kɛ?',
-    needsSubtitle: 'Sira nɔgɔman ka taa i ka sigida baaraw la.',
+    navHome: 'So',
+    navTerritories: 'Jamanaw',
+    navMarket: 'Suguw',
+    navProjects: 'Baaraw',
+    navAccount: 'N ka so',
+    heroTitle: 'Ka jamanaw tugun ɲɔgɔn na. Ka ɲɛnamaya yɛlɛma.',
+    exploreBtn: 'A dayɛlɛ',
+    visitPortal: 'A dayɛlɛ',
   },
   wo: {
     ...FR_BASE,
-    envDemo: 'Misal · Danyi / Thiès',
-    navHome: 'Dalal',
+    navHome: 'Dallu',
     navTerritories: 'Gox yi',
-    navMarket: 'Marsee',
-    navProjects: 'Porose yi',
-    navObservatory: 'Xibaar yi',
-    navAccount: 'Kont',
-    signIn: 'Dugg',
-    mySpace: 'Sama barab',
-    switchLabel: 'Soppi',
+    navMarket: 'Jaayukaay',
+    navProjects: 'Projet yi',
+    navAccount: 'Sama xët',
     heroTitle: 'Lëkkale gox yi. Soppi dundin wi.',
-    heroSubtitle:
-      'Jumtukaayu dijital bu Afrik ngir boole askan wi, diaspora bi, liggéeyukaay yi ak mairii yi.',
-    searchPlaceholder: 'Seet ab gox, porose, mairii walla liggéey...',
-    exploreBtn: 'Gis',
-    projectsBtn: 'Gis porose yi',
-    needsTitle: 'Lan nga bëgg def?',
-    needsSubtitle: 'Yoon wu yomb ngir jot ci liggéeyu sa gox.',
+    exploreBtn: 'Ubbi buntu bi',
+    visitPortal: 'Ubbi buntu bi',
   },
   ha: {
-    ...FR_BASE,
-    envDemo: 'Misali · NENYO Afirka',
-    navHome: 'Farko',
+    ...EN_BASE,
+    navHome: 'Gida',
     navTerritories: 'Yankuna',
-    navMarket: 'Kasuwa',
+    navMarket: 'Kasuwanni',
     navProjects: 'Ayyuka',
-    navObservatory: 'Bayanai',
     navAccount: 'Asusu',
-    signIn: 'Shiga',
-    mySpace: 'Wurina',
-    switchLabel: 'Canza',
     heroTitle: 'Haɗa yankuna. Sauya rayuwa.',
-    heroSubtitle:
-      'Tsarin dijital na yankunan Afirka da ke haɗa mazauna, ’yan ƙasashen waje, kasuwanci da hukumomi.',
-    searchPlaceholder: 'Nemi yanki, aiki, kasuwa ko hukuma...',
-    exploreBtn: 'Bincika',
-    projectsBtn: 'Duba ayyuka',
-    needsTitle: 'Me kake son yi?',
-    needsSubtitle: 'Shiga kai tsaye zuwa ayyukan yankinka ba tare da wahala ba.',
+    exploreBtn: 'Buɗe shafi',
+    visitPortal: 'Buɗe shafi',
   },
   yo: {
-    ...FR_BASE,
-    envDemo: 'Àpẹẹrẹ · NENYO Áfíríkà',
-    navHome: 'Ìbẹ̀rẹ̀',
-    navTerritories: 'Àgbègbè',
+    ...EN_BASE,
+    navHome: 'Ilé',
+    navTerritories: 'Agbègbè',
     navMarket: 'Ọjà',
-    navProjects: 'Iṣẹ́ àkànṣe',
-    navObservatory: 'Àkíyèsí',
-    navAccount: 'Àkáǹtì',
-    signIn: 'Wọlé',
-    mySpace: 'Àyè mi',
-    switchLabel: 'Yí padà',
-    heroTitle: 'Ṣíṣopọ̀ àwọn agbègbè. Yíyí ìgbésí ayé padà.',
-    heroSubtitle:
-      'Ètò ẹ̀rọ-ayélujára ti Áfíríkà tó ń so ará ìlú, àwọn ará òkè-òkun, ìṣòwò àti ìjọba ìbílẹ̀ pọ̀.',
-    searchPlaceholder: 'Wá agbègbè, iṣẹ́ àkànṣe, ọjà tàbí iṣẹ́...',
-    exploreBtn: 'Ṣàwárí',
-    projectsBtn: 'Wo àwọn iṣẹ́',
-    needsTitle: 'Kí ni o fẹ́ ṣe?',
-    needsSubtitle: 'Ìráyè tààrà sí àwọn iṣẹ́ agbègbè rẹ láìsí ìṣòro.',
+    navProjects: 'Iṣẹ́',
+    navAccount: 'Àkọọ́lẹ̀',
+    heroTitle: 'Ìsopọ̀ agbègbè. Ìyípadà ìgbésí ayé.',
+    exploreBtn: 'Ṣí ẹnu-ọ̀nà',
+    visitPortal: 'Ṣí ẹnu-ọ̀nà',
   },
-  sw: {
-    ...FR_BASE,
-    envDemo: 'Majaribio · NENYO Afrika',
-    navHome: 'Mwanzo',
-    navTerritories: 'Maeneo',
-    navMarket: 'Soko',
-    navProjects: 'Miradi',
-    navObservatory: 'Takwimu',
-    navAccount: 'Akaunti',
-    signIn: 'Ingia',
-    mySpace: 'Nafasi yangu',
-    switchLabel: 'Badili',
-    heroTitle: 'Kuunganisha maeneo. Kubadilisha maisha.',
-    heroSubtitle:
-      'Miundombinu ya kidijitali ya Kiafrika inayounganisha wakazi, diaspora, biashara, miradi na mamlaka za mitaa.',
-    searchPlaceholder: 'Tafuta eneo, mradi, huduma au soko...',
-    exploreBtn: 'Chunguza',
-    projectsBtn: 'Tazama miradi',
-    needsTitle: 'Ungependa kufanya nini?',
-    needsSubtitle: 'Ufikiaji wa moja kwa moja kwa huduma za eneo lako.',
-  },
-  ar: {
-    envDemo: 'وضع تجريبي · دانيي',
-    envLive: 'متصل · سحابة نينيو',
-    liteOff: 'بيانات أقل',
-    liteOn: '2G: نشط',
-    dark: 'داكن',
-    light: 'فاتح',
-    navHome: 'الرئيسية',
-    navTerritories: 'الأقاليم',
-    navMarket: 'السوق',
-    navProjects: 'المشاريع',
-    navObservatory: 'المرصد',
-    navAccount: 'الحساب',
-    signIn: 'دخول',
-    mySpace: 'مساحتي',
-    switchLabel: 'تغيير',
-    clearLabel: 'مسح',
-    heroTitle: 'ربط الأقاليم. تغيير الحياة.',
-    heroSubtitle:
-      'بنية تحتية رقمية إقليمية إفريقية تربط السكان والجالية والشركات والمشاريع والسلطات المحلية — انطلاقاً من محافظة دانيي.',
-    searchPlaceholder: 'ابحث عن إقليم أو مشروع أو بلدية أو خدمة...',
-    exploreBtn: 'استكشاف',
-    projectsBtn: 'عرض المشاريع',
-    needsTitle: 'ماذا تريد أن تفعل؟',
-    needsSubtitle: 'وصول مباشر إلى خدمات إقليمك دون تعقيد تقني.',
-    footerTagline:
-      'ربط الأقاليم. تغيير الحياة. بنية تحتية رقمية إقليمية إفريقية مملوكة لـ HorizonXpert.',
-  },
-  pt: {
-    envDemo: 'Modo Demo · Piloto Danyi',
-    envLive: 'Conectado · NENYO Cloud',
-    liteOff: 'Baixo dado',
-    liteOn: '2G: ativo',
-    dark: 'Escuro',
-    light: 'Claro',
-    navHome: 'Início',
-    navTerritories: 'Explorar',
-    navMarket: 'Mercado',
-    navProjects: 'Projetos',
-    navObservatory: 'Observatório',
-    navAccount: 'Conta',
-    signIn: 'Entrar',
-    mySpace: 'Meu espaço',
-    switchLabel: 'Mudar',
-    clearLabel: 'Limpar',
-    heroTitle: 'Conectar territórios. Transformar vidas.',
-    heroSubtitle:
-      'Infraestrutura digital territorial africana que liga habitantes, diáspora, empresas, projetos e autoridades locais.',
-    searchPlaceholder: 'Pesquisar território, projeto, serviço ou mercado...',
-    exploreBtn: 'Explorar',
-    projectsBtn: 'Ver projetos',
-    needsTitle: 'O que gostaria de fazer?',
-    needsSubtitle: 'Acesso direto aos serviços do seu território sem complexidade.',
-    footerTagline:
-      'Conectar territórios. Transformar vidas. Infraestrutura digital territorial pan-africana da HorizonXpert.',
-  },
-  es: {
-    envDemo: 'Modo Demo · Piloto Danyi',
-    envLive: 'Conectado · NENYO Cloud',
-    liteOff: 'Bajo dato',
-    liteOn: '2G: activo',
-    dark: 'Oscuro',
-    light: 'Claro',
-    navHome: 'Inicio',
-    navTerritories: 'Explorar',
-    navMarket: 'Mercado',
-    navProjects: 'Proyectos',
-    navObservatory: 'Observatorio',
-    navAccount: 'Cuenta',
-    signIn: 'Acceder',
-    mySpace: 'Mi espacio',
-    switchLabel: 'Cambiar',
-    clearLabel: 'Borrar',
-    heroTitle: 'Conectar territorios. Transformar vidas.',
-    heroSubtitle:
-      'Infraestructura digital territorial africana que conecta habitantes, diáspora, empresas, proyectos y autoridades locales.',
-    searchPlaceholder: 'Buscar territorio, proyecto, municipio o servicio...',
-    exploreBtn: 'Explorar',
-    projectsBtn: 'Ver proyectos',
-    needsTitle: '¿Qué desea hacer?',
-    needsSubtitle: 'Acceso directo a los servicios de su territorio sin fricción técnica.',
-    footerTagline:
-      'Conectar territorios. Transformar vidas. Infraestructura digital territorial panafricana de HorizonXpert.',
-  },
-  zh: {
-    envDemo: '演示模式 · 达尼试点',
-    envLive: '已连接 · NENYO 云端',
-    liteOff: '省流量',
-    liteOn: '2G 已开',
-    dark: '深色',
-    light: '浅色',
-    navHome: '首页',
-    navTerritories: '探索',
-    navMarket: '市场',
-    navProjects: '项目',
-    navObservatory: '数据台',
-    navAccount: '账户',
-    signIn: '登录',
-    mySpace: '我的空间',
-    switchLabel: '切换',
-    clearLabel: '清除',
-    heroTitle: '连接非洲区域，改变社区生活。',
-    heroSubtitle:
-      '泛非数字区域基础设施，连接当地居民、海外侨胞、企业、发展项目与地方政府——从多哥达尼省启航。',
-    searchPlaceholder: '搜索地区、项目、公共服务或本地商家...',
-    exploreBtn: '探索',
-    projectsBtn: '查看项目',
-    needsTitle: '您想做什么？',
-    needsSubtitle: '零门槛直达本地公共服务、市场与透明项目。',
-    footerTagline: '连接非洲区域，改变社区生活。HorizonXpert 旗下泛非区域数字基础设施。',
-  },
+  zh: ZH_BASE,
 };
+
+export function getLangCopy(lang: AppLang): UiDictionary {
+  return UI_COPY[lang] || FR_BASE;
+}

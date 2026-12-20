@@ -29,11 +29,15 @@ import {
   ProjectRecord,
 } from '../../types/nenyo';
 import { AlibabaProductMarketplace } from './AlibabaProductMarketplace';
-import { TwelveMarketplacesHub } from './TwelveMarketplacesHub';
+import { AppLang } from '../../services/i18n';
+import { MarketplaceId, TwelveMarketplacesHub } from './TwelveMarketplacesHub';
 import { StatusBadge } from './StatusBadge';
 
 interface EconomyAndProjectsViewProps {
   mode: 'economy' | 'projects';
+  lang?: AppLang;
+  initialMarketId?: MarketplaceId | null;
+  onMarketUrlChange?: (id: MarketplaceId | null) => void;
   units: AdministrativeUnit[];
   activeUnit: AdministrativeUnit;
   activeCountry: CountryConfig;
@@ -77,6 +81,9 @@ const CONTRIBUTION_TYPES: Array<{ id: ContributionType; label: string; hint: str
 
 export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
   mode,
+  lang = 'fr',
+  initialMarketId = null,
+  onMarketUrlChange,
   units,
   activeUnit,
   activeCountry,
@@ -95,6 +102,7 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
   onMarketRequestCreated,
   onSelectUnit,
 }) => {
+  const [showProformaModule, setShowProformaModule] = useState(false);
   const [category, setCategory] = useState<ListingCategory | 'all'>(initialCategory);
   const [geoScope, setGeoScope] = useState<'territory' | 'country' | 'africa'>('territory');
 
@@ -809,129 +817,39 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
   }
 
   // === MODE ÉCONOMIE : NENYO MARKETS (10 MARCHÉS SPÉCIALISÉS) ===
+  // MODE ÉCONOMIE — V10.0 HUB UNIFIÉ DES 12 MARKETPLACES FONCTIONNELLES
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="v6-card">
-        <div className="v6-row-between">
-          <div>
-            <div className="v6-kicker">NENYO MARKETS · 8 MARKETPLACES SPÉCIALISÉES (PRODUITS B2C/B2B TYPE ALIBABA)</div>
-            <h2 className="v6-h2">Économie, Emploi & Opportunités</h2>
-            <p className="v6-muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>
-              Un moteur commercial commun connecté aux portails de villages, communes, pays et échanges panafricains.
-            </p>
-          </div>
-          <button type="button" className="v6-btn v6-btn-primary" onClick={() => setNewListOpen((v) => !v)}>
-            <Plus size={15} /> Publier une offre
-          </button>
-        </div>
+    <div className="v6-stack">
+      <TwelveMarketplacesHub
+        lang={lang}
+        activeTerritoryName={activeUnit.name}
+        initialMarketId={initialMarketId}
+        onMarketUrlChange={onMarketUrlChange}
+      />
 
-        <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className={`v6-pill-btn ${geoScope === 'territory' ? 'active' : ''}`}
-            onClick={() => setGeoScope('territory')}
-          >
-            <MapPin size={13} /> {activeUnit.name}
-          </button>
-          <button
-            type="button"
-            className={`v6-pill-btn ${geoScope === 'africa' ? 'active' : ''}`}
-            onClick={() => setGeoScope('africa')}
-          >
-            <Globe size={13} /> Réseau panafricain ({listings.length})
-          </button>
+      <div className="v10-panel-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <strong style={{ color: '#0F2544' }}>
+            {lang === 'en' ? 'B2B Proforma & Export Catalog (Advanced)' : 'Catalogue B2B Proforma & Export (Avancé)'}
+          </strong>
+          <p className="v10-page-sub" style={{ margin: '2px 0 0' }}>
+            {lang === 'en'
+              ? 'Wholesale MOQ tiers, NIF/RCCM proforma invoices and supplier verification.'
+              : 'Paliers de gros (MOQ), factures proforma NIF/RCCM et paiement vérifié.'}
+          </p>
         </div>
-
-        <div className="v6-tabs-row" style={{ marginTop: 10 }}>
-          {MARKET_TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`v6-pill-btn ${category === t.id ? 'active' : ''}`}
-              onClick={() => setCategory(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          className="v10-btn-outline"
+          onClick={() => setShowProformaModule((v) => !v)}
+        >
+          {showProformaModule
+            ? lang === 'en' ? 'Hide B2B Proforma' : 'Masquer le module Proforma'
+            : lang === 'en' ? 'Open B2B Proforma' : 'Ouvrir le module Proforma B2B'}
+        </button>
       </div>
 
-      {newListOpen && (
-        <form className="v6-card" onSubmit={handleCreateListingSubmit}>
-          <h3 className="v6-h3" style={{ marginBottom: 10 }}>
-            Publier dans NENYO MARKETS
-          </h3>
-          <div className="v6-grid-2">
-            <div>
-              <label className="v6-label">Marché spécialisé</label>
-              <select
-                className="v6-input"
-                value={listCategory}
-                onChange={(e) => setListCategory(e.target.value as ListingCategory)}
-              >
-                {MARKET_TABS.filter((t) => t.id !== 'all').map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="v6-label">Territoire / Village</label>
-              <select className="v6-input" value={listUnitId} onChange={(e) => setListUnitId(e.target.value)}>
-                {units.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name} ({u.levelLabel})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="v6-label">Titre de l’offre *</label>
-              <input
-                className="v6-input"
-                value={listTitle}
-                onChange={(e) => setListTitle(e.target.value)}
-                placeholder="Ex. Manioc frais 2 tonnes, Poste comptable, Tracteur à louer..."
-                required
-              />
-            </div>
-            <div>
-              <label className="v6-label">Prix / Tarif / Rémunération</label>
-              <input
-                className="v6-input"
-                value={listPrice}
-                onChange={(e) => setListPrice(e.target.value)}
-                placeholder="Ex. 12 000 FCFA / sac ou Sur devis"
-              />
-            </div>
-          </div>
-          <label className="v6-label" style={{ marginTop: 8 }}>
-            Description, quantités, conditions
-          </label>
-          <textarea
-            className="v6-input"
-            rows={2}
-            value={listDesc}
-            onChange={(e) => setListDesc(e.target.value)}
-            placeholder="Détails utiles pour les acheteurs, candidats ou partenaires..."
-          />
-          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-            <button type="submit" className="v6-btn v6-btn-primary">
-              Publier maintenant
-            </button>
-            <button type="button" className="v6-btn v6-btn-ghost" onClick={() => setNewListOpen(false)}>
-              Annuler
-            </button>
-          </div>
-        </form>
-      )}
-
-      {filteredListings.some((l) => l.category === 'product' || l.category === 'agriculture' || Boolean(l.commerce)) && (
-        <>
-        <TwelveMarketplacesHub
-          activeTerritoryName={activeUnit.name}
-        />
+      {showProformaModule && (
         <AlibabaProductMarketplace
           listings={filteredListings.filter(
             (l) => l.category === 'product' || l.category === 'agriculture' || Boolean(l.commerce)
@@ -943,119 +861,6 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
           onPaymentIntentCreated={onPaymentIntentCreated}
           onMarketRequestCreated={onMarketRequestCreated}
         />
-        </>
-      )}
-
-      {filteredListings.some((l) => l.category !== 'product' && l.category !== 'agriculture' && !l.commerce) && (
-        <div className="v6-grid-2">
-          {filteredListings
-            .filter((l) => l.category !== 'product' && l.category !== 'agriculture' && !l.commerce)
-            .map((l) => (
-          <div key={l.id} className="v6-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div className="v6-row-between">
-              <span className="v6-badge v6-badge-info">
-                {l.category === 'job' ? <Briefcase size={12} style={{ display: 'inline' }} /> : <ShoppingBag size={12} style={{ display: 'inline' }} />}{' '}
-                {MARKET_TABS.find((t) => t.id === l.category)?.label || l.category}
-              </span>
-              <strong>{l.priceLabel}</strong>
-            </div>
-            <h3 className="v6-h3">{l.title}</h3>
-            <div className="v6-row-between" style={{ fontSize: '0.8rem' }}>
-              <span className="v6-muted">{l.providerName}</span>
-              <button type="button" className="v6-link-btn" onClick={() => onSelectUnit(l.unitId)}>
-                <MapPin size={12} /> {l.locality}
-              </button>
-            </div>
-            <p className="v6-muted" style={{ fontSize: '0.84rem' }}>
-              {l.description}
-            </p>
-            <div className="v6-row-between" style={{ marginTop: 'auto', paddingTop: 6 }}>
-              <StatusBadge status={l.provenance.status} />
-              <button
-                type="button"
-                className="v6-btn v6-btn-primary"
-                onClick={() => {
-                  setActiveListing(l);
-                  setReqFeedback(null);
-                }}
-              >
-                <Send size={13} /> {l.workflowLabel}
-              </button>
-            </div>
-          </div>
-        ))}
-        </div>
-      )}
-
-      {marketRequests.length > 0 && (
-        <div className="v6-card">
-          <h3 className="v6-h3" style={{ marginBottom: 8 }}>
-            Suivi de mes demandes, candidatures & réservations ({marketRequests.length})
-          </h3>
-          {marketRequests.map((r) => (
-            <div key={r.id} className="v6-subcard" style={{ marginBottom: 6 }}>
-              <div className="v6-row-between">
-                <strong>{r.listingTitle}</strong>
-                <span className="v6-badge v6-badge-info">{r.requestType} · {r.status}</span>
-              </div>
-              <div className="v6-muted" style={{ fontSize: '0.8rem' }}>
-                Destinataire : {r.providerName} · {r.message}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {activeListing && (
-        <div className="v6-modal-backdrop" onClick={() => setActiveListing(null)}>
-          <div className="v6-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
-            <h3 className="v6-h3">{activeListing.workflowLabel}</h3>
-            <p className="v6-muted" style={{ fontSize: '0.82rem', margin: '4px 0 12px' }}>
-              {activeListing.title} · {activeListing.providerName}
-            </p>
-            <form onSubmit={handleSubmitMarketRequest} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <input
-                className="v6-input"
-                value={reqName}
-                onChange={(e) => setReqName(e.target.value)}
-                placeholder="Votre nom ou entreprise"
-                required
-              />
-              <input
-                className="v6-input"
-                value={reqContact}
-                onChange={(e) => setReqContact(e.target.value)}
-                placeholder="Téléphone ou e-mail de contact"
-                required
-              />
-              <textarea
-                className="v6-input"
-                rows={3}
-                value={reqMessage}
-                onChange={(e) => setReqMessage(e.target.value)}
-                placeholder={
-                  activeListing.category === 'job'
-                    ? 'Présentez votre profil, expériences et disponibilités (candidature)...'
-                    : 'Précisez quantité, dates souhaitées ou besoin...'
-                }
-                required
-              />
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="submit" className="v6-btn v6-btn-primary">
-                  Envoyer
-                </button>
-                <button type="button" className="v6-btn v6-btn-ghost" onClick={() => setActiveListing(null)}>
-                  Fermer
-                </button>
-              </div>
-            </form>
-            {reqFeedback && (
-              <div className="v6-info-banner" style={{ marginTop: 10 }}>
-                <CheckCircle2 size={15} /> {reqFeedback}
-              </div>
-            )}
-          </div>
-        </div>
       )}
     </div>
   );

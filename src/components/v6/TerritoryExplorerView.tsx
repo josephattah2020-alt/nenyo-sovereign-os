@@ -309,7 +309,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
     };
   }, [subTab, liteMode, activeUnit, directChildren, scopedAssets, resolved.accentColor]);
 
-  const portalShareUrl = `${window.location.origin}/#/site/${activeUnit.slug}`;
+  const portalShareUrl = `${window.location.origin}/site/${activeUnit.slug}`;
 
   const handleCopyPortalUrl = () => {
     navigator.clipboard?.writeText(portalShareUrl).catch(() => {});
@@ -1095,7 +1095,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
             </div>
 
             <div className="v6-card v83-qr-showcase">
-              <QrPassportSvg code={`https://nenyo.africa/#/site/${activeUnit.slug}`} size={92} />
+              <QrPassportSvg code={`https://nenyo.africa/site/${activeUnit.slug}`} size={92} />
               <div style={{ flex: 1 }}>
                 <div className="v6-kicker" style={{ margin: 0 }}>PASSEPORT QR OFFICIEL</div>
                 <strong style={{ fontSize: '0.9rem', display: 'block', margin: '2px 0' }}>{activeUnit.name}</strong>
