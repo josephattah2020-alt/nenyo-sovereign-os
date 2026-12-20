@@ -445,7 +445,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
   onMarketUrlChange,
 }) => {
   const copy = getLangCopy(lang);
-  const isEn = lang === 'en' || lang === 'sw' || lang === 'ha' || lang === 'yo';
+  const isEn = lang !== 'fr';
 
   const [selectedMarket, setSelectedMarket] = useState<MarketplaceId | null>(initialMarketId);
   const [search, setSearch] = useState('');

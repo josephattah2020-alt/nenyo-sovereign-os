@@ -409,14 +409,14 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
     lat: 7.2167,
     lng: 0.6833,
     summary:
-      "Chef-lieu préfectoral et communal à Danyi-Apéyémé. Regroupe les cantons d'Atigba, Yikpa et Kakpa (incluant le Monastère de Dzogbégan).",
+      "Chef-lieu préfectoral et communal à Danyi-Apéyémé. Regroupe les cantons d’Atigba, Yikpa et Kakpa (incluant le Monastère de Dzogbégan).",
     cantonsOrSubdivisions: ['Canton Atigba', 'Canton Yikpa', 'Canton Kakpa'],
     portalConfig: {
       accentColor: '#6D28D9',
       motto: 'Danyi 1 — Pôle administratif, agricole et écotouristique',
       emblemLabel: 'DANYI 1',
       history:
-        "Issue de la loi de décentralisation togolaise, la Commune de Danyi 1 fédère les cantons d'Atigba, de Yikpa et de Kakpa autour de son chef-lieu Danyi-Apéyémé.",
+        "Issue de la loi de décentralisation togolaise, la Commune de Danyi 1 fédère les cantons d’Atigba, de Yikpa et de Kakpa autour de son chef-lieu Danyi-Apéyémé.",
     },
     provenance: {
       status: 'official',
@@ -436,7 +436,7 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
     lat: 7.168,
     lng: 0.721,
     summary:
-      "Chef-lieu à Danyi-Elavagnon. Regroupe les cantons de Danyi-Elavagnon (incluant Danyi-Wétropé), d'Ahlon et de Danyi-Kpéto-Evita.",
+      "Chef-lieu à Danyi-Elavagnon. Regroupe les cantons de Danyi-Elavagnon, d'Ahlon et de Danyi-Kpéto-Evita.",
     cantonsOrSubdivisions: ['Canton Danyi-Elavagnon', 'Canton Ahlon', 'Canton Danyi-Kpéto-Evita'],
     portalConfig: {
       accentColor: '#0F766E',
@@ -459,13 +459,13 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
     levelCode: 'canton',
     levelLabel: 'Canton',
     isTraditional: true,
-    name: "Canton d'Atigba",
+    name: "Canton d’Atigba",
     slug: 'tg/danyi/danyi-1/atigba',
     chefLieu: 'Atigba',
     lat: 7.224,
     lng: 0.678,
     summary:
-      "Canton central de Danyi 1 abritant le chef-lieu préfectoral Danyi-Apéyémé et les localités d'Atigba.",
+      "Canton central de Danyi 1 abritant le chef-lieu préfectoral Danyi-Apéyémé et les localités d’Atigba.",
     portalConfig: {
       accentColor: '#4F46E5',
       motto: 'Canton d’Atigba — Carrefour administratif et commercial du plateau',
@@ -528,7 +528,7 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
     lat: 7.168,
     lng: 0.721,
     summary:
-      "Canton chef-lieu de la Commune de Danyi 2, englobant notamment Danyi-Elavagnon et Danyi-Wétropé.",
+      "Canton chef-lieu de la Commune de Danyi 2, englobant Danyi-Elavagnon et ses localités.",
     portalConfig: {
       accentColor: '#0D9488',
       motto: 'Canton de Danyi-Elavagnon — Union villageoise et développement durable',
@@ -611,13 +611,13 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
     lat: 7.226,
     lng: 0.674,
     summary:
-      "Village historique du Canton d'Atigba. Priorités communautaires : accès à l'eau potable solaire, stockage agricole et connexion diaspora.",
+      "Village historique du Canton d’Atigba. Priorités communautaires : accès à l'eau potable solaire, stockage agricole et connexion diaspora.",
     portalConfig: {
       accentColor: '#2563EB',
       motto: 'Atigba — Eau potable, terroir et jeunesse mobilisée',
       emblemLabel: 'ATIGBA-V',
       history:
-        "Village fondateur du canton d'Atigba, reconnu pour ses plantations familiales et l'implication active de son comité villageois de développement (CVD).",
+        "Village fondateur du canton d’Atigba, reconnu pour ses plantations familiales et l'implication active de son comité villageois de développement (CVD).",
     },
     provenance: { status: 'official', source: 'Référentiel localités Danyi', updatedAt: '2026-04-01' },
   },
@@ -705,14 +705,14 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
     lat: 7.1712,
     lng: 0.7185,
     summary:
-      "Village pilote du Canton de Danyi-Elavagnon (Commune Danyi 2). Mobilisation communautaire et diaspora autour de l'EPP Danyi-Wétropé et des équipements locaux.",
+      "Village pilote du Canton d’Atigba (Commune de Danyi 1). Mobilisation communautaire et diaspora autour de l'EPP Danyi-Wétropé et des équipements locaux.",
     portalConfig: {
       accentColor: '#EA580C',
       motto: 'Danyi-Wétropé — L’éducation et la solidarité au cœur du village',
       emblemLabel: 'WÉTROPÉ',
       bannerUrl: '/images/chantier-danyi-wetrope.jpg',
       history:
-        "Village rattaché au canton de Danyi-Elavagnon, Danyi-Wétropé est le premier village pilote du module Crowdfunding transparent NENYO avec suivi public de son école primaire.",
+        "Village rattaché au canton d’Atigba, Danyi-Wétropé est le premier village pilote du module Crowdfunding transparent NENYO avec suivi public de son école primaire.",
     },
     provenance: { status: 'official', source: 'Référentiel localités Danyi 2', updatedAt: '2026-04-01' },
   },
@@ -995,7 +995,7 @@ export const COMMUNITY_PLACES: CommunityPlace[] = [
     placeType: 'village',
     lat: 7.1712,
     lng: 0.7185,
-    description: 'Village du Canton de Danyi-Elavagnon (Commune Danyi 2), site pilote éducation.',
+    description: 'Village du Canton d’Atigba (Commune de Danyi 1), site pilote éducation.',
     provenance: { status: 'official', source: 'Référentiel localités Danyi 2', updatedAt: '2026-04-01' },
   },
 ];
@@ -1043,7 +1043,7 @@ export const PUBLIC_SERVICES_CATALOG: PublicServiceRecord[] = [
     relatedUnitIds: ['tg-danyi-2-elavagnon'],
     name: 'École Primaire Publique (EPP) Danyi-Wétropé',
     category: 'education',
-    locality: 'Danyi-Wétropé (Canton Danyi-Elavagnon)',
+    locality: 'Danyi-Wétropé (Canton d’Atigba)',
     hours: 'Lun – Ven · 07h00 – 12h00 / 15h00 – 17h00',
     servicesOffered: ['Enseignement primaire CP1–CM2', 'Association des parents d’élèves (APE)'],
     contactNote: 'Établissement scolaire public de proximité.',
@@ -1057,7 +1057,7 @@ export const INFRASTRUCTURE_ASSETS: InfrastructureAsset[] = [
     qrCode: 'NENYO-INF-TG-DNY-001',
     unitId: 'tg-danyi-wetrope',
     relatedUnitIds: ['tg-danyi-2-elavagnon', 'tg-danyi-2'],
-    locality: 'Danyi-Wétropé (Canton Danyi-Elavagnon)',
+    locality: 'Danyi-Wétropé (Canton d’Atigba)',
     name: 'École Primaire Publique de Danyi-Wétropé',
     category: 'education',
     condition: 'maintenance_needed',
@@ -1120,7 +1120,7 @@ export const PROJECTS_CATALOG: ProjectRecord[] = [
     id: 'prj-epp-wetrope',
     unitId: 'tg-danyi-wetrope',
     relatedUnitIds: ['tg-danyi-2-elavagnon', 'tg-danyi-2'],
-    locality: 'Danyi-Wétropé · Canton Danyi-Elavagnon',
+    locality: 'Danyi-Wétropé · Canton d’Atigba',
     title: 'Réhabilitation & extension de l’EPP Danyi-Wétropé',
     sector: 'Éducation',
     carrier: 'Comité Villageois de Développement (CVD) Danyi-Wétropé',
@@ -1138,7 +1138,7 @@ export const PROJECTS_CATALOG: ProjectRecord[] = [
         id: 'prf-1',
         title: 'État des lieux initial & devis quincaillerie (exemple)',
         date: '2026-04-18',
-        location: 'Danyi-Wétropé, Commune Danyi 2',
+        location: 'Danyi-Wétropé, Commune de Danyi 1',
         gps: '7.1712° N, 0.7185° E',
         imageUrl: '/images/chantier-danyi-wetrope.jpg',
         sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
@@ -1676,7 +1676,7 @@ export const COMMUNITY_FEED_INITIAL: CommunityPostRecord[] = [
     category: 'diaspora',
     title: 'Mobilisation fournitures scolaires pour la rentrée à Danyi-Wétropé',
     body: 'Nous recensons les besoins en cahiers et manuels avec les directeurs d’école du canton Danyi-Elavagnon avant le lancement officiel de la campagne.',
-    locality: 'Danyi-Wétropé · Canton Danyi-Elavagnon',
+    locality: 'Danyi-Wétropé · Canton d’Atigba',
     createdAt: '2026-04-18',
     provenanceStatus: 'demo',
   },

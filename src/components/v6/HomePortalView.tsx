@@ -133,90 +133,90 @@ export const HomePortalView: React.FC<Props> = ({
     () => [
       {
         code: 'TERRITORIES',
-        title: lang === 'en' ? 'Territories & Portals' : 'Territoires & Portails',
+        title: lang !== 'fr' ? 'Territories & Portals' : 'Territoires & Portails',
         desc:
-          lang === 'en'
+          lang !== 'fr'
             ? 'Countries, regions, prefectures, municipalities, cantons & villages'
             : 'Pays, régions, préfectures, communes, cantons & villages',
         icon: Compass,
-        accent: '#0F2544',
+        accent: '#5B2D8E',
         onClick: () => onNavigate('territories'),
       },
       {
         code: 'PEOPLE & FAMILIES',
-        title: lang === 'en' ? 'People & Families' : 'Familles & Diaspora',
+        title: lang !== 'fr' ? 'People & Families' : 'Familles & Diaspora',
         desc:
-          lang === 'en'
+          lang !== 'fr'
             ? 'Sovereign identity, private genealogy, associations & diaspora'
             : 'Identité, généalogie privée, associations & diaspora',
         icon: Users,
-        accent: '#145A46',
+        accent: '#00966E',
         onClick: () => onNavigate('account'),
       },
       {
         code: 'ECONOMY',
-        title: lang === 'en' ? '12 Marketplaces' : '12 Marketplaces',
+        title: lang !== 'fr' ? '12 Marketplaces' : '12 Marketplaces',
         desc:
-          lang === 'en'
+          lang !== 'fr'
             ? 'Agri, B2B/RFQ, services, jobs, real estate, tourism & logistics'
             : 'Agri, B2B/RFQ, services, emplois, foncier, tourisme & logistique',
         icon: ShoppingBag,
-        accent: '#9A5B13',
+        accent: '#FF6B35',
         onClick: () => onNavigate('economy'),
       },
       {
         code: 'DEVELOPMENT',
-        title: lang === 'en' ? 'Projects & Impact' : 'Projets & Impact',
+        title: lang !== 'fr' ? 'Projects & Impact' : 'Projets & Impact',
         desc:
-          lang === 'en'
+          lang !== 'fr'
             ? 'Documented projects, milestones & geolocated field proof'
             : 'Projets bancables, jalons & preuves terrain géolocalisées',
         icon: FolderKanban,
-        accent: '#145A46',
+        accent: '#00966E',
         onClick: () => onNavigate('projects'),
       },
       {
         code: 'CIVIC',
-        title: lang === 'en' ? 'Civic & Governance' : 'Civique & Services',
+        title: lang !== 'fr' ? 'Civic & Governance' : 'Civique & Services',
         desc:
-          lang === 'en'
+          lang !== 'fr'
             ? 'Citizen desk, participatory budgets & institutional workflows'
             : 'Participation, institutions, guichets & réclamations locales',
         icon: Landmark,
-        accent: '#0F2544',
+        accent: '#5B2D8E',
         onClick: () => onNavigate('governance'),
       },
       {
         code: 'KNOWLEDGE',
-        title: lang === 'en' ? 'Knowledge & Heritage' : 'Savoirs & Patrimoine',
+        title: lang !== 'fr' ? 'Knowledge & Heritage' : 'Savoirs & Patrimoine',
         desc:
-          lang === 'en'
+          lang !== 'fr'
             ? 'Local training, RadioReporter, cantonal archives & open data'
             : 'Formations, médias locaux, patrimoine cantonal & données',
         icon: BookOpen,
-        accent: '#7C4A15',
+        accent: '#D97706',
         onClick: () => onNavigate('territories'),
       },
       {
         code: 'INFRASTRUCTURE',
-        title: lang === 'en' ? 'Infrastructure & GIS' : 'Infrastructures & SIG',
+        title: lang !== 'fr' ? 'Infrastructure & GIS' : 'Infrastructures & SIG',
         desc:
-          lang === 'en'
+          lang !== 'fr'
             ? 'Schools, boreholes, roads, clinics & QR asset passports'
             : 'Écoles, forages, routes, centres de santé & passeports QR',
         icon: Wrench,
-        accent: '#1E4A7A',
+        accent: '#5B2D8E',
         onClick: () => onNavigate('territories'),
       },
       {
         code: 'LIVING',
-        title: lang === 'en' ? 'Daily Local Life' : 'Vie Locale & Services',
+        title: lang !== 'fr' ? 'Daily Local Life' : 'Vie Locale & Services',
         desc:
-          lang === 'en'
+          lang !== 'fr'
             ? 'Everyday services, mobility, events & verified local providers'
             : 'Vie quotidienne, mobilité, événements & artisans vérifiés',
         icon: Home,
-        accent: '#145A46',
+        accent: '#00966E',
         onClick: () => onNavigate('economy'),
       },
     ],
@@ -365,19 +365,19 @@ export const HomePortalView: React.FC<Props> = ({
           <div className="v10-hero-metrics">
             <div className="v10-metric-item">
               <strong>{units.length}</strong>
-              <span>{lang === 'en' ? 'Active portals' : 'Portails actifs'}</span>
+              <span>{lang !== 'fr' ? 'Active portals' : 'Portails actifs'}</span>
             </div>
             <div className="v10-metric-item">
               <strong>{danyiCount}</strong>
-              <span>{lang === 'en' ? 'Danyi pilot units' : 'Entités Danyi'}</span>
+              <span>{lang !== 'fr' ? 'Danyi pilot units' : 'Entités Danyi'}</span>
             </div>
             <div className="v10-metric-item">
               <strong>12</strong>
-              <span>{lang === 'en' ? 'Marketplaces' : 'Marketplaces'}</span>
+              <span>{lang !== 'fr' ? 'Marketplaces' : 'Marketplaces'}</span>
             </div>
             <div className="v10-metric-item">
               <strong>{INFRASTRUCTURE_ASSETS.length + projects.length}</strong>
-              <span>{lang === 'en' ? 'Tracked assets' : 'Actifs & Projets'}</span>
+              <span>{lang !== 'fr' ? 'Tracked assets' : 'Actifs & Projets'}</span>
             </div>
           </div>
         </div>
@@ -436,7 +436,7 @@ export const HomePortalView: React.FC<Props> = ({
             <div>
               <strong>NENYO CONTINENTAL</strong>
               <span>
-                {lang === 'en'
+                {lang !== 'fr'
                   ? 'Pan-African network, AfCFTA corridors & cross-border services'
                   : 'Réseau panafricain, ZLECAf et services transcontinentaux'}
               </span>
@@ -453,16 +453,16 @@ export const HomePortalView: React.FC<Props> = ({
               onClick={() => onSelectUnit('af-west')}
             >
               <strong>NENYO WEST AFRICA</strong>
-              <span>{lang === 'en' ? 'ECOWAS / WAEMU cooperation' : 'Coopération CEDEAO / UEMOA'}</span>
+              <span>{lang !== 'fr' ? 'ECOWAS / WAEMU cooperation' : 'Coopération CEDEAO / UEMOA'}</span>
             </button>
             <button
               type="button"
               className="v10-fed-card"
               onClick={() => onOpenTerritoryPicker()}
             >
-              <strong>{lang === 'en' ? 'OTHER REGIONS' : 'AUTRES RÉGIONS'}</strong>
+              <strong>{lang !== 'fr' ? 'OTHER REGIONS' : 'AUTRES RÉGIONS'}</strong>
               <span>
-                {lang === 'en'
+                {lang !== 'fr'
                   ? 'Central, East, Southern & North Africa'
                   : 'Afrique centrale, orientale, australe & nord'}
               </span>
@@ -491,7 +491,7 @@ export const HomePortalView: React.FC<Props> = ({
           <div className="v10-fed-bottom">
             <div className="v10-fed-bottom-head">
               <Layers size={18} />
-              <strong>{lang === 'en' ? 'AUTONOMOUS TERRITORIAL PORTALS' : 'PORTAILS TERRITORIAUX AUTONOMES'}</strong>
+              <strong>{lang !== 'fr' ? 'AUTONOMOUS TERRITORIAL PORTALS' : 'PORTAILS TERRITORIAUX AUTONOMES'}</strong>
             </div>
             <p>
               Districts · Régions · Préfectures · Communes · Cantons · Villes · Villages
@@ -507,7 +507,7 @@ export const HomePortalView: React.FC<Props> = ({
                 Village de Danyi-Wétropé
               </button>
               <button type="button" onClick={() => onOpenTerritoryPicker()}>
-                {lang === 'en' ? 'Full directory' : 'Annuaire complet'} →
+                {lang !== 'fr' ? 'Full directory' : 'Annuaire complet'} →
               </button>
             </div>
           </div>
@@ -524,12 +524,12 @@ export const HomePortalView: React.FC<Props> = ({
 
         <div className="v10-filter-strip" role="tablist">
           {[
-            { id: 'pilots', label: lang === 'en' ? 'Pilots (Danyi & DAGL)' : 'Pilotes (Danyi & DAGL)' },
-            { id: 'regions', label: lang === 'en' ? 'Togo & 5 Regions' : 'Togo & 5 Régions' },
-            { id: 'prefectures', label: lang === 'en' ? 'Prefectures & DAGL' : 'Préfectures & DAGL' },
-            { id: 'communes', label: lang === 'en' ? 'Municipalities (15)' : 'Communes (15)' },
-            { id: 'cantons', label: lang === 'en' ? 'Cantons (6)' : 'Cantons (6)' },
-            { id: 'localities', label: lang === 'en' ? 'Towns & Villages (57)' : 'Villes & Villages (57)' },
+            { id: 'pilots', label: lang !== 'fr' ? 'Pilots (Danyi & DAGL)' : 'Pilotes (Danyi & DAGL)' },
+            { id: 'regions', label: lang !== 'fr' ? 'Togo & 5 Regions' : 'Togo & 5 Régions' },
+            { id: 'prefectures', label: lang !== 'fr' ? 'Prefectures & DAGL' : 'Préfectures & DAGL' },
+            { id: 'communes', label: lang !== 'fr' ? 'Municipalities (15)' : 'Communes (15)' },
+            { id: 'cantons', label: lang !== 'fr' ? 'Cantons (6)' : 'Cantons (6)' },
+            { id: 'localities', label: lang !== 'fr' ? 'Towns & Villages (57)' : 'Villes & Villages (57)' },
           ].map((tab) => (
             <button
               key={tab.id}
