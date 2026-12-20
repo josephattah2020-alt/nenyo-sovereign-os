@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `26.0.0`
+> **Version** : `26.1.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -78,3 +78,8 @@ npm run build
 ## Nouveautés V26.0.0 — Vitrines Éditoriales Bento & Façade Publique Propre
 - Refonte complète de `TerritorialLevelLayout.tsx` en **bento éditorial photo plein cadre** différencié par niveau (`macro`, `hub`, `local`) avec bandeau d'indicateurs clair.
 - Masquage strict des informations internes au public : bouton `Ecosystem Studio (Admin)` protégé par `canEdit`, `ReferentielLayoutExplorer` réservé aux admins connectés, suppression des libellés techniques (`Supabase live`, `Hybride local`, `Preset actif`, `verified_by <> submitted_by`, `Sovereign OS · Version`).
+
+## Correctifs UX Mobile V26.1.0 (d'après captures réelles)
+- Onglet `Back-Office Délégué (22 Modules)` masqué aux visiteurs publics dans `TerritoryExplorerView.tsx` (réservé aux rôles habilités sous le nom `Administration`).
+- Correction du bug d'auto-tutelle dans `TerritorialBackOfficePanel.tsx` (`parentUnit.id !== unit.id`) et nettoyage complet des titres/sous-titres techniques.
+- Onglets admin `.v9-subtabs` convertis en barre horizontale tactile sur mobile + grille KPI 3 colonnes compacte.

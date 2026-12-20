@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (26.0.0)', () => {
+test('package.json and README.md versions are synchronized (26.1.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '26.0.0');
-  assert.ok(readme.includes('26.0.0'));
+  assert.equal(pkg.version, '26.1.0');
+  assert.ok(readme.includes('26.1.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -310,4 +310,20 @@ test('V26.0 TerritorialLevelLayout renders visual bento editorial showcase with 
   assert.ok(tll.includes('/images/danyi-village.jpg'));
   assert.ok(tll.includes('/images/promo-agri.jpg'));
   assert.ok(tll.includes('/images/promo-tourism.jpg'));
+});
+
+test('V26.1 mobile back-office tab is gated behind canManageTerritory and self-parent bug is fixed', () => {
+  const tev = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritoryExplorerView.tsx'), 'utf8');
+  assert.ok(tev.includes('canManageTerritory'));
+  assert.equal(tev.includes('Back-Office Délégué (22 Modules)'), false);
+  const bo = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritorialBackOfficePanel.tsx'), 'utf8');
+  assert.ok(bo.includes('parentUnit.id !== unit.id'));
+  assert.equal(bo.includes('PLATEFORME AUTONOME FÉDÉRÉE'), false);
+  assert.equal(bo.includes('sans recompiler la plateforme'), false);
+});
+
+test('V26.1 CSS enforces single-row scrollable mobile .v9-subtabs', () => {
+  const css = fs.readFileSync(path.join(root, 'src', 'index.css'), 'utf8');
+  assert.ok(css.includes('/* V26.1 mobile subtabs fix */'));
+  assert.ok(css.includes('flex-wrap: nowrap !important'));
 });

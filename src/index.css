@@ -8958,3 +8958,34 @@ button.v6-subcard:hover {
     min-height: 220px;
   }
 }
+
+/* V26.1 mobile subtabs fix */
+.v9-subtabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  gap: 8px !important;
+  padding-bottom: 6px !important;
+  scrollbar-width: none;
+}
+.v9-subtabs::-webkit-scrollbar {
+  display: none;
+}
+.v9-subtab {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+.v9-backoffice-kpis {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+@media (max-width: 640px) {
+  .v9-backoffice-shell {
+    padding: 12px !important;
+  }
+  .v9-mini-kpi {
+    padding: 10px 8px !important;
+  }
+}

@@ -138,6 +138,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
   onOpenEconomySection,
   onOpenFamilySection,
 }) => {
+  const canManageTerritory = Boolean(session.authenticated && ['admin_nenyo', 'superviseur', 'collectivite'].includes(session.role));
   const [subTab, setSubTab] = useState<string>(initialSubTab || 'overview');
   const [quickUnitQuery, setQuickUnitQuery] = useState('');
   const [customizerOpen, setCustomizerOpen] = useState(false);
@@ -305,7 +306,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
     });
 
     mapInstanceRef.current = map;
-    return () => {
+  return () => {
       map.remove();
       mapInstanceRef.current = null;
     };
@@ -846,13 +847,15 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         >
           <Compass size={14} /> Vitrine & Carte
         </button>
-        <button
-          type="button"
-          className={`v8-portal-tab ${subTab === 'backoffice' ? 'active' : ''}`}
-          onClick={() => setSubTab('backoffice')}
-        >
-          <ShieldCheck size={14} /> Back-Office Délégué (22 Modules)
-        </button>
+        {canManageTerritory && (
+          <button
+            type="button"
+            className={`v8-portal-tab ${subTab === 'backoffice' ? 'active' : ''}`}
+            onClick={() => setSubTab('backoffice')}
+          >
+            <ShieldCheck size={14} /> Administration
+          </button>
+        )}
         <button
           type="button"
           className={`v8-portal-tab ${subTab === 'invest' ? 'active' : ''}`}
@@ -954,7 +957,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
       )}
 
       {/* ONGLET 1 : VITRINE PRESTIGE DU SOUS-SITE (V8.3) */}
-      {subTab === 'backoffice' && (
+      {canManageTerritory && subTab === 'backoffice' && (
         <TerritorialBackOfficePanel
           unit={activeUnit}
           parentUnit={parentUnit}
@@ -977,9 +980,11 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
                 {ancestors.map((a) => a.name).join(' · ') || 'Réseau NENYO'} · Territoire · Services · Économie · Projets · Communautés · Données
               </p>
             </div>
-            <button type="button" className="v91-admin-pill" onClick={() => setSubTab('backoffice')}>
-              ⚙️ Espace de gestion du territoire (Back-Office)
-            </button>
+            {canManageTerritory && (
+              <button type="button" className="v91-admin-pill" onClick={() => setSubTab('backoffice')}>
+                Gérer ce territoire
+              </button>
+            )}
           </div>
           <div className="v91-8grid">
             <button type="button" className="v91-tile" onClick={() => setSubTab('backoffice')}>

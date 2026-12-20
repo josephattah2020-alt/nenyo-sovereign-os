@@ -257,11 +257,11 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
     <div className="v9-backoffice-shell">
       <div className="v9-backoffice-header">
         <div>
-          <span className="v9-pill-badge">PLATEFORME AUTONOME FÉDÉRÉE · {unit.levelLabel.toUpperCase()}</span>
+          <span className="v9-pill-badge">ESPACE DE GESTION · {unit.levelLabel.toUpperCase()}</span>
           <h3>{authorityTitle} — {unit.name}</h3>
           <p className="v6-muted">
-            Périmètre délégué : {childUnits.length} entité(s) rattachée(s) · {scopedProjects.length} projet(s) · {scopedAlerts.length} alerte(s) · {activeModuleCount}/22 modules actifs.
-            {parentUnit ? ` Autorité de tutelle / escalade : ${parentUnit.name}.` : ''}
+            {childUnits.length} entité(s) rattachée(s) · {scopedProjects.length} projet(s) · {scopedAlerts.length} alerte(s).
+            {parentUnit && parentUnit.id !== unit.id ? ` Rattaché à : ${parentUnit.name}.` : ''}
           </p>
         </div>
         <div className="v9-backoffice-kpis">
@@ -271,11 +271,11 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
           </div>
           <div className="v9-mini-kpi">
             <strong>13</strong>
-            <span>Rôles RBAC</span>
+            <span>Accès &amp; rôles</span>
           </div>
           <div className="v9-mini-kpi">
-            <strong>PWA + USSD</strong>
-            <span>Accès Offline</span>
+            <strong>Mobile</strong>
+            <span>Mode léger actif</span>
           </div>
         </div>
       </div>
@@ -292,35 +292,35 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
             ? '🏛️ Patrimoine Cantonal'
             : unit.levelCode === 'village'
             ? '🎙️ Poste Ambassadeur & RadioReporter'
-            : '⚡ Pilotage Territorial'}
+            : 'Tableau de bord'}
         </button>
         <button
           type="button"
           className={`v9-subtab ${subTab === 'workflow' ? 'active' : ''}`}
           onClick={() => setSubTab('workflow')}
         >
-          ✅ Validation Multi-Niveaux ({scopedProjects.length + scopedAlerts.length})
+          Validations ({scopedProjects.length + scopedAlerts.length})
         </button>
         <button
           type="button"
           className={`v9-subtab ${subTab === 'egov' ? 'active' : ''}`}
           onClick={() => setSubTab('egov')}
         >
-          🏛️ E-Gouvernement & Guichet ({egovRequests.length})
+          Démarches & guichet ({egovRequests.length})
         </button>
         <button
           type="button"
           className={`v9-subtab ${subTab === 'modules' ? 'active' : ''}`}
           onClick={() => setSubTab('modules')}
         >
-          🧩 22 Modules Configurables
+          Modules
         </button>
         <button
           type="button"
           className={`v9-subtab ${subTab === 'roles' ? 'active' : ''}`}
           onClick={() => setSubTab('roles')}
         >
-          🛡️ 13 Rôles & Conformité
+          Équipe & droits
         </button>
       </div>
 
@@ -727,11 +727,11 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
       {subTab === 'modules' && (
         <div className="v6-card">
           <div className="v9-card-head">
-            <h4>Catalogue des 22 Modules Configurables du Sous-Site</h4>
+            <h4>Services actifs sur ce portail</h4>
             <span className="v9-status-chip ok">{activeModuleCount} / 22 activés</span>
           </div>
           <p className="v6-muted">
-            Chaque territoire active uniquement les modules adaptés à son mandat sans recompiler la plateforme. Les fonctions fintech dépositaires restent strictement verrouillées tant qu’un partenaire agréé BCEAO/UEMOA n’est pas contractualisé.
+            Activez ou masquez les services disponibles pour les habitants et acteurs de ce territoire.
           </p>
           <div className="v9-modules-grid">
             {OFFICIAL_22_MODULES.map((mod) => {
@@ -767,7 +767,7 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
       {subTab === 'roles' && (
         <div className="v6-card">
           <div className="v9-card-head">
-            <h4>Matrice des 13 Rôles RBAC/ABAC & Conformité Souveraine</h4>
+            <h4>Équipe et niveaux d’accès</h4>
             <span className="v9-status-chip ok">13 rôles officiels</span>
           </div>
           <div className="v9-roles-grid">
