@@ -56,6 +56,7 @@ import { EconomyAndProjectsView } from './components/v6/EconomyAndProjectsView';
 import { MarketplaceId } from './components/v6/TwelveMarketplacesHub';
 import { GovernanceObservatoryView } from './components/v6/GovernanceObservatoryView';
 import { ReferentielLayoutExplorer } from './components/v6/ReferentielLayoutExplorer';
+import { SocialShareFeedbackBar } from './components/v6/SocialShareFeedbackBar';
 import { EcosystemAppLauncher } from './components/v6/EcosystemAppLauncher';
 import { resolveTenantFromLocation } from './services/tenantRouter';
 import { HomePortalView } from './components/v6/HomePortalView';
@@ -729,6 +730,8 @@ export function App() {
         </div>
       </main>
 
+      <SocialShareFeedbackBar activeTerritoryName={activeUnit?.name || 'NENYO'} activeTerritoryId={activeUnit?.id || 'africa'} />
+
       {/* PIED DE PAGE INSTITUTIONNEL */}
       <footer className="v6-footer">
         <div className="v6-container v6-footer-inner">
@@ -753,7 +756,7 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 25.0 · Écosystème territorial fédéré
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 25.1 · Écosystème territorial fédéré
           </div>
         </div>
       </footer>

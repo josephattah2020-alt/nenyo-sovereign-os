@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `25.0.0`
+> **Version** : `25.1.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -69,3 +69,8 @@ npm run build
 - Ajout de `src/components/v6/ContentTrustBadge.tsx` et `src/components/v6/ReferentielLayoutExplorer.tsx` (monté dans l'Observatoire / Gouvernance).
 - Séparation stricte public / admin dans `TerritorialLevelLayout.tsx` : le bouton `Piloter les blocs` est masqué tant que `canEdit` n'est pas vrai (`admin_nenyo`, `superviseur` ou `collectivite` authentifié).
 - Matrice d'exécution Vague 1 : `NENYO_VAGUE1_EXECUTION_MATRIX_V25.md`.
+
+## Nouveautés V25.1.0 — Open Graph, Partage Réseaux Sociaux & Avis
+- Ajout des balises Open Graph (`og:*`), Twitter Cards (`twitter:*`), `canonical` et JSON-LD dans `index.html`.
+- Bannière sociale `public/images/og-nenyo.jpg` (1200×630) optimisée pour WhatsApp, Facebook, X et LinkedIn.
+- Nouveau composant `src/components/v6/SocialShareFeedbackBar.tsx` monté dans `src/App.tsx` (partage natif/réseaux + recueil d'avis utilisateurs via `dataRepository.ts` → `public.contents`).

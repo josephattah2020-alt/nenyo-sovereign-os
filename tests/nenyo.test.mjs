@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (25.0.0)', () => {
+test('package.json and README.md versions are synchronized (25.1.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '25.0.0');
-  assert.ok(readme.includes('25.0.0'));
+  assert.equal(pkg.version, '25.1.0');
+  assert.ok(readme.includes('25.1.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -269,4 +269,25 @@ test('V25.0 ReferentielLayoutExplorer is mounted in App.tsx and Vague 1 matrix e
   assert.ok(app.includes('<ReferentielLayoutExplorer />'));
   assert.equal(fs.existsSync(path.join(root, 'NENYO_VAGUE1_EXECUTION_MATRIX_V25.md')), true);
   assert.equal(fs.existsSync(path.join(root, 'src', 'components', 'v6', 'ContentTrustBadge.tsx')), true);
+});
+
+test('V25.1 Open Graph metadata and 1200x630 og-nenyo.jpg banner are configured', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('property="og:title"'));
+  assert.ok(html.includes('property="og:image"'));
+  assert.ok(html.includes('name="twitter:card"'));
+  assert.ok(html.includes('og-nenyo.jpg'));
+  assert.ok(html.includes('application/ld+json'));
+  const ogImg = path.join(root, 'public', 'images', 'og-nenyo.jpg');
+  assert.equal(fs.existsSync(ogImg), true);
+  assert.ok(fs.statSync(ogImg).size > 40_000);
+});
+
+test('V25.1 SocialShareFeedbackBar is wired in App.tsx and uses dataRepository', () => {
+  const p = path.join(root, 'src', 'components', 'v6', 'SocialShareFeedbackBar.tsx');
+  assert.equal(fs.existsSync(p), true);
+  const code = fs.readFileSync(p, 'utf8');
+  assert.ok(code.includes('wa.me') && code.includes('saveRecord('));
+  const app = fs.readFileSync(path.join(root, 'src', 'App.tsx'), 'utf8');
+  assert.ok(app.includes('<SocialShareFeedbackBar '));
 });
