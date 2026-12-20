@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Compass,
+  ShieldCheck,
   FolderKanban,
   FileText,
   GraduationCap,
@@ -62,6 +63,7 @@ import {
 } from '../../types/nenyo';
 import { NenyoInvestAndNeedsPanel } from './NenyoInvestAndNeedsPanel';
 import { QrPassportSvg } from './QrPassportSvg';
+import { TerritorialBackOfficePanel } from './TerritorialBackOfficePanel';
 import { StatusBadge } from './StatusBadge';
 
 interface TerritoryExplorerViewProps {
@@ -136,6 +138,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
   onOpenFamilySection,
 }) => {
   const [subTab, setSubTab] = useState<string>(initialSubTab || 'overview');
+  const [quickUnitQuery, setQuickUnitQuery] = useState('');
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [addVillageOpen, setAddVillageOpen] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -188,6 +191,22 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
 
   const ancestors = useMemo(() => getAncestors(units, activeUnit.id), [units, activeUnit.id]);
   const directChildren = useMemo(() => getDirectChildren(units, activeUnit.id), [units, activeUnit.id]);
+  const parentUnit = useMemo(
+    () => (ancestors.length > 0 ? ancestors[ancestors.length - 1] : null),
+    [ancestors]
+  );
+  const quickSearchMatches = useMemo(() => {
+    const q = quickUnitQuery.trim().toLowerCase();
+    if (!q) return [];
+    return units
+      .filter(
+        (u) =>
+          u.name.toLowerCase().includes(q) ||
+          u.levelLabel.toLowerCase().includes(q) ||
+          u.slug.toLowerCase().includes(q)
+      )
+      .slice(0, 10);
+  }, [units, quickUnitQuery]);
 
   // Agrégation dynamique multi-territoriale (zéro duplication !)
   const scopedProjects = useMemo(
@@ -755,6 +774,46 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         </div>
       )}
 
+      {/* ACCÈS RAPIDE V9.0 : 55 VILLAGES & 2 VILLES DE DANYI + 13 COMMUNES DAGL */}
+      <div className="v9-quick-finder">
+        <div className="v9-quick-finder-row">
+          <input
+            type="search"
+            value={quickUnitQuery}
+            onChange={(e) => setQuickUnitQuery(e.target.value)}
+            placeholder="Rechercher un des 55 villages ou 2 villes de Danyi, un canton, ou une des 13 communes du DAGL..."
+            aria-label="Recherche rapide de territoire"
+          />
+          <button type="button" className="v6-btn secondary" onClick={() => onSelectUnit('tg-danyi')}>
+            Préfecture de Danyi
+          </button>
+          <button type="button" className="v6-btn secondary" onClick={() => onSelectUnit('tg-danyi-ville-apeyeme')}>
+            Ville d’Apéyémé
+          </button>
+          <button type="button" className="v6-btn secondary" onClick={() => onSelectUnit('tg-dagl')}>
+            DAGL (13 communes)
+          </button>
+        </div>
+        {quickSearchMatches.length > 0 && (
+          <div className="v9-quick-results">
+            {quickSearchMatches.map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                className="v9-unit-chip"
+                onClick={() => {
+                  onSelectUnit(u.id);
+                  setQuickUnitQuery('');
+                }}
+              >
+                <strong>{u.name}</strong>
+                <span>{u.levelLabel}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* BARRE D'ONGLETS INSTITUTIONNELLE DU PORTAIL TERRITORIAL */}
       <div className="v8-portal-nav" role="tablist" aria-label="Sections de la vitrine territoriale">
         <button
@@ -763,6 +822,13 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
           onClick={() => setSubTab('overview')}
         >
           <Compass size={14} /> Vitrine & Carte
+        </button>
+        <button
+          type="button"
+          className={`v8-portal-tab ${subTab === 'backoffice' ? 'active' : ''}`}
+          onClick={() => setSubTab('backoffice')}
+        >
+          <ShieldCheck size={14} /> Back-Office Délégué (22 Modules)
         </button>
         <button
           type="button"
@@ -865,6 +931,18 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
       )}
 
       {/* ONGLET 1 : VITRINE PRESTIGE DU SOUS-SITE (V8.3) */}
+      {subTab === 'backoffice' && (
+        <TerritorialBackOfficePanel
+          unit={activeUnit}
+          parentUnit={parentUnit}
+          childUnits={directChildren}
+          scopedProjects={scopedProjects}
+          scopedAlerts={scopedAlerts}
+          scopedMedia={scopedMedia}
+          onSelectUnit={onSelectUnit}
+        />
+      )}
+
       {subTab === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {/* 1. BARRE D'ACTIONS CITOYENNES & INSTITUTIONNELLES ADAPTÉE AU NIVEAU */}

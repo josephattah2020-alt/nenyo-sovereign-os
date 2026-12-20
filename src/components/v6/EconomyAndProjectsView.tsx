@@ -29,6 +29,7 @@ import {
   ProjectRecord,
 } from '../../types/nenyo';
 import { AlibabaProductMarketplace } from './AlibabaProductMarketplace';
+import { TwelveMarketplacesHub } from './TwelveMarketplacesHub';
 import { StatusBadge } from './StatusBadge';
 
 interface EconomyAndProjectsViewProps {
@@ -927,6 +928,10 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
       )}
 
       {filteredListings.some((l) => l.category === 'product' || l.category === 'agriculture' || Boolean(l.commerce)) && (
+        <>
+        <TwelveMarketplacesHub
+          activeTerritoryName={activeUnit.name}
+        />
         <AlibabaProductMarketplace
           listings={filteredListings.filter(
             (l) => l.category === 'product' || l.category === 'agriculture' || Boolean(l.commerce)
@@ -938,6 +943,7 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
           onPaymentIntentCreated={onPaymentIntentCreated}
           onMarketRequestCreated={onMarketRequestCreated}
         />
+        </>
       )}
 
       {filteredListings.some((l) => l.category !== 'product' && l.category !== 'agriculture' && !l.commerce) && (

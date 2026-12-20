@@ -17,6 +17,7 @@ import {
   TerritorialNeedRecord,
   TerritorialResourceRecord,
 } from '../types/nenyo';
+import { DANYI_CITIES_UNITS, DANYI_ADDITIONAL_VILLAGES, DAGL_METROPOLITAN_UNITS } from './danyiAndDaglDirectory';
 
 export const DEFAULT_FEATURE_FLAGS: TerritorialFeatureFlags = {
   crowdfunding: true,
@@ -37,7 +38,7 @@ export const COUNTRIES_CONFIG: CountryConfig[] = [
     flag: '🇹🇬',
     currency: 'FCFA',
     languages: ['Français', 'Ewé', 'Kabyè'],
-    adminLevels: ['Région (5)', 'Préfecture (39)', 'Commune (117)', 'Canton', 'Village / Localité'],
+    adminLevels: ['District Autonome (DAGL)', 'Région (5)', 'Préfecture (39)', 'Commune (117)', 'Canton', 'Ville', 'Village / Quartier'],
     pilotUnitId: 'tg-danyi',
     pilotSlug: 'tg/danyi',
     pilotName: 'Préfecture de Danyi',
@@ -642,7 +643,7 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
   {
     id: 'tg-danyi-dzogbegan',
     countryIso2: 'TG',
-    parentId: 'tg-danyi-1-kakpa',
+    parentId: 'tg-danyi-1-atigba',
     levelCode: 'village',
     levelLabel: 'Village',
     name: 'Dzogbégan',
@@ -696,7 +697,7 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
   {
     id: 'tg-danyi-wetrope',
     countryIso2: 'TG',
-    parentId: 'tg-danyi-2-elavagnon',
+    parentId: 'tg-danyi-1-atigba',
     levelCode: 'village',
     levelLabel: 'Village',
     name: 'Danyi-Wétropé',
@@ -746,6 +747,9 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
     provenance: { status: 'official', source: 'Référentiel localités Danyi 2', updatedAt: '2026-04-01' },
   },
   // === TERRITOIRES PANAFRICAINS CONFIGURÉS ===
+  ...DANYI_CITIES_UNITS,
+  ...DANYI_ADDITIONAL_VILLAGES,
+  ...DAGL_METROPOLITAN_UNITS,
   {
     id: 'ml-sikasso',
     countryIso2: 'ML',
