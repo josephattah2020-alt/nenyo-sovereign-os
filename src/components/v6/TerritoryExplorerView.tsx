@@ -65,6 +65,7 @@ import { NenyoInvestAndNeedsPanel } from './NenyoInvestAndNeedsPanel';
 import { QrPassportSvg } from './QrPassportSvg';
 import { TerritorialBackOfficePanel } from './TerritorialBackOfficePanel';
 import { StatusBadge } from './StatusBadge';
+import { TerritorialShowcaseCMS } from './TerritorialShowcaseCMS';
 
 interface TerritoryExplorerViewProps {
   units: AdministrativeUnit[];
@@ -556,6 +557,14 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
           ))}
         </div>
       </div>
+
+      {/* VITRINE PREMIUM PRÉCONFIGURÉE & 100 % ADMINISTRABLE (V12.0) */}
+      <TerritorialShowcaseCMS
+        unit={activeUnit}
+        childrenCount={directChildren.length}
+        directChildren={directChildren}
+        onSelectUnit={onSelectUnit}
+      />
 
       {/* BANNIÈRE VITRINE INSTITUTIONNELLE PANORAMIQUE V8.0 */}
       <section className="v8-portal-banner" style={{ background: `linear-gradient(135deg, ${resolved.accentColor} 0%, #0D0D2B 100%)` }}>
