@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BadgeCheck,
@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { AdministrativeUnit } from '../../types/nenyo';
+import { loadCollection } from '../../services/dataRepository';
 import {
   CULTURAL_HIGHLIGHTS_SEED,
   DIRECTORY_SEED,
@@ -54,19 +55,69 @@ export const EcosystemLivingHub: React.FC<EcosystemLivingHubProps> = ({ activeUn
   const [unitPrice, setUnitPrice] = useState(45000);
   const [nifRccm, setNifRccm] = useState('TG-LOM-2026-A-0000');
   const [sealHash, setSealHash] = useState<string | null>(null);
+  const [directoryItems, setDirectoryItems] = useState<DirectoryEntry[]>(DIRECTORY_SEED);
+  const [challenges, setChallenges] = useState(VILLAGE_CHALLENGES_SEED);
+  const [radioSlots, setRadioSlots] = useState(RADIO_SCHEDULE_SEED);
+
+  useEffect(() => {
+    let active = true;
+    loadCollection<Record<string, unknown>>('directory_entries', 'nenyo_v27_dir', []).then((res) => {
+      if (!active || !res.data.length || res.source !== 'supabase') return;
+      setDirectoryItems(
+        res.data.map((r) => ({
+          id: String(r.id),
+          name: String(r.name),
+          category: (r.category as DirectoryEntry['category']) || 'entreprise',
+          roleOrSector: String(r.role_or_sector || ''),
+          territory: String(r.territory || ''),
+          city: String(r.city || ''),
+          skillsOrOffers: String(r.skills_or_offers || ''),
+          verified: Boolean(r.verified),
+        }))
+      );
+    });
+    loadCollection<Record<string, unknown>>('village_challenges', 'nenyo_v27_chal', []).then((res) => {
+      if (!active || !res.data.length || res.source !== 'supabase') return;
+      setChallenges(
+        res.data.map((r) => ({
+          id: String(r.id),
+          territory: String(r.territory),
+          points: Number(r.points) || 0,
+          transparencyRate: Number(r.transparency_rate) || 0,
+          activeProjects: Number(r.active_projects) || 0,
+          badges: Array.isArray(r.badges) ? r.badges.map(String) : [],
+        }))
+      );
+    });
+    loadCollection<Record<string, unknown>>('radio_schedule', 'nenyo_v27_radio', []).then((res) => {
+      if (!active || !res.data.length || res.source !== 'supabase') return;
+      setRadioSlots(
+        res.data.map((r) => ({
+          id: String(r.id),
+          day: String(r.day),
+          time: String(r.time_slot || ''),
+          title: String(r.title),
+          host: String(r.host || ''),
+          territory: String(r.territory || ''),
+          theme: String(r.theme || ''),
+        }))
+      );
+    });
+    return () => { active = false; };
+  }, []);
 
   const totalAmount = Math.max(0, Number(qty) || 0) * Math.max(0, Number(unitPrice) || 0);
 
   const filteredDirectory = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return DIRECTORY_SEED.filter((entry) => {
+    return directoryItems.filter((entry) => {
       if (category !== 'all' && entry.category !== category) return false;
       if (!q) return true;
       return `${entry.name} ${entry.roleOrSector} ${entry.territory} ${entry.city} ${entry.skillsOrOffers}`
         .toLowerCase()
         .includes(q);
     });
-  }, [query, category]);
+  }, [query, category, directoryItems]);
 
   const generateSeal = async () => {
     const payload = JSON.stringify({
@@ -80,6 +131,35 @@ export const EcosystemLivingHub: React.FC<EcosystemLivingHubProps> = ({ activeUn
       nifRccm,
       issuedAt: new Date().toISOString().slice(0, 10),
     });
+    const supabaseUrl = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_SUPABASE_URL;
+    if (supabaseUrl) {
+      try {
+        const resp = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/seal-document`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            territory_id: activeUnit.id,
+            seller_name: sellerName,
+            buyer_name: buyerName,
+            item_desc: itemDesc,
+            qty,
+            unit_price: unitPrice,
+            total_amount: totalAmount,
+            currency: 'XOF',
+            nif_rccm: nifRccm,
+          }),
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data?.sha256_hash) {
+            setSealHash(String(data.sha256_hash));
+            return;
+          }
+        }
+      } catch {
+        // Local Web Crypto fallback
+      }
+    }
     const hash = await sha256Hex(payload);
     setSealHash(hash);
   };
@@ -198,7 +278,7 @@ export const EcosystemLivingHub: React.FC<EcosystemLivingHubProps> = ({ activeUn
       {tab === 'gamification' && (
         <div className="v27-panel">
           <div className="v27-rank-list">
-            {VILLAGE_CHALLENGES_SEED.map((item, idx) => (
+            {challenges.map((item, idx) => (
               <article key={item.id} className="v27-rank-row">
                 <div className="v27-rank-num">#{idx + 1}</div>
                 <div className="v27-rank-main">
@@ -240,7 +320,7 @@ export const EcosystemLivingHub: React.FC<EcosystemLivingHubProps> = ({ activeUn
               <Radio size={15} /> Grille WebRadio communautaire (pré-programmée)
             </h3>
             <div className="v27-schedule-list">
-              {RADIO_SCHEDULE_SEED.map((slot) => (
+              {radioSlots.map((slot) => (
                 <article key={slot.id} className="v27-schedule-card">
                   <div className="v27-slot-time">
                     <strong>{slot.day}</strong>

@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `27.0.0`
+> **Version** : `27.1.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -95,3 +95,10 @@ npm run build
   2. **Classement & Défis inter-villages** (gamification, barres de transparence et badges).
   3. **Radio & Culture** (grille WebRadio communautaire + mémoire, artisanat et proverbes locaux).
   4. **Facture Proforma & Preuve SHA-256** (calcul dynamique, impression PDF et véritable empreinte SHA-256 via `crypto.subtle.digest`).
+
+## Nouveautés V27.1.0 — Backend SQL & Supabase Edge Functions
+- Migration SQL `supabase/migrations/20261223_01_ecosystem_living_schema.sql` (`directory_entries`, `village_challenges`, `radio_schedule`, `public_feedback`, `document_seals`) avec RLS strict et données initiales idempotentes.
+- 2 Edge Functions prêtes à déployer :
+  - `supabase/functions/submit-feedback/index.ts` (avis publics avec anti-spam honeypot)
+  - `supabase/functions/seal-document/index.ts` (empreinte **SHA-256 côté serveur** horodatée dans `document_seals`)
+- `EcosystemLivingHub.tsx` et `SocialShareFeedbackBar.tsx` branchés automatiquement sur ces endpoints.

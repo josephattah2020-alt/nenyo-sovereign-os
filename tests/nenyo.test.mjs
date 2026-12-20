@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (27.0.0)', () => {
+test('package.json and README.md versions are synchronized (27.1.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '27.0.0');
-  assert.ok(readme.includes('27.0.0'));
+  assert.equal(pkg.version, '27.1.0');
+  assert.ok(readme.includes('27.1.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -357,4 +357,23 @@ test('V27.0 EcosystemLivingHub provides directory, gamification, radio/culture, 
   assert.ok(hub.includes('window.print()'));
   const app = fs.readFileSync(path.join(root, 'src', 'App.tsx'), 'utf8');
   assert.ok(app.includes('<EcosystemLivingHub '));
+});
+
+test('V27.1 backend migration defines living ecosystem tables with strict RLS and grants', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261223_01_ecosystem_living_schema.sql'), 'utf8');
+  for (const tbl of ['directory_entries', 'village_challenges', 'radio_schedule', 'public_feedback', 'document_seals']) {
+    assert.ok(sql.includes(`create table if not exists public.${tbl}`), `Missing table ${tbl}`);
+  }
+  assert.ok(sql.includes('sha256_hash'));
+  assert.ok(sql.includes('public.has_permission('));
+});
+
+test('V27.1 Supabase Edge Functions exist and are wired in frontend components', () => {
+  assert.equal(fs.existsSync(path.join(root, 'supabase', 'functions', 'submit-feedback', 'index.ts')), true);
+  assert.equal(fs.existsSync(path.join(root, 'supabase', 'functions', 'seal-document', 'index.ts')), true);
+  const sf = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'SocialShareFeedbackBar.tsx'), 'utf8');
+  assert.ok(sf.includes('/functions/v1/submit-feedback'));
+  const elh = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'EcosystemLivingHub.tsx'), 'utf8');
+  assert.ok(elh.includes('/functions/v1/seal-document'));
+  assert.ok(elh.includes("'directory_entries'"));
 });

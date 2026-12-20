@@ -69,6 +69,36 @@ export const SocialShareFeedbackBar: React.FC<SocialShareFeedbackBarProps> = ({
     e.preventDefault();
     if (!message.trim()) return;
     setSaving(true);
+    const supabaseUrl = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_SUPABASE_URL;
+    let sentToEdge = false;
+    if (supabaseUrl) {
+      try {
+        const resp = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/submit-feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            territory_id: activeTerritoryId,
+            rating,
+            category,
+            message: message.trim(),
+            contact: contact.trim() || null,
+            page_url: shareUrl,
+            website: '',
+          }),
+        });
+        if (resp.ok) sentToEdge = true;
+      } catch {
+        // Fallback below
+      }
+    }
+    if (sentToEdge) {
+      setSaving(false);
+      setMessage('');
+      setContact('');
+      setNotice('Merci ! Votre avis a bien été enregistré côté serveur pour examen.');
+      setTimeout(() => setNotice(null), 5000);
+      return;
+    }
     const id = `nenyo_feedback_${Date.now()}`;
     const res = await saveRecord('contents', id, {
       territory_id: activeTerritoryId,
@@ -89,8 +119,8 @@ export const SocialShareFeedbackBar: React.FC<SocialShareFeedbackBarProps> = ({
     setContact('');
     setNotice(
       res.savedRemote
-        ? 'Merci ! Votre avis a bien été enregistré sur Supabase pour examen.'
-        : 'Merci ! Avis enregistré localement sur cet appareil (en attente de synchronisation serveur).'
+        ? 'Merci ! Votre avis a bien été enregistré sur le serveur pour examen.'
+        : 'Merci ! Avis enregistré sur cet appareil (en attente de déploiement serveur).'
     );
     setTimeout(() => setNotice(null), 5000);
   };
