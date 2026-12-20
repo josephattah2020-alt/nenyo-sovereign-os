@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AdministrativeUnit } from '../../types/nenyo';
 import { loadCollection } from '../../services/dataRepository';
+import { V4RoleWorkspacesPanel } from './V4RoleWorkspacesPanel';
 import {
   CULTURAL_HIGHLIGHTS_SEED,
   DIRECTORY_SEED,
@@ -25,7 +26,7 @@ interface EcosystemLivingHubProps {
   activeUnit: AdministrativeUnit;
 }
 
-type LivingTab = 'annuaire' | 'gamification' | 'radio' | 'facture';
+type LivingTab = 'annuaire' | 'gamification' | 'radio' | 'facture' | 'roles_v4';
 
 async function sha256Hex(text: string): Promise<string> {
   if (typeof crypto !== 'undefined' && crypto.subtle) {
@@ -223,6 +224,15 @@ export const EcosystemLivingHub: React.FC<EcosystemLivingHubProps> = ({ activeUn
           onClick={() => setTab('facture')}
         >
           <FileCheck2 size={14} /> Facture &amp; Preuve SHA-256
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'roles_v4'}
+          className={`v27-tab ${tab === 'roles_v4' ? 'active' : ''}`}
+          onClick={() => setTab('roles_v4')}
+        >
+          <Users size={14} /> Généalogie &amp; Rôles V4
         </button>
       </div>
 
@@ -470,6 +480,12 @@ export const EcosystemLivingHub: React.FC<EcosystemLivingHubProps> = ({ activeUn
             </div>
           </div>
         </div>
+      )}
+      {tab === 'roles_v4' && (
+        <V4RoleWorkspacesPanel
+          territoryName={activeUnit.name}
+          directoryItems={directoryItems}
+        />
       )}
     </section>
   );

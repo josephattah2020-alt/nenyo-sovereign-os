@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { PromoSpotlightStrip } from './PromoSpotlightStrip';
 import { TerritorialLevelLayout } from './TerritorialLevelLayout';
 import { DanyiHeritageGallery } from './DanyiHeritageGallery';
+import { PublicationComments } from './PublicationComments';
 import {
   Activity,
   BarChart3,
@@ -1648,6 +1649,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             </div>
             <div className="v12-editorial-grid">
               <div className="v12-content-card">
+                <img src="/images/danyi-village.jpg" alt={`Réseau Diaspora — ${unit.name}`} className="v273-card-media" loading="lazy" />
                 <div className="v12-content-top">
                   <span className="v12-tag-purple"><Users size={12} /> Diaspora & Associations</span>
                 </div>
@@ -1655,8 +1657,34 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                 <p>
                   Connectez les ressortissants, associations et partenaires pour suivre les besoins prioritaires, parrainer le portail local et cofinancer les projets du territoire en toute transparence.
                 </p>
+                <div className="v273-card-actions">
+                  <button
+                    type="button"
+                    className="v273-action-btn primary"
+                    onClick={() => setActivePreview({
+                      kicker: 'Diaspora & Associations',
+                      title: `Réseau Diaspora & Parrainage — ${unit.name}`,
+                      meta: `Programme ouvert · ${unit.name}`,
+                      body: `Rejoignez les ressortissants, associations et partenaires engagés pour ${unit.name} : suivi des besoins prioritaires, parrainage du portail et cofinancement transparent des projets communautaires.`,
+                      image: '/images/danyi-village.jpg',
+                      ctaLabel: onOpenEconomy ? 'Voir les projets & marchés' : undefined,
+                      onCta: onOpenEconomy,
+                    })}
+                  >
+                    <Eye size={12} /> Découvrir
+                  </button>
+                  <button
+                    type="button"
+                    className="v273-action-btn"
+                    onClick={() => sharePreview(`Réseau Diaspora — ${unit.name}`, 'Parrainage et cofinancement transparent des projets locaux.')}
+                  >
+                    <Copy size={12} /> Partager
+                  </button>
+                </div>
+                <PublicationComments itemId={`diaspora-${unit.id}`} title={`Réseau Diaspora — ${unit.name}`} />
               </div>
               <div className="v12-content-card">
+                <img src="/images/promo-tourism.jpg" alt={`Tourisme & Patrimoine — ${unit.name}`} className="v273-card-media" loading="lazy" />
                 <div className="v12-content-top">
                   <span className="v12-tag-green"><Calendar size={12} /> Tourisme & Patrimoine</span>
                 </div>
@@ -1664,6 +1692,31 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                 <p>
                   Valorisation du patrimoine culturel, des sites naturels, des hébergements vérifiés et des guides locaux certifiés, reliés directement à NENYO Tourism.
                 </p>
+                <div className="v273-card-actions">
+                  <button
+                    type="button"
+                    className="v273-action-btn primary"
+                    onClick={() => setActivePreview({
+                      kicker: 'Tourisme & Patrimoine',
+                      title: `Circuits, sites naturels & accueil local — ${unit.name}`,
+                      meta: `NENYO Tourism · ${unit.name}`,
+                      body: `Découvrez les sites naturels, hébergements vérifiés, expériences culturelles et guides locaux certifiés autour de ${unit.name}.`,
+                      image: '/images/promo-tourism.jpg',
+                      ctaLabel: onOpenEconomy ? 'Ouvrir NENYO Tourism' : undefined,
+                      onCta: onOpenEconomy,
+                    })}
+                  >
+                    <Eye size={12} /> Explorer les circuits
+                  </button>
+                  <button
+                    type="button"
+                    className="v273-action-btn"
+                    onClick={() => sharePreview(`Tourisme & Patrimoine — ${unit.name}`, 'Circuits écotouristiques, patrimoine et accueil local.')}
+                  >
+                    <Copy size={12} /> Partager
+                  </button>
+                </div>
+                <PublicationComments itemId={`tourisme-${unit.id}`} title={`Tourisme — ${unit.name}`} />
               </div>
             </div>
           </div>
@@ -1726,6 +1779,11 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                   <FileCheck2 size={13} /> Imprimer / PDF
                 </button>
               </div>
+              <PublicationComments
+                itemId={`${unit.id}-${activePreview.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 48)}`}
+                title={activePreview.title}
+                defaultOpen
+              />
             </div>
           </div>
         </div>

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
+import { PublicationComments } from './PublicationComments';
 
 export interface MediaReportItem {
   id: string;
@@ -280,24 +281,68 @@ export const NenyoMediaHub: React.FC<NenyoMediaHubProps> = ({
 
       {/* LISTE DES MÉDIAS */}
       <div className="v12-cards-grid">
-        {visibleItems.map((m) => (
-          <article key={m.id} className="v12-content-card">
-            <div className="v12-content-top">
-              <span className="v12-tag-purple" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                {m.mediaType === 'webtv' ? <Tv size={12} /> : m.mediaType === 'podcast' ? <Headphones size={12} /> : <Radio size={12} />}
-                {m.mediaType.toUpperCase()} · {m.languageTag}
-              </span>
-              <span className="v17-state-badge" data-state={m.contentState}>
-                {m.contentState === 'verifie' ? 'Vérifié' : m.contentState === 'brouillon' ? 'Brouillon' : m.contentState === 'demo' ? 'Démo' : 'Modèle'}
-              </span>
-            </div>
-            <h3>{m.title}</h3>
-            <p>{m.summary}</p>
-            <div style={{ fontSize: '0.74rem', color: '#77718E', marginTop: 'auto' }}>
-              {m.reporterName} · {m.createdAt}
-            </div>
-          </article>
-        ))}
+        {visibleItems.map((m) => {
+          const mediaImg =
+            m.mediaType === 'webtv'
+              ? '/images/epp-danyi-wetrope.jpg'
+              : m.mediaType === 'podcast'
+              ? '/images/promo-agri.jpg'
+              : '/images/danyi-hero-plateau.jpg';
+          return (
+            <article key={m.id} className="v12-content-card">
+              <img src={mediaImg} alt={m.title} className="v273-card-media" loading="lazy" />
+              <div className="v12-content-top">
+                <span className="v12-tag-purple" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  {m.mediaType === 'webtv' ? <Tv size={12} /> : m.mediaType === 'podcast' ? <Headphones size={12} /> : <Radio size={12} />}
+                  {m.mediaType.toUpperCase()} · {m.languageTag}
+                </span>
+                <span className="v17-state-badge" data-state={m.contentState}>
+                  {m.contentState === 'verifie' ? 'Vérifié' : m.contentState === 'brouillon' ? 'Brouillon' : m.contentState === 'demo' ? 'Démo' : 'Modèle'}
+                </span>
+              </div>
+              <h3>{m.title}</h3>
+              <p>{m.summary}</p>
+              <div style={{ fontSize: '0.74rem', color: '#77718E', marginTop: 'auto' }}>
+                {m.reporterName} · {m.createdAt}
+              </div>
+              <div className="v273-card-actions">
+                <button
+                  type="button"
+                  className="v273-action-btn primary"
+                  onClick={() => {
+                    if (m.mediaType === 'webradio') {
+                      setIsRadioPlaying(true);
+                      setToast(`Écoute lancée : ${m.title}`);
+                    } else {
+                      setToast(`Flux « ${m.title} » prêt (connectez l’URL vidéo/audio officielle dans Integration Hub).`);
+                    }
+                    setTimeout(() => setToast(null), 3500);
+                  }}
+                >
+                  {m.mediaType === 'webtv' ? <Tv size={12} /> : m.mediaType === 'podcast' ? <Headphones size={12} /> : <Radio size={12} />}
+                  {m.mediaType === 'webtv' ? 'Regarder' : 'Écouter'}
+                </button>
+                <button
+                  type="button"
+                  className="v273-action-btn"
+                  onClick={() => {
+                    const txt = `${m.title} — ${m.summary}`;
+                    if (typeof navigator !== 'undefined' && navigator.share) {
+                      navigator.share({ title: m.title, text: txt, url: window.location.href }).catch(() => {});
+                    } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                      navigator.clipboard.writeText(`${txt} (${window.location.href})`).catch(() => {});
+                      setToast('Lien de la publication copié !');
+                      setTimeout(() => setToast(null), 2500);
+                    }
+                  }}
+                >
+                  Partager
+                </button>
+              </div>
+              <PublicationComments itemId={`media-${m.id}`} title={m.title} />
+            </article>
+          );
+        })}
       </div>
     </div>
   );

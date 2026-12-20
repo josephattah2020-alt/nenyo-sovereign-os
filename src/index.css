@@ -9516,3 +9516,126 @@ button.v6-subcard:hover {
     margin-bottom: 92px;
   }
 }
+
+/* NENYO V27.4.0 — PUBLICATION COMMENTS */
+.v274-comments-wrap {
+  margin-top: 8px;
+}
+.v274-comments-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8f7fc;
+  border: 1px solid #e9e4f5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v274-comments-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #3b0764;
+}
+.v274-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v274-comment-form input,
+.v274-comment-form textarea {
+  width: 100%;
+  border: 1px solid #ddd6fe;
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 0.78rem;
+  font-family: inherit;
+  background: #fff;
+}
+.v274-comment-notice {
+  font-size: 0.74rem;
+  color: #047857;
+  font-weight: 600;
+  margin: 0;
+}
+.v274-comment-empty {
+  font-size: 0.74rem;
+  color: #6b6580;
+  margin: 0;
+}
+.v274-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v274-comment-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: #fff;
+  padding: 8px;
+  border-radius: 9px;
+  border: 1px solid #ede9fe;
+}
+.v274-comment-meta {
+  display: flex;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: #4c1d95;
+  align-items: baseline;
+}
+.v274-comment-meta span {
+  color: #7c7491;
+  font-size: 0.68rem;
+}
+.v274-comment-item p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #2b2440;
+  line-height: 1.4;
+}
+
+/* NENYO V27.5.0 — GENEALOGY TREE & V4 ROLE WORKSPACES */
+.v275-tree-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.v275-gen-col {
+  background: #f8f7fc;
+  border: 1px solid #e9e4f5;
+  border-radius: 12px;
+  padding: 10px;
+}
+.v275-gen-col h4 {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  color: #4c1d95;
+}
+.v275-gen-nodes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v275-node-card {
+  background: #fff;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+}
+.v275-node-card.ok {
+  border-color: #10b981;
+  background: #f0fdf4;
+}
+.v275-node-card span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #6b6580;
+  font-size: 0.72rem;
+}
