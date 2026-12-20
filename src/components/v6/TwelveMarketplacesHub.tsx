@@ -762,6 +762,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
   const isEn = lang === 'en';
 
   const [activeMarketId, setActiveMarketId] = useState<MarketplaceId | null>(initialMarketId);
+  const [hubSearch, setHubSearch] = useState('');
   const [items, setItems] = useState<MarketItemRecord[]>(() => {
     try {
       const raw = localStorage.getItem(ITEMS_KEY);
@@ -1044,24 +1045,119 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
   // VUE 1 : RÉSEAU DES 12 MARKETPLACES INDÉPENDANTES (/markets)
   // =========================================================================
   if (!activeMarket) {
+    const q = hubSearch.trim().toLowerCase();
+    const featuredOffers = (q
+      ? items.filter((it) =>
+          `${it.title} ${it.supplier} ${it.category} ${it.territory}`.toLowerCase().includes(q)
+        )
+      : items
+    ).slice(0, 6);
+
     return (
       <div className="v14-mkt-hub">
-        <div className="v14-mkt-hub-hero">
-          <span className="v14-hub-badge">
-            <Store size={13} /> ÉCOSYSTÈME COMMERCIAL NENYO · 12 PLATEFORMES INDÉPENDANTES
-          </span>
-          <h1>Marketplaces B2B & Sectorielles NENYO</h1>
-          <p>
-            Chaque verticale ci-dessous est une plateforme commerciale autonome reliée au graphe territorial NENYO : moteur de recherche spécialisé, taxonomie métier, prix par paliers (MOQ), comparaison, sourcing RFQ, espace vendeur et espace acheteur.
-          </p>
-          <div className="v14-hub-stats">
-            <div><strong>12</strong><span>Plateformes verticales</span></div>
-            <div><strong>{items.length}</strong><span>Offres & lots vérifiés</span></div>
-            <div><strong>{orders.length}</strong><span>RFQ / Demandes actives</span></div>
-            <div><strong>100 %</strong><span>Reliées aux territoires</span></div>
+        <div className="v18-mkt-hero">
+          <img src="/images/danyi-marche.jpg" alt="Marchés & commerce africain" className="v18-mkt-hero-bg" />
+          <div className="v18-mkt-hero-scrim" />
+          <div className="v18-mkt-hero-inner">
+            <span className="v18-mkt-kicker">
+              <Store size={13} /> NENYO MARKET · 12 PLATEFORMES B2B & SECTORIELLES
+            </span>
+            <h1>Sourcez, achetez et exportez directement depuis les territoires africains</h1>
+            <p>
+              Coopératives vérifiées, industriels, prestataires, immobilier, appels d’offres et export ZLECAf avec paliers MOQ et négociation RFQ.
+            </p>
+            <div className="v18-mkt-searchbar">
+              <Search size={17} />
+              <input
+                type="search"
+                value={hubSearch}
+                onChange={(e) => setHubSearch(e.target.value)}
+                placeholder="Rechercher un produit, lot, service, territoire (ex : café, solaire, Danyi)…"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const first = featuredOffers[0];
+                  if (first) selectMarket(first.marketId);
+                }}
+              >
+                Rechercher
+              </button>
+            </div>
+            <div className="v18-mkt-stats">
+              <div><strong>12</strong><span>Verticales</span></div>
+              <div><strong>{items.length}</strong><span>Offres cataloguées</span></div>
+              <div><strong>{orders.length}</strong><span>RFQ / Demandes</span></div>
+              <div><strong>MOQ · RFQ</strong><span>B2B / B2G</span></div>
+            </div>
           </div>
         </div>
 
+        {/* PRODUITS & LOTS EN VEDETTE (VISUELS IMMÉDIATS STYLE ALIBABA) */}
+        <section className="v18-featured-section">
+          <div className="v18-section-head">
+            <div>
+              <span className="v18-sec-kicker">SOURCING EN DIRECT</span>
+              <h2>{q ? `Résultats pour « ${hubSearch} » (${featuredOffers.length})` : 'Offres & opportunités en vedette'}</h2>
+            </div>
+            {q && (
+              <button type="button" className="v18-clear-btn" onClick={() => setHubSearch('')}>
+                Réinitialiser
+              </button>
+            )}
+          </div>
+          {featuredOffers.length === 0 ? (
+            <div className="v18-empty-box">Aucune offre ne correspond à cette recherche. Essayez « café », « solaire » ou « Danyi ».</div>
+          ) : (
+            <div className="v18-offer-grid">
+              {featuredOffers.map((it) => {
+                const parentMkt = MARKET_DEFINITIONS.find((md) => md.id === it.marketId);
+                return (
+                  <article key={it.id} className="v18-offer-card" onClick={() => selectMarket(it.marketId)}>
+                    <div className="v18-offer-media">
+                      <img src={it.imageUrl || '/images/danyi-marche.jpg'} alt={it.title} />
+                      <span className="v18-offer-mkt-badge" style={{ background: parentMkt?.accent || '#5B2D8E' }}>
+                        {parentMkt?.brandName || it.marketId}
+                      </span>
+                      {it.verified && (
+                        <span className="v18-offer-verified">
+                          <CheckCircle2 size={11} /> Vérifié
+                        </span>
+                      )}
+                    </div>
+                    <div className="v18-offer-body">
+                      <div className="v18-offer-cat">{it.category}</div>
+                      <h3>{it.title}</h3>
+                      <div className="v18-offer-price">{it.priceLabel}</div>
+                      <div className="v18-offer-moq">MOQ : {it.moq}</div>
+                      <div className="v18-offer-meta">
+                        <MapPin size={12} /> {it.territory}
+                      </div>
+                      <div className="v18-offer-supplier">{it.supplier}</div>
+                      <button
+                        type="button"
+                        className="v18-offer-cta"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          selectMarket(it.marketId);
+                        }}
+                      >
+                        Ouvrir & Demander un devis →
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <div className="v18-section-head" style={{ marginTop: 18 }}>
+          <div>
+            <span className="v18-sec-kicker">RÉPERTOIRE COMPLET</span>
+            <h2>Les 12 plateformes indépendantes NENYO</h2>
+          </div>
+        </div>
         <div className="v14-verticals-grid">
           {MARKET_DEFINITIONS.map((m) => {
             const Icon = m.icon;

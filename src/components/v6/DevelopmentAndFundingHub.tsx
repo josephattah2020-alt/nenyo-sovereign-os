@@ -36,6 +36,16 @@ export interface DevelopmentProjectDossier {
   createdAt: string;
 }
 
+
+const SECTOR_IMAGE: Record<string, string> = {
+  'Éducation': '/images/epp-danyi-wetrope.jpg',
+  'Eau & Assainissement': '/images/danyi-hero-plateau.jpg',
+  'Agro-industrie': '/images/danyi-marche.jpg',
+  'Santé': '/images/danyi-village.jpg',
+  'Énergie Solaire': '/images/chantier-danyi-wetrope.jpg',
+  'Infrastructures': '/images/preuve-ciment-wetrope.jpg',
+};
+
 const LIFECYCLE_STAGES: Array<{ step: number; short: string; label: string }> = [
   { step: 1, short: 'Besoin', label: '1. Identification du besoin' },
   { step: 2, short: 'Diagnostic', label: '2. Diagnostic territorial' },
@@ -487,19 +497,26 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
             {filteredDossiers.map((d) => {
               const dossierPledges = pledges.filter((p) => p.dossierId === d.id);
               return (
-                <article key={d.id} className="v15-dossier-card">
-                  <div className="v15-dossier-top">
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                <article key={d.id} className="v15-dossier-card v18-dossier-photo-card">
+                  <div className="v18-dossier-cover">
+                    <img src={SECTOR_IMAGE[d.sector] || '/images/chantier-danyi-wetrope.jpg'} alt={d.title} />
+                    <div className="v18-dossier-cover-scrim" />
+                    <div className="v18-dossier-cover-badges">
                       <span className="v12-tag-purple">{d.sector}</span>
-                      <span className="v12-tag-coral">{d.fundingType}</span>
                       {d.verifiedHuman ? (
                         <span className="v12-tag-green">
                           <FileCheck2 size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
                           Vérifié humainement
                         </span>
                       ) : (
-                        <span className="v15-pending-tag">En cours de diagnostic & vérification</span>
+                        <span className="v15-pending-tag">En vérification</span>
                       )}
+                    </div>
+                  </div>
+                  <div className="v18-dossier-inner">
+                  <div className="v15-dossier-top">
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                      <span className="v12-tag-coral">{d.fundingType}</span>
                     </div>
                     {onOpenTerritory && (
                       <button
@@ -515,9 +532,16 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
                   <h3>{d.title}</h3>
                   <p className="v15-dossier-desc">{d.summary}</p>
 
-                  <div className="v15-dossier-meta">
-                    <span><Building2 size={13} /> Porteur : <strong>{d.actorName}</strong> ({d.actorType})</span>
-                    <span><Users size={13} /> Bénéficiaires : <strong>{d.beneficiaries}</strong></span>
+                  <div className="v18-dossier-meta-grid">
+                    <div className="v18-meta-cell">
+                      <span className="v18-meta-label"><Building2 size={13} /> Porteur du projet</span>
+                      <strong>{d.actorName}</strong>
+                      <small>{d.actorType}</small>
+                    </div>
+                    <div className="v18-meta-cell">
+                      <span className="v18-meta-label"><Users size={13} /> Bénéficiaires</span>
+                      <strong>{d.beneficiaries}</strong>
+                    </div>
                   </div>
 
                   {/* CYCLE DE VIE EN 8 ÉTAPES */}
@@ -587,6 +611,7 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
                     >
                       <HeartHandshake size={14} /> Contribuer / Parrainer (Multidevise)
                     </button>
+                  </div>
                   </div>
                 </article>
               );

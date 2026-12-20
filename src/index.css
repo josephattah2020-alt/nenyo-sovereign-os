@@ -6944,3 +6944,409 @@ button.v6-subcard:hover {
   }
 }
 
+/* === V18.0: Marketplaces visuelles style Alibaba, Cartes projets photo & Grilles symétriques === */
+.v18-mkt-hero {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 280px;
+  margin-bottom: 18px;
+  background: #0D0D2B;
+  box-shadow: 0 18px 40px rgba(13, 13, 43, 0.22);
+}
+.v18-mkt-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+.v18-mkt-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(13, 13, 43, 0.94) 0%, rgba(91, 45, 142, 0.72) 55%, rgba(13, 13, 43, 0.85) 100%);
+}
+.v18-mkt-hero-inner {
+  position: relative;
+  z-index: 2;
+  padding: 24px 20px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.v18-mkt-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  background: rgba(255, 107, 53, 0.22);
+  border: 1px solid rgba(255, 107, 53, 0.48);
+  color: #FFD1BE;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.v18-mkt-hero-inner h1 {
+  margin: 0;
+  font-size: clamp(21px, 3.2vw, 31px);
+  line-height: 1.18;
+  font-weight: 800;
+  max-width: 760px;
+}
+.v18-mkt-hero-inner p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 680px;
+}
+.v18-mkt-searchbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: #0D0D2B;
+  border-radius: 14px;
+  padding: 6px 6px 6px 14px;
+  max-width: 680px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+.v18-mkt-searchbar svg {
+  color: #5B2D8E;
+  flex-shrink: 0;
+}
+.v18-mkt-searchbar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font-size: 13.5px;
+  background: transparent;
+  color: #0D0D2B;
+}
+.v18-mkt-searchbar button {
+  border: 0;
+  border-radius: 10px;
+  background: #FF6B35;
+  color: #fff;
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 9px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v18-mkt-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 680px;
+  margin-top: 2px;
+}
+.v18-mkt-stats > div {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.v18-mkt-stats strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+.v18-mkt-stats span {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.v18-featured-section {
+  margin-bottom: 14px;
+}
+.v18-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.v18-sec-kicker {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #FF6B35;
+  margin-bottom: 2px;
+}
+.v18-section-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0D0D2B;
+}
+.v18-clear-btn {
+  border: 1px solid #d7d2e8;
+  background: #fff;
+  color: #5B2D8E;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v18-empty-box {
+  padding: 18px;
+  border-radius: 14px;
+  background: #F6F4FB;
+  color: #4A4468;
+  font-size: 13px;
+}
+.v18-offer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.v18-offer-card {
+  background: #fff;
+  border: 1px solid #E8E4F3;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 4px 16px rgba(13, 13, 43, 0.06);
+}
+.v18-offer-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(91, 45, 142, 0.14);
+}
+.v18-offer-media {
+  position: relative;
+  height: 138px;
+  background: #141432;
+}
+.v18-offer-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v18-offer-mkt-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.v18-offer-verified {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(0, 150, 110, 0.94);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 999px;
+}
+.v18-offer-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.v18-offer-cat {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #5B2D8E;
+  text-transform: uppercase;
+}
+.v18-offer-body h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #0D0D2B;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.v18-offer-price {
+  font-size: 14px;
+  font-weight: 800;
+  color: #FF6B35;
+  margin-top: 2px;
+}
+.v18-offer-moq {
+  font-size: 11px;
+  color: #54506B;
+  font-weight: 600;
+}
+.v18-offer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #5B2D8E;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.v18-offer-supplier {
+  font-size: 11px;
+  color: #6B6680;
+  margin-bottom: 6px;
+}
+.v18-offer-cta {
+  margin-top: auto;
+  width: 100%;
+  border: 1px solid #5B2D8E;
+  background: rgba(91, 45, 142, 0.06);
+  color: #5B2D8E;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Fix collision on /markets/<id> card footer */
+.v14-vertical-foot {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 12px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid #F0ECF8 !important;
+}
+.v14-vertical-foot > span {
+  font-size: 11.5px !important;
+  color: #6B6680 !important;
+  overflow-wrap: anywhere;
+}
+.v14-vertical-foot > strong {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
+}
+
+/* Symmetrical 2x2 investment bridge grid (no 3+1 orphan box) */
+.v14-graph-links {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+/* Photographic Project Dossier Cards */
+.v18-dossier-photo-card {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.v18-dossier-cover {
+  position: relative;
+  height: 158px;
+  background: #0D0D2B;
+}
+.v18-dossier-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v18-dossier-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 13, 43, 0.08) 0%, rgba(13, 13, 43, 0.72) 100%);
+}
+.v18-dossier-cover-badges {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v18-dossier-inner {
+  padding: 16px;
+}
+.v18-dossier-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.v18-meta-cell {
+  background: #F8F6FC;
+  border: 1px solid #EAE4F5;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v18-meta-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #5B2D8E;
+  letter-spacing: 0.03em;
+}
+.v18-meta-cell strong {
+  font-size: 13px;
+  color: #0D0D2B;
+  line-height: 1.3;
+}
+.v18-meta-cell small {
+  font-size: 11px;
+  color: #6B6680;
+}
+
+/* Balanced 5 financial states grid (no orphan wrapping) */
+.v16-five-states {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.v16-five-states > .v15-fin-box:last-child {
+  grid-column: 1 / -1 !important;
+}
+.v16-five-states strong {
+  white-space: nowrap;
+}
+
+/* Richer Territory Hero Scrim (let real photo shine!) */
+.v12-hero-scrim {
+  background: linear-gradient(180deg, rgba(13, 13, 43, 0.35) 0%, rgba(13, 13, 43, 0.82) 100%) !important;
+}
+.v12-hero-bg {
+  opacity: 0.88 !important;
+}
+
+@media (max-width: 520px) {
+  .v18-mkt-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .v18-offer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

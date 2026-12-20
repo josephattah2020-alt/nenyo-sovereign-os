@@ -1170,7 +1170,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                 <div className="v12-content-card">
                   <h3>Supabase Cloud · NENYO AFRICA</h3>
                   <p>Synchronisation des portails territoriaux, projets et demandes RFQ.</p>
-                  <span className="v12-tag-green">Connecté</span>
+                  <span className="v15-pending-tag">Configuré via variables .env Supabase</span>
                 </div>
                 <div className="v12-content-card">
                   <h3>API Open Data Territoriale</h3>
