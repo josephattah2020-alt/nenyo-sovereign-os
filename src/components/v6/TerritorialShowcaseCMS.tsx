@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { PromoSpotlightStrip } from './PromoSpotlightStrip';
+import { DanyiHeritageGallery } from './DanyiHeritageGallery';
 import {
   Activity,
   BarChart3,
@@ -556,6 +558,15 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
           </div>
         </div>
       </div>
+
+      <PromoSpotlightStrip
+        territoryName={unit.name}
+        sectionTitle={`Vivre ${unit.name} : marché, opportunités & découvertes`}
+      />
+
+      {(unit.id.includes('danyi') || unit.id.includes('plateaux')) && (
+        <DanyiHeritageGallery territoryName={unit.name} />
+      )}
 
       {saveNotice && (
         <div className="v12-toast">

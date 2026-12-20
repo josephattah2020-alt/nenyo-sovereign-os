@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { EquipmentWorkspace } from '../../apps/markets/equipment/EquipmentWorkspace';
+import { PromoSpotlightStrip } from './PromoSpotlightStrip';
 import { AgriWorkspace } from '../../apps/markets/agri/AgriWorkspace';
 import { ServicesWorkspace } from '../../apps/markets/services/ServicesWorkspace';
 import { ProductsWorkspace } from '../../apps/markets/products/ProductsWorkspace';
@@ -1186,6 +1187,12 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
             </div>
           )}
         </section>
+
+        <PromoSpotlightStrip
+          territoryName={activeTerritoryName}
+          sectionTitle="Campagnes & vitrines à la une"
+          onSelectTarget={(mid) => selectMarket(mid as MarketplaceId)}
+        />
 
         <div className="v18-section-head" style={{ marginTop: 18 }}>
           <div>

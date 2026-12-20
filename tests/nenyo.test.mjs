@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (23.0.2)', () => {
+test('package.json and README.md versions are synchronized (23.2.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '23.0.2');
-  assert.ok(readme.includes('23.0.2'));
+  assert.equal(pkg.version, '23.2.0');
+  assert.ok(readme.includes('23.2.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -189,4 +189,26 @@ test('no single-brace JSX style object syntax regression in market workspaces', 
       assert.equal(/style=\{(?!\{)[^}]*:/.test(content), false, `Bad JSX style in ${d}/${f}`);
     }
   }
+});
+test('V23.1 horizontal promo carousel and HD assets are present and wired', () => {
+  assert.equal(fs.existsSync(path.join(root, 'src', 'components', 'v6', 'PromoSpotlightStrip.tsx')), true);
+  for (const img of ['danyi-marche.jpg', 'danyi-village.jpg', 'promo-equipment.jpg', 'promo-agri.jpg', 'promo-tourism.jpg']) {
+    const p = path.join(root, 'public', 'images', img);
+    assert.equal(fs.existsSync(p), true, `Missing asset: ${img}`);
+    assert.ok(fs.statSync(p).size > 50_000, `Asset ${img} looks too small / low-res`);
+  }
+  const cms = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritorialShowcaseCMS.tsx'), 'utf8');
+  const hub = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TwelveMarketplacesHub.tsx'), 'utf8');
+  assert.ok(cms.includes('<PromoSpotlightStrip'));
+  assert.ok(hub.includes('<PromoSpotlightStrip'));
+});
+test('V23.2 DanyiHeritageGallery real photo carousel is wired with safe offline fallback', () => {
+  const p = path.join(root, 'src', 'components', 'v6', 'DanyiHeritageGallery.tsx');
+  assert.equal(fs.existsSync(p), true);
+  const code = fs.readFileSync(p, 'utf8');
+  assert.ok(code.includes('onError='));
+  assert.ok(code.includes('Yikpa_Cascade.jpg'));
+  assert.ok(code.includes('Plateaux_prefectures.png'));
+  const cms = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritorialShowcaseCMS.tsx'), 'utf8');
+  assert.ok(cms.includes('<DanyiHeritageGallery'));
 });

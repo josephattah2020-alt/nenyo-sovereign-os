@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `23.0.2`
+> **Version** : `23.2.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -34,16 +34,25 @@ npm run build
 - `VITE_SUPABASE_URL` : URL de votre projet Supabase
 - `VITE_SUPABASE_ANON_KEY` : Clé publique anonyme Supabase
 
-## Nouveautés Lot 2 (V23.0.2)
+## Nouveautés Lot 2 (V23.2.0)
 - **3 workspaces pilotes autonomes** branchés sur `src/services/dataRepository.ts` :
   - `src/apps/markets/equipment/EquipmentWorkspace.tsx` (fiches techniques, garantie, pièces détachées, option montage, proforma NIF/RCCM)
   - `src/apps/markets/agri/AgriWorkspace.tsx` (lots de récolte, filtres par grade, saisonnalité, estimateur de tonnage, contrat d’achat de lot)
   - `src/apps/markets/services/ServicesWorkspace.tsx` (prestataires vérifiés, cycle en 4 jalons, demande de mission structurée)
 - **Suppression du doublon** `AlibabaProductMarketplace` dans `EconomyAndProjectsView.tsx`.
 
-## Nouveautés Lot 3 (V23.0.2 — Couverture complète 12/12)
+## Nouveautés Lot 3 (V23.2.0 — Couverture complète 12/12)
 - **12/12 workspaces métiers autonomes** sous `src/apps/markets/<id>/` branchés dans `TwelveMarketplacesHub.tsx` et persistés via `src/services/dataRepository.ts` avec badge de source explicite (`Supabase live` / `Hybride local`).
 - **Schéma SQL complet des 12 verticales** (`supabase/migrations/20261222_01_market_verticals_schema.sql`) avec RLS strict.
 - **Tables financières actives** (`feature_flags.fintech_regulated_enabled = true`) selon la décision fondateur.
 - **Code mort supprimé** : retrait définitif de `src/components/v6/AlibabaProductMarketplace.tsx`.
 - **Suite E2E Playwright prête** : `playwright.config.ts` + `tests/e2e/nenyo.spec.ts` (`npm run test:e2e` après `npx playwright install`).
+
+## Nouveautés V23.2.0 — Carrousels horizontaux & visuels premium
+- Nouveau composant `src/components/v6/PromoSpotlightStrip.tsx` (carrousel `scroll-snap` tactile + flèches desktop) monté dans `TerritorialShowcaseCMS.tsx` et `TwelveMarketplacesHub.tsx`.
+- Remplacement des vignettes ultra-compressées (`danyi-marche.jpg`, `danyi-village.jpg`) et ajout de 3 bannières éditoriales HD (`promo-equipment.jpg`, `promo-agri.jpg`, `promo-tourism.jpg`).
+- Cartes `.v22-pilot-grid` transformées en blocs glissables gauche ↔ droite sur mobile (`scroll-snap-type: x mandatory`).
+
+## Nouveautés V23.2.0 — Galerie patrimoine réel Danyi
+- Ajout de `src/components/v6/DanyiHeritageGallery.tsx` (carrousel horizontal tactile avec flèches `<` `>`, crédits cliquables Wikimedia Commons / Congrégation Sublacense et repli local automatique hors ligne).
+- Intégré dans `TerritorialShowcaseCMS.tsx` pour les territoires `danyi` et `plateaux`.
