@@ -494,7 +494,7 @@ export function App() {
             style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
             aria-label="Retour à l'accueil NENYO"
           >
-            <NenyoBrand compact />
+            <NenyoBrand compact inverted />
           </button>
 
           <nav className="v6-nav-desktop" aria-label="Navigation principale">
@@ -708,10 +708,9 @@ export function App() {
       <footer className="v6-footer">
         <div className="v6-container v6-footer-inner">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <NenyoBrand compact />
+            <NenyoBrand compact inverted />
             <p className="v6-muted" style={{ fontSize: '0.82rem', maxWidth: 460 }}>
               Infrastructure numérique territoriale panafricaine. Propriété officielle de <strong>HorizonXpert</strong>.
-              {copy.footerTagline}
             </p>
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: '0.82rem' }}>
@@ -722,14 +721,14 @@ export function App() {
               NENYO Family
             </button>
             <button type="button" className="v6-link-btn" onClick={() => handleNavigate('economy')}>
-              10 Marchés
+              12 Marchés
             </button>
             <button type="button" className="v6-link-btn" onClick={() => handleNavigate('governance')}>
               Observatoire
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 8.1 (Persistance Supabase + Preuves Visuelles + Simulateur)
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 13.0 · Écosystème territorial fédéré
           </div>
         </div>
       </footer>

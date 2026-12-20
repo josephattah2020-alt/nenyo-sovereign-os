@@ -701,7 +701,7 @@ export const ADMINISTRATIVE_UNITS: AdministrativeUnit[] = [
     levelCode: 'village',
     levelLabel: 'Village',
     name: 'Danyi-Wétropé',
-    slug: 'tg/danyi/danyi-2/elavagnon/danyi-wetrope',
+    slug: 'tg/danyi/danyi-1/atigba/danyi-wetrope',
     lat: 7.1712,
     lng: 0.7185,
     summary:
@@ -1040,7 +1040,7 @@ export const PUBLIC_SERVICES_CATALOG: PublicServiceRecord[] = [
   {
     id: 'srv-epp-wetrope',
     unitId: 'tg-danyi-wetrope',
-    relatedUnitIds: ['tg-danyi-2-elavagnon'],
+    relatedUnitIds: ['tg-danyi-1-atigba'],
     name: 'École Primaire Publique (EPP) Danyi-Wétropé',
     category: 'education',
     locality: 'Danyi-Wétropé (Canton d’Atigba)',
@@ -1056,7 +1056,7 @@ export const INFRASTRUCTURE_ASSETS: InfrastructureAsset[] = [
     id: 'inf-wetrope-ecole',
     qrCode: 'NENYO-INF-TG-DNY-001',
     unitId: 'tg-danyi-wetrope',
-    relatedUnitIds: ['tg-danyi-2-elavagnon', 'tg-danyi-2'],
+    relatedUnitIds: ['tg-danyi-1-atigba', 'tg-danyi-1'],
     locality: 'Danyi-Wétropé (Canton d’Atigba)',
     name: 'École Primaire Publique de Danyi-Wétropé',
     category: 'education',
@@ -1119,7 +1119,7 @@ export const PROJECTS_CATALOG: ProjectRecord[] = [
   {
     id: 'prj-epp-wetrope',
     unitId: 'tg-danyi-wetrope',
-    relatedUnitIds: ['tg-danyi-2-elavagnon', 'tg-danyi-2'],
+    relatedUnitIds: ['tg-danyi-1-atigba', 'tg-danyi-1'],
     locality: 'Danyi-Wétropé · Canton d’Atigba',
     title: 'Réhabilitation & extension de l’EPP Danyi-Wétropé',
     sector: 'Éducation',
@@ -1567,7 +1567,7 @@ export const TERRITORIAL_EVENTS_INITIAL: TerritorialEventRecord[] = [
   {
     id: 'evt-wetrope-ag',
     unitId: 'tg-danyi-wetrope',
-    relatedUnitIds: ['tg-danyi-2-elavagnon'],
+    relatedUnitIds: ['tg-danyi-1-atigba'],
     title: 'Assemblée communautaire — Chantier EPP Danyi-Wétropé',
     category: 'reunion',
     dateLabel: '24 Mai 2026 · 10h00',
@@ -1608,7 +1608,7 @@ export const TERRITORIAL_MEDIA_INITIAL: TerritorialMediaRecord[] = [
   {
     id: 'med-wetrope-reportage',
     unitId: 'tg-danyi-wetrope',
-    relatedUnitIds: ['tg-danyi-2-elavagnon'],
+    relatedUnitIds: ['tg-danyi-1-atigba'],
     title: 'Reportage : comment les parents de Wétropé préparent la rentrée',
     mediaType: 'article',
     editorialSource: 'journalistique',

@@ -192,6 +192,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
 
   const ancestors = useMemo(() => getAncestors(units, activeUnit.id), [units, activeUnit.id]);
   const directChildren = useMemo(() => getDirectChildren(units, activeUnit.id), [units, activeUnit.id]);
+  const [portalViewMode, setPortalViewMode] = useState<'showcase' | 'advanced'>('showcase');
   const parentUnit = useMemo(
     () => (ancestors.length > 0 ? ancestors[ancestors.length - 1] : null),
     [ancestors]
@@ -558,13 +559,35 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         </div>
       </div>
 
-      {/* VITRINE PREMIUM PRÉCONFIGURÉE & 100 % ADMINISTRABLE (V12.0) */}
-      <TerritorialShowcaseCMS
-        unit={activeUnit}
-        childrenCount={directChildren.length}
-        directChildren={directChildren}
-        onSelectUnit={onSelectUnit}
-      />
+      {/* SÉLECTEUR DE MODE DU PORTAIL AUTONOME */}
+      <div className="v13-portal-mode-bar">
+        <button
+          type="button"
+          className={`v13-mode-btn ${portalViewMode === 'showcase' ? 'active' : ''}`}
+          onClick={() => setPortalViewMode('showcase')}
+        >
+          Vitrine officielle & Administration
+        </button>
+        <button
+          type="button"
+          className={`v13-mode-btn ${portalViewMode === 'advanced' ? 'active' : ''}`}
+          onClick={() => setPortalViewMode('advanced')}
+        >
+          Outils terrain (Carte, Guichets & Projets)
+        </button>
+      </div>
+
+      {portalViewMode === 'showcase' && (
+        <TerritorialShowcaseCMS
+          unit={activeUnit}
+          childrenCount={directChildren.length}
+          directChildren={directChildren}
+          onSelectUnit={onSelectUnit}
+        />
+      )}
+
+      {portalViewMode === 'advanced' && (
+        <>
 
       {/* BANNIÈRE VITRINE INSTITUTIONNELLE PANORAMIQUE V8.0 */}
       <section className="v8-portal-banner" style={{ background: `linear-gradient(135deg, ${resolved.accentColor} 0%, #0D0D2B 100%)` }}>
@@ -1951,6 +1974,8 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
             </button>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );
