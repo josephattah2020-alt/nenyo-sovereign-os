@@ -84,7 +84,7 @@ export const ProductsWorkspace: React.FC<ProductsWorkspaceProps> = ({ territoryN
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span className="v23-source-badge" data-source={dataSource}>
-            <Database size={12} /> {dataSource === 'supabase' ? 'Supabase live' : 'Hybride local'}
+            <Database size={12} /> {dataSource === 'supabase' ? 'Catalogue actif' : 'Catalogue disponible'}
           </span>
           <div className="v22-filter-pills">
             {FILTERS.map((f) => (

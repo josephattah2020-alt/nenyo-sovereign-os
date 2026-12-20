@@ -359,7 +359,7 @@ ${projects.map((p) => `<tr><td>${p.title}</td><td>${p.locality}</td><td>${p.sect
           <div className="v6-notice v6-notice-info" style={{ marginTop: 12 }}>
             <Lock size={16} />
             <span>
-              Les boutons de validation/rejet sont réservés aux comptes <strong>collectivite</strong>, <strong>superviseur</strong> ou <strong>admin_nenyo</strong> authentifiés via Supabase Auth (RLS + contrainte SQL <code>verified_by &lt;&gt; submitted_by</code>).
+              La validation des signalements est réservée aux équipes et autorités territoriales habilitées.
             </span>
           </div>
         )}
@@ -490,7 +490,7 @@ ${projects.map((p) => `<tr><td>${p.title}</td><td>${p.locality}</td><td>${p.sect
           <ul className="v6-clean-list" style={{ marginTop: 10 }}>
             <li><CheckCircle2 size={13} style={{ display: 'inline', marginRight: 5, color: '#00966E' }} />RLS PostgreSQL activé sur 100 % des tables (migrations 001–007)</li>
             <li><CheckCircle2 size={13} style={{ display: 'inline', marginRight: 5, color: '#00966E' }} />Webhook PSP sécurisé par HMAC-SHA256 + RPC atomique</li>
-            <li><CheckCircle2 size={13} style={{ display: 'inline', marginRight: 5, color: '#00966E' }} />Règle SoD SQL : <code>verified_by &lt;&gt; submitted_by</code></li>
+            <li><CheckCircle2 size={13} style={{ display: 'inline', marginRight: 5, color: '#00966E' }} />Règle SoD SQL : séparation des validateurs</li>
             <li><CheckCircle2 size={13} style={{ display: 'inline', marginRight: 5, color: '#00966E' }} />Preuves terrain horodatées avec empreinte SHA-256</li>
           </ul>
         </div>

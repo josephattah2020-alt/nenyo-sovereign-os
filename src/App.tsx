@@ -724,7 +724,9 @@ export function App() {
                 auditDecisions={auditDecisions}
                 onSupervisorDecision={handleSupervisorDecision}
               />
-              <ReferentielLayoutExplorer />
+              {session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur') && (
+                <ReferentielLayoutExplorer />
+              )}
             </>
           )}
         </div>
@@ -756,7 +758,7 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 25.1 · Écosystème territorial fédéré
+            © {new Date().getFullYear()} NENYO · Propriété d’HorizonXpert · Tous droits réservés
           </div>
         </div>
       </footer>

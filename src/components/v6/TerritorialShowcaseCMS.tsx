@@ -520,9 +520,11 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
               <span className="v12-level-pill">
                 <Compass size={13} /> {showcase.levelLabel}
               </span>
-              <span className="v16-state-pill">
-                {config.productionMode ? 'Production · Démo masquée' : 'Prévisualisation Démo'}
-              </span>
+              {canEdit && (
+                <span className="v16-state-pill">
+                  {config.productionMode ? 'Mode publié' : 'Prévisualisation'}
+                </span>
+              )}
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -530,15 +532,17 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                 {copiedUrl ? <Check size={14} /> : <Copy size={14} />}
                 {copiedUrl ? 'Copié' : `/site/${unit.slug}`}
               </button>
-              <button
-                type="button"
-                className="v12-hero-admin-btn"
-                style={{ background: accentTheme }}
-                onClick={() => setStudioOpen((v) => !v)}
-              >
-                {studioOpen ? <Eye size={14} /> : <Edit3 size={14} />}
-                {studioOpen ? 'Voir le portail public' : 'Ecosystem Studio (Admin)'}
-              </button>
+              {canEdit && (
+                <button
+                  type="button"
+                  className="v12-hero-admin-btn"
+                  style={{ background: accentTheme }}
+                  onClick={() => setStudioOpen((v) => !v)}
+                >
+                  {studioOpen ? <Eye size={14} /> : <Edit3 size={14} />}
+                  {studioOpen ? 'Voir le portail public' : 'Gérer la vitrine'}
+                </button>
+              )}
             </div>
           </div>
 
@@ -552,11 +556,13 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                 </span>
               )}
               <span>
-                <Layers size={13} /> {childrenCount} sous-territoire{childrenCount > 1 ? 's' : ''} agrégé{childrenCount > 1 ? 's' : ''}
+                <Layers size={13} /> {childrenCount} sous-territoire{childrenCount > 1 ? 's' : ''} relié{childrenCount > 1 ? 's' : ''}
               </span>
-              <span>
-                <ShieldCheck size={13} /> {showcase.customized ? 'Contenu personnalisé' : 'Contenu modèle NENYO'}
-              </span>
+              {canEdit && (
+                <span>
+                  <ShieldCheck size={13} /> {showcase.customized ? 'Vitrine personnalisée' : 'Gabarit prêt à éditer'}
+                </span>
+              )}
             </div>
           </div>
         </div>

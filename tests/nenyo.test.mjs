@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (25.1.0)', () => {
+test('package.json and README.md versions are synchronized (26.0.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '25.1.0');
-  assert.ok(readme.includes('25.1.0'));
+  assert.equal(pkg.version, '26.0.0');
+  assert.ok(readme.includes('26.0.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -290,4 +290,24 @@ test('V25.1 SocialShareFeedbackBar is wired in App.tsx and uses dataRepository',
   assert.ok(code.includes('wa.me') && code.includes('saveRecord('));
   const app = fs.readFileSync(path.join(root, 'src', 'App.tsx'), 'utf8');
   assert.ok(app.includes('<SocialShareFeedbackBar '));
+});
+
+test('V26.0 public facade hides internal studio button, role names, and referentiel explorer from visitors', () => {
+  const cms = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritorialShowcaseCMS.tsx'), 'utf8');
+  assert.equal(cms.includes('Ecosystem Studio (Admin)'), false);
+  assert.equal(cms.includes('Production · Démo masquée'), false);
+  const app = fs.readFileSync(path.join(root, 'src', 'App.tsx'), 'utf8');
+  assert.ok(app.includes("session.role === 'admin_nenyo' || session.role === 'superviseur'"));
+  assert.equal(app.includes('Sovereign OS · Version'), false);
+  const gov = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'GovernanceObservatoryView.tsx'), 'utf8');
+  assert.equal(gov.includes('verified_by &lt;&gt; submitted_by'), false);
+});
+
+test('V26.0 TerritorialLevelLayout renders visual bento editorial showcase with images', () => {
+  const tll = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritorialLevelLayout.tsx'), 'utf8');
+  assert.ok(tll.includes('v26-bento-grid'));
+  assert.ok(tll.includes('/images/danyi-marche.jpg'));
+  assert.ok(tll.includes('/images/danyi-village.jpg'));
+  assert.ok(tll.includes('/images/promo-agri.jpg'));
+  assert.ok(tll.includes('/images/promo-tourism.jpg'));
 });
