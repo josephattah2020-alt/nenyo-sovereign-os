@@ -66,12 +66,12 @@ const DEFAULT_MEDIA_ITEMS: MediaReportItem[] = [
 
 const MEDIA_STORAGE_KEY = 'nenyo_v17_media_reports';
 
-interface DanyiConnectMediaHubProps {
+interface NenyoMediaHubProps {
   territoryId: string;
   territoryName: string;
 }
 
-export const DanyiConnectMediaHub: React.FC<DanyiConnectMediaHubProps> = ({
+export const NenyoMediaHub: React.FC<NenyoMediaHubProps> = ({
   territoryId,
   territoryName,
 }) => {

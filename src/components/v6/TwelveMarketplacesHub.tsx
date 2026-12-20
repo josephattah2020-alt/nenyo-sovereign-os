@@ -1,4 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { EquipmentWorkspace } from '../../apps/markets/equipment/EquipmentWorkspace';
+import { AgriWorkspace } from '../../apps/markets/agri/AgriWorkspace';
+import { ServicesWorkspace } from '../../apps/markets/services/ServicesWorkspace';
 import {
   ArrowLeft,
   ArrowRight,
@@ -1356,6 +1359,17 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
           <CheckCircle2 size={16} />
           <span>{toast}</span>
         </div>
+      )}
+
+      {/* ==================== ESPACE MÉTIER PILOTE V22.0 ==================== */}
+      {workspaceTab === 'catalog' && activeMarket.id === 'equipment' && (
+        <EquipmentWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'agri' && (
+        <AgriWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'services' && (
+        <ServicesWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
       )}
 
       {/* ==================== ONGLET 1 : CATALOGUE B2B PRO ==================== */}

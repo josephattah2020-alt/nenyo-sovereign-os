@@ -52,7 +52,7 @@ import {
   formatDepuisTerritory,
 } from '../../data/territorialShowcaseEngine';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
-import { DanyiConnectMediaHub } from './DanyiConnectMediaHub';
+import { NenyoMediaHub } from './NenyoMediaHub';
 
 export type ContentIntegrityState = 'modele' | 'brouillon' | 'verifie' | 'demo';
 
@@ -1463,7 +1463,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             <div className="v16-sec-head">
               <h2><Radio size={17} /> Médias, WebTV / WebRadio & Actualités</h2>
             </div>
-            <DanyiConnectMediaHub territoryId={unit.id} territoryName={unit.name} />
+            <NenyoMediaHub territoryId={unit.id} territoryName={unit.name} />
             <div className="v12-cards-grid">
               {showcase.news.map((item) => (
                 <article key={item.id} className="v12-content-card">

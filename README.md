@@ -1,12 +1,12 @@
-# NENYO V6.2 — Infrastructure Numérique Territoriale Panafricaine
+# NENYO V22.0 — Infrastructure Numérique Territoriale Panafricaine
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `6.2.0`
+> **Version** : `22.0.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
-## Ce que corrige la refonte V6.2
+## Ce que corrige la refonte V22.0
 
 1. **UX/UI Application-First (Mobile & Desktop)** :
    - Header 1 ligne compact sans débordement horizontal (`overflow-x: hidden`), sélecteur de territoire en modal propre, barre mobile basse 5 onglets.
@@ -33,3 +33,10 @@ npm run build
 
 - `VITE_SUPABASE_URL` : URL de votre projet Supabase
 - `VITE_SUPABASE_ANON_KEY` : Clé publique anonyme Supabase
+
+## Nouveautés Lot 2 (V22.0.0)
+- **3 workspaces pilotes autonomes** branchés sur `src/services/dataRepository.ts` :
+  - `src/apps/markets/equipment/EquipmentWorkspace.tsx` (fiches techniques, garantie, pièces détachées, option montage, proforma NIF/RCCM)
+  - `src/apps/markets/agri/AgriWorkspace.tsx` (lots de récolte, filtres par grade, saisonnalité, estimateur de tonnage, contrat d’achat de lot)
+  - `src/apps/markets/services/ServicesWorkspace.tsx` (prestataires vérifiés, cycle en 4 jalons, demande de mission structurée)
+- **Suppression du doublon** `AlibabaProductMarketplace` dans `EconomyAndProjectsView.tsx`.

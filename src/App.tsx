@@ -56,6 +56,7 @@ import { EconomyAndProjectsView } from './components/v6/EconomyAndProjectsView';
 import { MarketplaceId } from './components/v6/TwelveMarketplacesHub';
 import { GovernanceObservatoryView } from './components/v6/GovernanceObservatoryView';
 import { EcosystemAppLauncher } from './components/v6/EcosystemAppLauncher';
+import { resolveTenantFromLocation } from './services/tenantRouter';
 import { HomePortalView } from './components/v6/HomePortalView';
 import { NenyoBrand } from './components/v6/NenyoBrand';
 import { TerritoryExplorerView } from './components/v6/TerritoryExplorerView';
@@ -63,7 +64,14 @@ import { TerritoryExplorerView } from './components/v6/TerritoryExplorerView';
 export function App() {
   const [section, setSection] = useState<AppSection>('home');
   const [launcherOpen, setLauncherOpen] = useState(false);
-  const [standaloneMarket, setStandaloneMarket] = useState<string | null>(null);
+  const [standaloneMarket, setStandaloneMarket] = useState<string | null>(() => {
+    try {
+      const res = resolveTenantFromLocation(window.location.hostname, window.location.pathname);
+      return res.kind === 'market' ? res.tenantKey : null;
+    } catch {
+      return null;
+    }
+  });
   const [territorySubTab, setTerritorySubTab] = useState<string>('overview');
   const [accountSubTab, setAccountSubTab] = useState<string>('account');
   const [economyCategory, setEconomyCategory] = useState<ListingCategory | 'all'>('all');
@@ -741,7 +749,7 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 20.0 · Écosystème territorial fédéré
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 22.0 · Écosystème territorial fédéré
           </div>
         </div>
       </footer>

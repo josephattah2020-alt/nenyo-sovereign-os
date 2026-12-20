@@ -28,7 +28,6 @@ import {
   ProjectContributionRecord,
   ProjectRecord,
 } from '../../types/nenyo';
-import { AlibabaProductMarketplace } from './AlibabaProductMarketplace';
 import { AppLang } from '../../services/i18n';
 import { MarketplaceId, TwelveMarketplacesHub } from './TwelveMarketplacesHub';
 import { StatusBadge } from './StatusBadge';
@@ -103,7 +102,6 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
   onMarketRequestCreated,
   onSelectUnit,
 }) => {
-  const [showProformaModule, setShowProformaModule] = useState(false);
   const [category, setCategory] = useState<ListingCategory | 'all'>(initialCategory);
   const [geoScope, setGeoScope] = useState<'territory' | 'country' | 'africa'>('territory');
 
@@ -835,41 +833,21 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
         onOpenTerritory={(uid) => onSelectUnit(uid)}
       />
 
-      <div className="v10-panel-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+      <div className="v10-panel-card v22-bridge-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <strong style={{ color: '#0F2544' }}>
-            {lang === 'en' ? 'B2B Proforma & Export Catalog (Advanced)' : 'Catalogue B2B Proforma & Export (Avancé)'}
+          <strong style={{ color: '#0D0D2B' }}>
+            {lang === 'en' ? 'Unified B2B Proforma & Pilot Marketplaces' : 'Proforma B2B & Marketplaces Pilotes Unifiées'}
           </strong>
           <p className="v10-page-sub" style={{ margin: '2px 0 0' }}>
             {lang === 'en'
-              ? 'Wholesale MOQ tiers, NIF/RCCM proforma invoices and supplier verification.'
-              : 'Paliers de gros (MOQ), factures proforma NIF/RCCM et paiement vérifié.'}
+              ? 'Proforma NIF/RCCM requests, harvest lots and service milestones now live inside NENYO Equipment, NENYO Agri and NENYO Services.'
+              : 'Les demandes proforma NIF/RCCM, lots agricoles et jalons de prestation sont désormais intégrés dans NENYO Equipment, NENYO Agri et NENYO Services (sans doublon).'}
           </p>
         </div>
-        <button
-          type="button"
-          className="v10-btn-outline"
-          onClick={() => setShowProformaModule((v) => !v)}
-        >
-          {showProformaModule
-            ? lang === 'en' ? 'Hide B2B Proforma' : 'Masquer le module Proforma'
-            : lang === 'en' ? 'Open B2B Proforma' : 'Ouvrir le module Proforma B2B'}
-        </button>
+        <span className="v22-pilot-kicker">
+          {lang === 'en' ? 'Pilots: Equipment · Agri · Services' : 'Pilotes : Equipment · Agri · Services'}
+        </span>
       </div>
-
-      {showProformaModule && (
-        <AlibabaProductMarketplace
-          listings={filteredListings.filter(
-            (l) => l.category === 'product' || l.category === 'agriculture' || Boolean(l.commerce)
-          )}
-          activeCountry={activeCountry}
-          session={session}
-          liteMode={liteMode}
-          onSelectUnit={onSelectUnit}
-          onPaymentIntentCreated={onPaymentIntentCreated}
-          onMarketRequestCreated={onMarketRequestCreated}
-        />
-      )}
     </div>
   );
 };

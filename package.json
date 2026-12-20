@@ -1,9 +1,9 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "20.1.0",
+  "version": "22.0.0",
   "type": "module",
-  "description": "NENYO V20.0 — Infrastructure Numérique Territoriale Souveraine Africaine (Propriété d’HorizonXpert). 12 modules marketplaces indépendants avec sous-domaines et boutiques fournisseurs, portails autonomes, dépôt Supabase-first, RLS durcie, tests node --test, 5 langues FR/EN/PT/ES/AR.",
+  "description": "NENYO V22.0 — Infrastructure Numérique Territoriale Souveraine Africaine (Propriété d’HorizonXpert). Lot 2 : 3 workspaces pilotes opérationnels (Equipment, Agri, Services) branchés sur dataRepository, suppression du doublon AlibabaProductMarketplace, routeur multi-tenant actif, SQL consolidé et RBAC/ABAC RLS strict.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
