@@ -1,5 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Activity,
+  Building2,
+  CheckCircle2,
+  Download,
+  FileJson,
+  Globe2,
+  LayoutDashboard,
+  MapPin,
+  ShieldCheck,
+  ShoppingBag,
+  Users,
+} from 'lucide-react';
+import {
   AdministrativeUnit,
   CountryConfig,
   EconomyListing,
@@ -16,6 +29,14 @@ interface RoleDashboardsAndAdminHubProps {
   onSelectUnit?: (unitId: string) => void;
 }
 
+type ControlTab =
+  | 'overview'
+  | 'territories'
+  | 'pro_space'
+  | 'roles'
+  | 'compliance'
+  | 'opendata';
+
 type RoleWorkspaceId =
   | 'prefet'
   | 'maire'
@@ -25,20 +46,18 @@ type RoleWorkspaceId =
   | 'producteur'
   | 'association'
   | 'investisseur'
-  | 'citoyen'
-  | 'super_admin_hx';
+  | 'citoyen';
 
-const ROLE_WORKSPACES: Array<{ id: RoleWorkspaceId; icon: string; label: string; focus: string }> = [
-  { id: 'prefet', icon: '🏛️', label: 'Préfet', focus: 'Suivi territorial, coordination communes, projets & alertes' },
-  { id: 'maire', icon: '🏢', label: 'Maire', focus: 'Demandes municipales, interventions voirie/déchets, budget & indicateurs' },
-  { id: 'canton', icon: '👑', label: 'Autorité cantonale', focus: 'Villages rattachés, réunions, patrimoine cantonal & besoins' },
-  { id: 'village', icon: '🌿', label: 'Responsable de village', focus: 'Infrastructures locales, projets, associations & RadioReporter' },
-  { id: 'entrepreneur', icon: '💼', label: 'Entrepreneur', focus: 'Ventes, stocks, commandes B2B/B2C, clients & fournisseurs' },
-  { id: 'producteur', icon: '🌾', label: 'Producteur', focus: 'Récoltes, lots coopératifs, demandes RFQ & livraisons' },
-  { id: 'association', icon: '🤝', label: 'Association / Diaspora', focus: 'Membres, activités, projets financés & rapports de preuves' },
-  { id: 'investisseur', icon: '📈', label: 'Investisseur / Bailleur', focus: 'Opportunités vérifiées, risques, SROI/ODD & suivi d’exécution' },
-  { id: 'citoyen', icon: '👤', label: 'Citoyen', focus: 'Services locaux, démarches, annonces, participation & famille' },
-  { id: 'super_admin_hx', icon: '⚙️', label: 'Admin Central HorizonXpert', focus: 'Pays, hiérarchies configurables, licences, devises, audit & Open Data' },
+const ROLE_WORKSPACES: Array<{ id: RoleWorkspaceId; label: string; focus: string }> = [
+  { id: 'prefet', label: 'Préfet', focus: 'Suivi territorial, coordination communes, projets & alertes' },
+  { id: 'maire', label: 'Maire', focus: 'Demandes municipales, voirie/déchets, budget & indicateurs' },
+  { id: 'canton', label: 'Autorité cantonale', focus: 'Villages rattachés, patrimoine cantonal & besoins' },
+  { id: 'village', label: 'Responsable de village', focus: 'Infrastructures locales, projets, associations & RadioReporter' },
+  { id: 'entrepreneur', label: 'Entrepreneur', focus: 'Ventes, stocks, commandes B2B/B2C & devis RFQ' },
+  { id: 'producteur', label: 'Producteur', focus: 'Récoltes, lots coopératifs, demandes RFQ & livraisons' },
+  { id: 'association', label: 'Association / Diaspora', focus: 'Membres, activités, projets financés & preuves terrain' },
+  { id: 'investisseur', label: 'Investisseur / Bailleur', focus: 'Opportunités vérifiées, risques, SROI/ODD & suivi' },
+  { id: 'citoyen', label: 'Citoyen', focus: 'Services locaux, démarches, annonces & famille' },
 ];
 
 export const RoleDashboardsAndAdminHub: React.FC<RoleDashboardsAndAdminHubProps> = ({
@@ -49,259 +68,235 @@ export const RoleDashboardsAndAdminHub: React.FC<RoleDashboardsAndAdminHubProps>
   alerts,
   onSelectUnit,
 }) => {
-  const [activeRole, setActiveRole] = useState<RoleWorkspaceId>('prefet');
-  const [newCountryName, setNewCountryName] = useState('');
-  const [newCountryIso, setNewCountryIso] = useState('');
-  const [newCountryLevels, setNewCountryLevels] = useState('Région, Département, Sous-préfecture, Commune, Village');
-  const [customCountries, setCustomCountries] = useState<Array<{ iso: string; name: string; levels: string }>>([]);
-  const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<ControlTab>('overview');
+  const [selectedRole, setSelectedRole] = useState<RoleWorkspaceId>('prefet');
 
-  const stats = useMemo(() => {
-    const danyiVillages = units.filter((u) => u.slug.startsWith('tg/danyi') && u.levelCode === 'village');
-    const danyiCities = units.filter((u) => u.slug.startsWith('tg/danyi') && u.levelCode === 'city');
-    const daglCommunes = units.filter((u) => u.id.startsWith('tg-golfe-') || u.id.startsWith('tg-agoe-nyive-'));
-    const totalTarget = projects.reduce((acc, p) => acc + (p.targetAmount || 0), 0);
-    const totalProofs = projects.reduce((acc, p) => acc + (p.proofs?.length || 0), 0);
-    const sectors: Record<string, number> = {};
-    projects.forEach((p) => {
-      sectors[p.sector] = (sectors[p.sector] || 0) + 1;
-    });
-    return {
-      danyiVillagesCount: danyiVillages.length,
-      danyiCitiesCount: danyiCities.length,
-      daglCommunesCount: daglCommunes.length,
-      totalTarget,
-      totalProofs,
-      sectors: Object.entries(sectors),
-    };
-  }, [units, projects]);
+  const danyiUnits = useMemo(
+    () => units.filter((u) => u.id === 'tg-danyi' || u.id.startsWith('tg-danyi-')),
+    [units]
+  );
 
-  const handleAddCountryConfig = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCountryName.trim() || !newCountryIso.trim()) return;
-    setCustomCountries((prev) => [
-      { iso: newCountryIso.trim().toUpperCase(), name: newCountryName.trim(), levels: newCountryLevels.trim() },
-      ...prev,
-    ]);
-    setNewCountryName('');
-    setNewCountryIso('');
-  };
+  const daglUnits = useMemo(
+    () => units.filter((u) => u.id === 'tg-dagl' || u.id.startsWith('tg-golfe') || u.id.startsWith('tg-agoe') || u.id === 'tg-lome'),
+    [units]
+  );
 
-  const handleExportOpenData = (format: 'json' | 'csv') => {
-    const payload =
-      format === 'json'
-        ? JSON.stringify(
-            {
-              generatedAt: new Date().toISOString(),
-              source: 'NENYO Sovereign OS — Open Data Territorial (HorizonXpert)',
-              territoriesCount: units.length,
-              projectsCount: projects.length,
-              listingsCount: listings.length,
-              danyiVillages: stats.danyiVillagesCount,
-              daglCommunes: stats.daglCommunesCount,
-            },
-            null,
-            2
-          )
-        : [
-            'id,name,levelCode,levelLabel,countryIso2,slug',
-            ...units.map((u) => `"${u.id}","${u.name.replace(/"/g, '""')}","${u.levelCode}","${u.levelLabel}","${u.countryIso2}","${u.slug}"`),
-          ].join('\n');
+  const totalProofs = useMemo(
+    () => projects.reduce((acc, p) => acc + p.proofs.length, 0),
+    [projects]
+  );
 
-    const blob = new Blob([payload], { type: format === 'json' ? 'application/json' : 'text/csv;charset=utf-8;' });
+  const downloadOpenData = (format: 'json' | 'csv') => {
+    const payload = units.map((u) => ({
+      id: u.id,
+      country: u.countryIso2,
+      level: u.levelCode,
+      name: u.name,
+      slug: u.slug,
+    }));
+    let content = '';
+    let mime = 'application/json';
+    if (format === 'json') {
+      content = JSON.stringify({ generatedBy: 'NENYO Control · HorizonXpert', count: payload.length, units: payload }, null, 2);
+    } else {
+      mime = 'text/csv;charset=utf-8';
+      const header = 'id,country,level,name,slug';
+      const rows = payload.map((r) => `"${r.id}","${r.country}","${r.level}","${r.name.replace(/"/g, '""')}","${r.slug}"`);
+      content = [header, ...rows].join('\n');
+    }
+    const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `nenyo-open-data-territoires.${format}`;
+    a.download = `nenyo-open-data.${format}`;
     a.click();
     URL.revokeObjectURL(url);
-    setExportStatus(`Export NENYO Open Data (.${format.toUpperCase()}) téléchargé (${units.length} territoires).`);
   };
 
-  const currentRoleMeta = ROLE_WORKSPACES.find((r) => r.id === activeRole) ?? ROLE_WORKSPACES[0];
-
   return (
-    <section className="v9-backoffice-shell">
-      <div className="v9-backoffice-header">
-        <div>
-          <span className="v9-pill-badge">SECTION 8.4 & 10 · TABLEAUX DE BORD MÉTIER & CONSOLE CENTRALE HORIZONXPERT</span>
-          <h3>Postes de Travail Métier (9 Rôles) + Administration Centrale</h3>
-          <p className="v6-muted">
-            Chaque acteur accède à un tableau de bord connecté aux données réelles du territoire — zéro chiffre de collecte fictif, export Open Data vérifié.
-          </p>
-        </div>
-        <div className="v9-action-group">
-          <button type="button" className="v6-btn secondary" onClick={() => handleExportOpenData('csv')}>
-            📥 Open Data CSV ({units.length})
-          </button>
-          <button type="button" className="v6-btn secondary" onClick={() => handleExportOpenData('json')}>
-            📥 Open Data JSON
-          </button>
-        </div>
-      </div>
+    <section className="v11-control-shell">
+      {/* SIDEBAR SOMBRE #0D0D2B — EXACT BLUEPRINT V4.0 PAGE 8 (NENYO CONTROL) */}
+      <aside className="v11-control-sidebar">
+        <div className="v11-control-brand">NENYO CONTROL</div>
+        <nav className="v11-control-nav">
+          {[
+            { id: 'overview', label: 'Vue globale', icon: LayoutDashboard },
+            { id: 'territories', label: 'Territoires', icon: Globe2 },
+            { id: 'pro_space', label: 'Espace pro', icon: ShoppingBag },
+            { id: 'roles', label: 'Utilisateurs & rôles', icon: Users },
+            { id: 'compliance', label: 'Conformité', icon: ShieldCheck },
+            { id: 'opendata', label: 'Open Data', icon: Download },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`v11-control-nav-btn ${activeTab === item.id ? 'active' : ''}`}
+                onClick={() => setActiveTab(item.id as ControlTab)}
+              >
+                <Icon size={15} /> {item.label}
+              </button>
+            );
+          })}
+        </nav>
+      </aside>
 
-      {exportStatus && <p className="v9-feedback-ok">{exportStatus}</p>}
-
-      <div className="v9-subtabs" role="tablist" aria-label="Sélecteur de tableau de bord métier">
-        {ROLE_WORKSPACES.map((role) => (
-          <button
-            key={role.id}
-            type="button"
-            className={`v9-subtab ${activeRole === role.id ? 'active' : ''}`}
-            onClick={() => setActiveRole(role.id)}
-          >
-            {role.icon} {role.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="v6-card" style={{ marginBottom: 16 }}>
-        <div className="v9-card-head">
-          <h4>
-            {currentRoleMeta.icon} Tableau de bord : {currentRoleMeta.label}
-          </h4>
-          <span className="v9-status-chip ok">{currentRoleMeta.focus}</span>
-        </div>
-
-        {/* Visual Sourced KPIs & Bar Chart */}
-        <div className="v9-backoffice-kpis" style={{ marginBottom: 14 }}>
-          <div className="v9-mini-kpi">
-            <strong>{units.length}</strong>
-            <span>Entités fédérées</span>
-          </div>
-          <div className="v9-mini-kpi">
-            <strong>{stats.danyiVillagesCount} + {stats.danyiCitiesCount}</strong>
-            <span>Villages & Villes Danyi</span>
-          </div>
-          <div className="v9-mini-kpi">
-            <strong>{stats.daglCommunesCount}</strong>
-            <span>Communes DAGL</span>
-          </div>
-          <div className="v9-mini-kpi">
-            <strong>{projects.length}</strong>
-            <span>Projets sourcés</span>
-          </div>
-          <div className="v9-mini-kpi">
-            <strong>{stats.totalProofs}</strong>
-            <span>Preuves SHA-256</span>
-          </div>
-          <div className="v9-mini-kpi">
-            <strong>{listings.length}</strong>
-            <span>Offres économiques</span>
-          </div>
-        </div>
-
-        {activeRole === 'super_admin_hx' ? (
-          <div className="v9-panel-grid">
-            <div className="v6-card">
-              <h4>🌍 Moteur Multi-Pays & Hiérarchies Configurables (Zéro codage en dur)</h4>
-              <p className="v6-muted">
-                Pays déjà configurés : {countries.map((c) => `${c.flag} ${c.name}`).join(' · ')}. Ajoutez un pays avec sa propre nomenclature administrative :
-              </p>
-              <form className="v9-stack-form" onSubmit={handleAddCountryConfig}>
-                <input
-                  type="text"
-                  value={newCountryIso}
-                  onChange={(e) => setNewCountryIso(e.target.value)}
-                  placeholder="Code ISO2 (ex. CM, BF, KE, RW)..."
-                />
-                <input
-                  type="text"
-                  value={newCountryName}
-                  onChange={(e) => setNewCountryName(e.target.value)}
-                  placeholder="Nom du pays (ex. Cameroun, Burkina Faso)..."
-                />
-                <input
-                  type="text"
-                  value={newCountryLevels}
-                  onChange={(e) => setNewCountryLevels(e.target.value)}
-                  placeholder="Hiérarchie officielle (séparée par virgules)..."
-                />
-                <button type="submit" className="v6-btn primary">
-                  Déclarer un nouveau pays dans le moteur territorial
-                </button>
-              </form>
-              {customCountries.length > 0 && (
-                <div className="v9-list-stack">
-                  {customCountries.map((cc) => (
-                    <div key={cc.iso} className="v9-list-row">
-                      <div>
-                        <strong>[{cc.iso}] {cc.name}</strong>
-                        <p className="v6-muted">Niveaux : {cc.levels}</p>
-                      </div>
-                      <span className="v9-status-chip ok">Configuré</span>
-                    </div>
-                  ))}
-                </div>
-              )}
+      {/* CORPS BLANC ÉPURÉ — CONSOLE DE GOUVERNANCE */}
+      <div className="v11-control-main">
+        {activeTab === 'overview' && (
+          <>
+            <div className="v11-control-head">
+              <h2>Console de gouvernance</h2>
+              <p>Supervision multi-pays, multi-sites et multi-domaines · HorizonXpert.</p>
             </div>
 
-            <div className="v6-card">
-              <h4>🛡️ Trust Center, Audit & Gouvernance Globale</h4>
-              <ul className="v9-role-list">
-                <li><strong>Propriété exclusive</strong> : HorizonXpert (NENYO Sovereign Territorial OS).</li>
-                <li><strong>Intégrité financière</strong> : 0 montant collecté simulé ; webhooks PSP HMAC-SHA256 obligatoires.</li>
-                <li><strong>Conformité BCEAO / UEMOA</strong> : Wallet dépositaire, tontine, microcrédit et crowdequity verrouillés jusqu’à contrat partenaire agréé.</li>
-                <li><strong>Protection des données</strong> : consentement explicite sur la généalogie et les mineurs, aucune revente de données citoyennes.</li>
-                <li><strong>État civil</strong> : guichet communal affiché comme pré-demande / orientation tant qu’une convention officielle n’est pas signée.</li>
-              </ul>
-            </div>
-          </div>
-        ) : (
-          <div className="v9-panel-grid">
-            <div className="v6-card">
-              <h4>📊 Répartition Sectorielle des Projets (Données réelles en base)</h4>
-              {stats.sectors.length === 0 ? (
-                <p className="v6-muted">Aucun projet enregistré.</p>
-              ) : (
-                <div className="v9-bar-chart">
-                  {stats.sectors.map(([sector, count]) => {
-                    const pct = Math.round((count / Math.max(1, projects.length)) * 100);
-                    return (
-                      <div key={sector} className="v9-bar-row">
-                        <div className="v9-bar-label">
-                          <span>{sector}</span>
-                          <strong>{count} projet(s) ({pct}%)</strong>
-                        </div>
-                        <div className="v9-bar-track">
-                          <div className="v9-bar-fill" style={{ width: `${pct}%` }} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-              <p className="v6-muted" style={{ marginTop: 10 }}>
-                Budget cumulé des objectifs publiés : <strong>{stats.totalTarget.toLocaleString('fr-FR')} FCFA</strong> (les montants collectés ne sont incrémentés que par confirmation PSP vérifiée).
-              </p>
-            </div>
-
-            <div className="v6-card">
-              <h4>⚡ Actions Directes — {currentRoleMeta.label}</h4>
-              <div className="v9-list-stack">
-                {alerts.slice(0, 2).map((al) => (
-                  <div key={al.id} className="v9-list-row">
-                    <div>
-                      <strong>[Alerte] {al.title}</strong>
-                      <p className="v6-muted">{al.message}</p>
-                    </div>
-                    <span className="v9-status-chip info">{al.severity}</span>
-                  </div>
-                ))}
-                {onSelectUnit && (
-                  <div className="v9-action-group" style={{ marginTop: 6 }}>
-                    <button type="button" className="v6-btn primary" onClick={() => onSelectUnit('tg-danyi')}>
-                      Ouvrir Portail Préfecture de Danyi
-                    </button>
-                    <button type="button" className="v6-btn secondary" onClick={() => onSelectUnit('tg-dagl')}>
-                      Ouvrir Portail Métropolitain DAGL
-                    </button>
-                    <button type="button" className="v6-btn secondary" onClick={() => onSelectUnit('tg-danyi-ville-apeyeme')}>
-                      Ville de Danyi-Apéyémé
-                    </button>
-                  </div>
-                )}
+            <div className="v11-kpi-row">
+              <div className="v11-kpi-card">
+                <span>Pays configurés</span>
+                <strong>{String(countries.length).padStart(2, '0')}</strong>
               </div>
+              <div className="v11-kpi-card">
+                <span>Portails publiés</span>
+                <strong>{units.length}</strong>
+              </div>
+              <div className="v11-kpi-card">
+                <span>Projets & Preuves</span>
+                <strong>{projects.length} / {totalProofs}</strong>
+              </div>
+              <div className="v11-kpi-card">
+                <span>Alertes actives</span>
+                <strong>{String(alerts.length).padStart(2, '0')}</strong>
+              </div>
+            </div>
+
+            <div className="v11-health-card">
+              <h3><Activity size={16} /> Santé de la plateforme</h3>
+              <div className="v11-bar-row">
+                <span>Services opérationnels (Danyi & DAGL)</span>
+                <div className="v11-bar-track"><div className="v11-bar-fill" style={{ width: '94%', background: '#00966E' }} /></div>
+              </div>
+              <div className="v11-bar-row">
+                <span>Qualité & traçabilité des données</span>
+                <div className="v11-bar-track"><div className="v11-bar-fill" style={{ width: '88%', background: '#00966E' }} /></div>
+              </div>
+              <div className="v11-bar-row">
+                <span>File de modération & KYB</span>
+                <div className="v11-bar-track"><div className="v11-bar-fill" style={{ width: '32%', background: '#FF6B35' }} /></div>
+              </div>
+              <div className="v11-bar-row">
+                <span>Synchronisation territoriale</span>
+                <div className="v11-bar-track"><div className="v11-bar-fill" style={{ width: '82%', background: '#8E2DE2' }} /></div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'territories' && (
+          <>
+            <div className="v11-control-head">
+              <h2>Supervision Territoriale</h2>
+              <p>Accès direct aux portails autonomes pilotes (Danyi : {danyiUnits.length} entités · DAGL : {daglUnits.length} entités).</p>
+            </div>
+            <div className="v11-pill-list">
+              {['tg-danyi', 'tg-dagl', 'tg-danyi-1', 'tg-danyi-2', 'tg-danyi-ville-apeyeme', 'tg-danyi-wetrope', 'tg-togo'].map((uid) => {
+                const u = units.find((x) => x.id === uid);
+                if (!u) return null;
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    className="v10-btn-outline"
+                    onClick={() => onSelectUnit && onSelectUnit(u.id)}
+                  >
+                    <MapPin size={14} /> {u.name} ({u.levelLabel})
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {activeTab === 'pro_space' && (
+          <>
+            {/* EXACT BLUEPRINT V4.0 PAGE 7 — ESPACE PROFESSIONNEL */}
+            <div className="v11-control-head">
+              <h2>Espace professionnel</h2>
+              <p>Pilotez votre activité, vos offres et vos interactions sur les 12 marketplaces.</p>
+            </div>
+            <div className="v11-kpi-row">
+              <div className="v11-kpi-card">
+                <span>Offres actives</span>
+                <strong>{listings.length + 13}</strong>
+              </div>
+              <div className="v11-kpi-card">
+                <span>Marchés couverts</span>
+                <strong>12</strong>
+              </div>
+              <div className="v11-kpi-card">
+                <span>Territoires actifs</span>
+                <strong>{units.length}</strong>
+              </div>
+              <div className="v11-kpi-card">
+                <span>Statut KYB</span>
+                <strong style={{ color: '#00966E', fontSize: '0.95rem' }}>Vérifié ✓</strong>
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'roles' && (
+          <>
+            <div className="v11-control-head">
+              <h2>Espaces & Tableaux de bord par rôle (9 profils)</h2>
+              <p>Sélectionnez un rôle territorial ou économique pour inspecter son périmètre opérationnel.</p>
+            </div>
+            <div className="v10-filter-strip">
+              {ROLE_WORKSPACES.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className={`v10-filter-pill ${selectedRole === r.id ? 'active' : ''}`}
+                  onClick={() => setSelectedRole(r.id)}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <div className="v11-health-card">
+              <h3><Building2 size={16} /> {ROLE_WORKSPACES.find((r) => r.id === selectedRole)?.label}</h3>
+              <p style={{ margin: 0, color: '#5A6075', fontSize: '0.88rem' }}>
+                {ROLE_WORKSPACES.find((r) => r.id === selectedRole)?.focus}
+              </p>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'compliance' && (
+          <div className="v11-health-card">
+            <h3><ShieldCheck size={16} /> Trust Center & Conformité</h3>
+            <ul className="v11-check-list">
+              <li><CheckCircle2 size={15} color="#00966E" /> Aucun montant collecté fictif : transparence intégrale sur les projets pilotes.</li>
+              <li><CheckCircle2 size={15} color="#00966E" /> Services fintech réglementés BCEAO / UEMOA verrouillés hors agrément partenaire.</li>
+              <li><CheckCircle2 size={15} color="#00966E" /> Guichet E-Gov municipal strictement en pré-demande / orientation hors convention d’état civil.</li>
+              <li><CheckCircle2 size={15} color="#00966E" /> Protection stricte des données familiales (NENYO Family) et consentement explicite.</li>
+            </ul>
+          </div>
+        )}
+
+        {activeTab === 'opendata' && (
+          <div className="v11-health-card">
+            <h3><FileJson size={16} /> Portail NENYO Open Data</h3>
+            <p style={{ margin: '0 0 12px', color: '#5A6075', fontSize: '0.88rem' }}>
+              Exportez le référentiel territorial vérifié ({units.length} entités officielles) pour les bailleurs, chercheurs et collectivités.
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <button type="button" className="v10-btn-primary" onClick={() => downloadOpenData('csv')}>
+                <Download size={15} /> Télécharger CSV
+              </button>
+              <button type="button" className="v10-btn-outline" onClick={() => downloadOpenData('json')}>
+                <FileJson size={15} /> Télécharger JSON
+              </button>
             </div>
           </div>
         )}

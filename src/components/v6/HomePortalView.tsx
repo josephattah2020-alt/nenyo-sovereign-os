@@ -2,20 +2,16 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
-  BookOpen,
+  Briefcase,
   Building2,
   Compass,
   FolderKanban,
   Globe2,
   HeartHandshake,
-  Home,
-  Landmark,
   Layers,
   MapPin,
   Search,
   ShoppingBag,
-  Sparkles,
-  Users,
   Wrench,
 } from 'lucide-react';
 import { COUNTRIES_CONFIG, INFRASTRUCTURE_ASSETS } from '../../data/nenyoCanonicalData';
@@ -66,6 +62,7 @@ export const HomePortalView: React.FC<Props> = ({
   onOpenTerritoryPicker,
 }) => {
   const copy = getLangCopy(lang);
+  const isFr = lang === 'fr';
   const [showcaseGroup, setShowcaseGroup] = useState<ShowcaseGroup>('pilots');
 
   const danyiCount = useMemo(
@@ -129,407 +126,242 @@ export const HomePortalView: React.FC<Props> = ({
     }
   }, [showcaseGroup, units]);
 
-  const eightPillars = useMemo(
+  const exploreCards = useMemo(
     () => [
       {
-        code: 'TERRITORIES',
-        title: lang !== 'fr' ? 'Territories & Portals' : 'Territoires & Portails',
-        desc:
-          lang !== 'fr'
-            ? 'Countries, regions, prefectures, municipalities, cantons & villages'
-            : 'Pays, régions, préfectures, communes, cantons & villages',
-        icon: Compass,
-        accent: '#5B2D8E',
-        onClick: () => onNavigate('territories'),
-      },
-      {
-        code: 'PEOPLE & FAMILIES',
-        title: lang !== 'fr' ? 'People & Families' : 'Familles & Diaspora',
-        desc:
-          lang !== 'fr'
-            ? 'Sovereign identity, private genealogy, associations & diaspora'
-            : 'Identité, généalogie privée, associations & diaspora',
-        icon: Users,
-        accent: '#00966E',
-        onClick: () => onNavigate('account'),
-      },
-      {
-        code: 'ECONOMY',
-        title: lang !== 'fr' ? '12 Marketplaces' : '12 Marketplaces',
-        desc:
-          lang !== 'fr'
-            ? 'Agri, B2B/RFQ, services, jobs, real estate, tourism & logistics'
-            : 'Agri, B2B/RFQ, services, emplois, foncier, tourisme & logistique',
+        letter: 'P',
+        bg: '#F3EEFA',
+        fg: '#5B2D8E',
+        title: isFr ? 'Produits & 12 Marchés' : 'Products & 12 Markets',
+        sub: isFr ? 'Agri, B2B/RFQ, équipements et boutiques locales' : 'Agri, B2B/RFQ, equipment & local shops',
         icon: ShoppingBag,
-        accent: '#FF6B35',
         onClick: () => onNavigate('economy'),
       },
       {
-        code: 'DEVELOPMENT',
-        title: lang !== 'fr' ? 'Projects & Impact' : 'Projets & Impact',
-        desc:
-          lang !== 'fr'
-            ? 'Documented projects, milestones & geolocated field proof'
-            : 'Projets bancables, jalons & preuves terrain géolocalisées',
-        icon: FolderKanban,
-        accent: '#00966E',
+        letter: 'S',
+        bg: '#FFF0E8',
+        fg: '#FF6B35',
+        title: isFr ? 'Services & Artisans' : 'Services & Providers',
+        sub: isFr ? 'Prestataires vérifiés, foncier, location & tourisme' : 'Verified experts, real estate, rent & tourism',
+        icon: Wrench,
+        onClick: () => onNavigate('economy'),
+      },
+      {
+        letter: 'E',
+        bg: '#E6F6F1',
+        fg: '#00966E',
+        title: isFr ? 'Emploi & Projets' : 'Jobs & Projects',
+        sub: isFr ? 'Offres locales, appels d’offres & projets vérifiés' : 'Local careers, tenders & verified impact projects',
+        icon: Briefcase,
         onClick: () => onNavigate('projects'),
       },
       {
-        code: 'CIVIC',
-        title: lang !== 'fr' ? 'Civic & Governance' : 'Civique & Services',
-        desc:
-          lang !== 'fr'
-            ? 'Citizen desk, participatory budgets & institutional workflows'
-            : 'Participation, institutions, guichets & réclamations locales',
-        icon: Landmark,
-        accent: '#5B2D8E',
-        onClick: () => onNavigate('governance'),
-      },
-      {
-        code: 'KNOWLEDGE',
-        title: lang !== 'fr' ? 'Knowledge & Heritage' : 'Savoirs & Patrimoine',
-        desc:
-          lang !== 'fr'
-            ? 'Local training, RadioReporter, cantonal archives & open data'
-            : 'Formations, médias locaux, patrimoine cantonal & données',
-        icon: BookOpen,
-        accent: '#D97706',
+        letter: 'T',
+        bg: '#F2ECFD',
+        fg: '#8E2DE2',
+        title: isFr ? 'Territoires & DAGL' : 'Territories & DAGL',
+        sub: isFr ? 'Danyi (55 villages), DAGL (13 communes) & 5 régions' : 'Danyi (55 villages), DAGL (13 cities) & 5 regions',
+        icon: Compass,
         onClick: () => onNavigate('territories'),
-      },
-      {
-        code: 'INFRASTRUCTURE',
-        title: lang !== 'fr' ? 'Infrastructure & GIS' : 'Infrastructures & SIG',
-        desc:
-          lang !== 'fr'
-            ? 'Schools, boreholes, roads, clinics & QR asset passports'
-            : 'Écoles, forages, routes, centres de santé & passeports QR',
-        icon: Wrench,
-        accent: '#5B2D8E',
-        onClick: () => onNavigate('territories'),
-      },
-      {
-        code: 'LIVING',
-        title: lang !== 'fr' ? 'Daily Local Life' : 'Vie Locale & Services',
-        desc:
-          lang !== 'fr'
-            ? 'Everyday services, mobility, events & verified local providers'
-            : 'Vie quotidienne, mobilité, événements & artisans vérifiés',
-        icon: Home,
-        accent: '#00966E',
-        onClick: () => onNavigate('economy'),
       },
     ],
-    [lang, onNavigate]
+    [isFr, onNavigate]
   );
 
   return (
-    <div className="v10-home-stack">
-      {/* 1. HERO ÉDITORIAL CHALEUREUX & SOUVERAIN */}
-      <section className="v10-hero">
-        {!liteMode && (
-          <img
-            src="/images/danyi-hero-plateau.jpg"
-            alt="Plateau de Danyi, Togo"
-            className="v10-hero-bg"
-          />
-        )}
-        <div className="v10-hero-overlay" />
-        <div className="v10-hero-content">
-          <span className="v10-hero-kicker">
-            <Sparkles size={13} /> {copy.heroBadge}
-          </span>
-          <h1 className="v10-hero-title">{copy.heroTitle}</h1>
-          <p className="v10-hero-subtitle">{copy.heroSubtitle}</p>
+    <div className="v11-stack">
+      {/* 1. HERO BLEU NUIT #0D0D2B — MASTER DESIGN BLUEPRINT V4.0 (PAGE 4) */}
+      <section className="v11-hero">
+        <div className="v11-hero-grid">
+          <div className="v11-hero-copy">
+            <span className="v11-hero-pill">{copy.heroBadge}</span>
+            <h1 className="v11-hero-title">
+              {isFr ? 'L’Afrique connectée, territoire par territoire.' : copy.heroTitle}
+            </h1>
+            <p className="v11-hero-sub">
+              {isFr
+                ? 'Découvrez les opportunités, les services, les 12 marketplaces et les acteurs vérifiés près de vous — du village au continent.'
+                : copy.heroSubtitle}
+            </p>
 
-          {/* Barre de recherche unifiée */}
-          <div className="v10-search-box">
-            <Search size={18} className="v10-search-icon" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder={copy.searchPlaceholder}
-              aria-label={copy.searchPlaceholder}
-              className="v10-search-input"
-            />
-            {hasSearch && (
-              <button
-                type="button"
-                className="v10-search-clear"
-                onClick={() => onSearchChange('')}
-              >
-                {copy.clearLabel}
-              </button>
-            )}
-          </div>
-
-          {/* Résultats instantanés de recherche */}
-          {hasSearch && (
-            <div className="v10-search-dropdown">
-              {totalHits === 0 ? (
-                <div className="v10-search-empty">{copy.noResultsTitle}</div>
-              ) : (
-                <>
-                  {searchMatches.units.map((u) => (
-                    <button
-                      key={u.id}
-                      type="button"
-                      className="v10-search-hit"
-                      onClick={() => {
-                        onSearchChange('');
-                        onSelectUnit(u.id);
-                      }}
-                    >
-                      <MapPin size={15} />
-                      <div>
-                        <strong>{u.name}</strong>
-                        <span>
-                          {u.levelLabel} · {u.countryIso2}
-                        </span>
-                      </div>
-                      <ArrowRight size={14} />
-                    </button>
-                  ))}
-                  {searchMatches.projects.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      className="v10-search-hit"
-                      onClick={() => {
-                        onSearchChange('');
-                        onNavigate('projects');
-                      }}
-                    >
-                      <FolderKanban size={15} />
-                      <div>
-                        <strong>{p.title}</strong>
-                        <span>
-                          {p.locality} · {p.sector}
-                        </span>
-                      </div>
-                      <ArrowRight size={14} />
-                    </button>
-                  ))}
-                  {searchMatches.listings.map((l) => (
-                    <button
-                      key={l.id}
-                      type="button"
-                      className="v10-search-hit"
-                      onClick={() => {
-                        onSearchChange('');
-                        onNavigate('economy');
-                      }}
-                    >
-                      <ShoppingBag size={15} />
-                      <div>
-                        <strong>{l.title}</strong>
-                        <span>
-                          {l.locality} · {l.priceLabel}
-                        </span>
-                      </div>
-                      <ArrowRight size={14} />
-                    </button>
-                  ))}
-                </>
+            <div className="v11-search">
+              <Search size={17} className="v11-search-ico" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder={copy.searchPlaceholder}
+                aria-label={copy.searchPlaceholder}
+              />
+              {hasSearch && (
+                <button type="button" className="v11-search-clear" onClick={() => onSearchChange('')}>
+                  {copy.clearLabel}
+                </button>
               )}
             </div>
-          )}
 
-          {/* Actions principales sobres */}
-          <div className="v10-hero-actions">
-            <button
-              type="button"
-              className="v10-btn-gold"
-              onClick={() => onSelectUnit(activeUnit.id)}
-            >
-              {copy.exploreBtn} · {activeUnit.name} <ArrowRight size={16} />
-            </button>
-            <button
-              type="button"
-              className="v10-btn-glass"
-              onClick={() => onNavigate('economy')}
-            >
-              <ShoppingBag size={16} /> {copy.allMarkets}
-            </button>
-            <button
-              type="button"
-              className="v10-btn-glass"
-              onClick={() => onNavigate('governance')}
-            >
-              <BarChart3 size={16} /> {copy.navObservatory}
-            </button>
-          </div>
+            {hasSearch && (
+              <div className="v10-search-dropdown">
+                {totalHits === 0 ? (
+                  <div className="v10-search-empty">{copy.noResultsTitle}</div>
+                ) : (
+                  <>
+                    {searchMatches.units.map((u) => (
+                      <button
+                        key={u.id}
+                        type="button"
+                        className="v10-search-hit"
+                        onClick={() => {
+                          onSearchChange('');
+                          onSelectUnit(u.id);
+                        }}
+                      >
+                        <MapPin size={15} />
+                        <div>
+                          <strong>{u.name}</strong>
+                          <span>
+                            {u.levelLabel} · {u.countryIso2}
+                          </span>
+                        </div>
+                        <ArrowRight size={14} />
+                      </button>
+                    ))}
+                    {searchMatches.projects.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className="v10-search-hit"
+                        onClick={() => {
+                          onSearchChange('');
+                          onNavigate('projects');
+                        }}
+                      >
+                        <FolderKanban size={15} />
+                        <div>
+                          <strong>{p.title}</strong>
+                          <span>
+                            {p.locality} · {p.sector}
+                          </span>
+                        </div>
+                        <ArrowRight size={14} />
+                      </button>
+                    ))}
+                    {searchMatches.listings.map((l) => (
+                      <button
+                        key={l.id}
+                        type="button"
+                        className="v10-search-hit"
+                        onClick={() => {
+                          onSearchChange('');
+                          onNavigate('economy');
+                        }}
+                      >
+                        <ShoppingBag size={15} />
+                        <div>
+                          <strong>{l.title}</strong>
+                          <span>
+                            {l.locality} · {l.priceLabel}
+                          </span>
+                        </div>
+                        <ArrowRight size={14} />
+                      </button>
+                    ))}
+                  </>
+                )}
+              </div>
+            )}
 
-          {/* Bandeau de chiffres vérifiés */}
-          <div className="v10-hero-metrics">
-            <div className="v10-metric-item">
-              <strong>{units.length}</strong>
-              <span>{lang !== 'fr' ? 'Active portals' : 'Portails actifs'}</span>
-            </div>
-            <div className="v10-metric-item">
-              <strong>{danyiCount}</strong>
-              <span>{lang !== 'fr' ? 'Danyi pilot units' : 'Entités Danyi'}</span>
-            </div>
-            <div className="v10-metric-item">
-              <strong>12</strong>
-              <span>{lang !== 'fr' ? 'Marketplaces' : 'Marketplaces'}</span>
-            </div>
-            <div className="v10-metric-item">
-              <strong>{INFRASTRUCTURE_ASSETS.length + projects.length}</strong>
-              <span>{lang !== 'fr' ? 'Tracked assets' : 'Actifs & Projets'}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. LES 8 PILIERS DE L'ÉCOSYSTÈME NENYO */}
-      <section className="v10-section">
-        <div className="v10-section-head">
-          <span className="v10-kicker">{copy.ecosystemKicker}</span>
-          <h2 className="v10-section-title">{copy.ecosystemTitle}</h2>
-          <p className="v10-section-sub">{copy.ecosystemSubtitle}</p>
-        </div>
-
-        <div className="v10-pillars-grid">
-          {eightPillars.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
+            <div className="v11-hero-cta-row">
               <button
-                key={pillar.code}
                 type="button"
-                className="v10-pillar-card"
-                onClick={pillar.onClick}
+                className="v11-btn-action"
+                onClick={() => onSelectUnit(activeUnit.id)}
               >
-                <div className="v10-pillar-top">
-                  <span
-                    className="v10-pillar-icon"
-                    style={{ background: `${pillar.accent}14`, color: pillar.accent }}
-                  >
-                    <Icon size={20} />
-                  </span>
-                  <span className="v10-pillar-code">{pillar.code}</span>
-                </div>
-                <h3 className="v10-pillar-title">{pillar.title}</h3>
-                <p className="v10-pillar-desc">{pillar.desc}</p>
+                {isFr ? `Explorer ${activeUnit.name}` : `${copy.exploreBtn} · ${activeUnit.name}`}{' '}
+                <ArrowRight size={16} />
               </button>
-            );
-          })}
+              <button
+                type="button"
+                className="v11-btn-dark-ghost"
+                onClick={() => onNavigate('governance')}
+              >
+                <BarChart3 size={15} /> NENYO Control
+              </button>
+            </div>
+          </div>
+
+          {/* Illustration réseau officielle Blueprint V4.0 (4 nœuds vivants) */}
+          <div className="v11-hero-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 200" className="v11-network-svg">
+              <line x1="78" y1="92" x2="178" y2="50" stroke="rgba(255,255,255,0.45)" strokeWidth="2.5" />
+              <line x1="78" y1="92" x2="220" y2="122" stroke="rgba(255,255,255,0.45)" strokeWidth="2.5" />
+              <line x1="78" y1="92" x2="146" y2="152" stroke="rgba(255,255,255,0.45)" strokeWidth="2.5" />
+              <line x1="178" y1="50" x2="220" y2="122" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="4 4" />
+              <circle cx="78" cy="92" r="42" fill="#8E2DE2" className="v11-node-pulse" />
+              <circle cx="178" cy="50" r="24" fill="#FF6B35" />
+              <circle cx="220" cy="122" r="30" fill="#00966E" />
+              <circle cx="146" cy="152" r="16" fill="#FFFFFF" />
+            </svg>
+            <div className="v11-hero-stats-pill">
+              <span><strong>{units.length}</strong> {isFr ? 'portails' : 'portals'}</span>
+              <span>•</span>
+              <span><strong>{danyiCount}</strong> Danyi</span>
+              <span>•</span>
+              <span><strong>12</strong> {isFr ? 'marchés' : 'markets'}</span>
+              <span>•</span>
+              <span><strong>{INFRASTRUCTURE_ASSETS.length + projects.length}</strong> {isFr ? 'actifs' : 'assets'}</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 3. ARCHITECTURE FÉDÉRÉE INTERACTIVE (4 NIVEAUX) */}
-      <section className="v10-section v10-federation-box">
-        <div className="v10-section-head">
-          <span className="v10-kicker">{copy.federationKicker}</span>
-          <h2 className="v10-section-title">{copy.federationTitle}</h2>
-          <p className="v10-section-sub">{copy.federationSubtitle}</p>
-        </div>
-
-        <div className="v10-fed-pyramid">
-          <button
-            type="button"
-            className="v10-fed-tier v10-fed-continental"
-            onClick={() => onSelectUnit('af-continental')}
-          >
-            <Globe2 size={20} />
-            <div>
-              <strong>NENYO CONTINENTAL</strong>
-              <span>
-                {lang !== 'fr'
-                  ? 'Pan-African network, AfCFTA corridors & cross-border services'
-                  : 'Réseau panafricain, ZLECAf et services transcontinentaux'}
-              </span>
-            </div>
-            <ArrowRight size={16} />
+      {/* 2. EXPLORER NENYO — 4 CARTES SIGNATURE BLUEPRINT V4.0 */}
+      <section className="v11-section">
+        <div className="v11-section-head">
+          <h2 className="v11-h2">{isFr ? 'Explorer NENYO' : 'Explore NENYO'}</h2>
+          <button type="button" className="v11-link-primary" onClick={() => onNavigate('economy')}>
+            {copy.allMarkets} <ArrowRight size={14} />
           </button>
+        </div>
 
-          <div className="v10-fed-connector">↕</div>
-
-          <div className="v10-fed-row-2">
+        <div className="v11-explore-grid">
+          {exploreCards.map((card) => (
             <button
+              key={card.letter}
               type="button"
-              className="v10-fed-card"
-              onClick={() => onSelectUnit('af-west')}
+              className="v11-explore-card"
+              onClick={card.onClick}
             >
-              <strong>NENYO WEST AFRICA</strong>
-              <span>{lang !== 'fr' ? 'ECOWAS / WAEMU cooperation' : 'Coopération CEDEAO / UEMOA'}</span>
-            </button>
-            <button
-              type="button"
-              className="v10-fed-card"
-              onClick={() => onOpenTerritoryPicker()}
-            >
-              <strong>{lang !== 'fr' ? 'OTHER REGIONS' : 'AUTRES RÉGIONS'}</strong>
-              <span>
-                {lang !== 'fr'
-                  ? 'Central, East, Southern & North Africa'
-                  : 'Afrique centrale, orientale, australe & nord'}
+              <span className="v11-letter-badge" style={{ background: card.bg, color: card.fg }}>
+                {card.letter}
               </span>
+              <h3>{card.title}</h3>
+              <p>{card.sub}</p>
             </button>
-          </div>
-
-          <div className="v10-fed-connector">↕</div>
-
-          <div className="v10-fed-row-4">
-            {COUNTRIES_CONFIG.slice(0, 4).map((c) => (
-              <button
-                key={c.iso2}
-                type="button"
-                className="v10-fed-country"
-                onClick={() => onSelectUnit(c.pilotUnitId)}
-              >
-                <span className="v10-fed-flag">{c.flag}</span>
-                <strong>NENYO {c.name.toUpperCase()}</strong>
-                <span>{c.pilotName}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="v10-fed-connector">↕</div>
-
-          <div className="v10-fed-bottom">
-            <div className="v10-fed-bottom-head">
-              <Layers size={18} />
-              <strong>{lang !== 'fr' ? 'AUTONOMOUS TERRITORIAL PORTALS' : 'PORTAILS TERRITORIAUX AUTONOMES'}</strong>
-            </div>
-            <p>
-              Districts · Régions · Préfectures · Communes · Cantons · Villes · Villages
-            </p>
-            <div className="v10-fed-quick-links">
-              <button type="button" onClick={() => onSelectUnit('tg-danyi')}>
-                Préfecture de Danyi
-              </button>
-              <button type="button" onClick={() => onSelectUnit('tg-dagl')}>
-                DAGL Grand Lomé (13 communes)
-              </button>
-              <button type="button" onClick={() => onSelectUnit('tg-danyi-wetrope')}>
-                Village de Danyi-Wétropé
-              </button>
-              <button type="button" onClick={() => onOpenTerritoryPicker()}>
-                {lang !== 'fr' ? 'Full directory' : 'Annuaire complet'} →
-              </button>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* 4. VITRINES DES PORTAILS TERRITORIAUX */}
-      <section className="v10-section">
-        <div className="v10-section-head">
-          <span className="v10-kicker">{copy.territoriesKicker}</span>
-          <h2 className="v10-section-title">{copy.territoriesTitle}</h2>
-          <p className="v10-section-sub">{copy.territoriesSubtitle}</p>
+      {/* 3. PORTAILS TERRITORIAUX OFFICIELS (DANYI, DAGL, 5 RÉGIONS) */}
+      <section className="v11-section">
+        <div className="v11-section-head">
+          <div>
+            <span className="v11-kicker">{copy.territoriesKicker}</span>
+            <h2 className="v11-h2">{copy.territoriesTitle}</h2>
+          </div>
+          <button type="button" className="v11-link-primary" onClick={onOpenTerritoryPicker}>
+            {isFr ? 'Annuaire complet' : 'Full directory'} <ArrowRight size={14} />
+          </button>
         </div>
 
         <div className="v10-filter-strip" role="tablist">
           {[
-            { id: 'pilots', label: lang !== 'fr' ? 'Pilots (Danyi & DAGL)' : 'Pilotes (Danyi & DAGL)' },
-            { id: 'regions', label: lang !== 'fr' ? 'Togo & 5 Regions' : 'Togo & 5 Régions' },
-            { id: 'prefectures', label: lang !== 'fr' ? 'Prefectures & DAGL' : 'Préfectures & DAGL' },
-            { id: 'communes', label: lang !== 'fr' ? 'Municipalities (15)' : 'Communes (15)' },
-            { id: 'cantons', label: lang !== 'fr' ? 'Cantons (6)' : 'Cantons (6)' },
-            { id: 'localities', label: lang !== 'fr' ? 'Towns & Villages (57)' : 'Villes & Villages (57)' },
+            { id: 'pilots', label: isFr ? 'Pilotes (Danyi & DAGL)' : 'Pilots (Danyi & DAGL)' },
+            { id: 'regions', label: isFr ? 'Togo & 5 Régions' : 'Togo & 5 Regions' },
+            { id: 'prefectures', label: isFr ? 'Préfectures & DAGL' : 'Prefectures & DAGL' },
+            { id: 'communes', label: isFr ? 'Communes (15)' : 'Municipalities (15)' },
+            { id: 'cantons', label: isFr ? 'Cantons (6)' : 'Cantons (6)' },
+            { id: 'localities', label: isFr ? 'Villes & Villages (57)' : 'Towns & Villages (57)' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -546,11 +378,7 @@ export const HomePortalView: React.FC<Props> = ({
 
         <div className="v10-cards-grid">
           {showcaseUnits.map((u) => (
-            <article
-              key={u.id}
-              className="v10-territory-card"
-              onClick={() => onSelectUnit(u.id)}
-            >
+            <article key={u.id} className="v10-territory-card" onClick={() => onSelectUnit(u.id)}>
               {!liteMode && (
                 <div className="v10-territory-media">
                   <img src={getUnitCoverImage(u)} alt={u.name} loading="lazy" />
@@ -577,12 +405,76 @@ export const HomePortalView: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* 5. PROJETS TERRITORIAUX DOCUMENTÉS (NIVEAU INVESTISSEUR) */}
-      <section className="v10-section">
-        <div className="v10-section-head">
-          <span className="v10-kicker">{copy.pilotProjectsKicker}</span>
-          <h2 className="v10-section-title">{copy.pilotProjectsTitle}</h2>
-          <p className="v10-section-sub">{copy.pilotProjectsSubtitle}</p>
+      {/* 4. ARCHITECTURE FÉDÉRÉE (CONTINENT → SOUS-RÉGION → PAYS → TERRITOIRES) */}
+      <section className="v11-card-box">
+        <div className="v11-section-head" style={{ marginBottom: 12 }}>
+          <div>
+            <span className="v11-kicker">{copy.federationKicker}</span>
+            <h2 className="v11-h2">{copy.federationTitle}</h2>
+          </div>
+        </div>
+
+        <div className="v10-fed-pyramid">
+          <button type="button" className="v11-fed-top" onClick={() => onSelectUnit('af-continental')}>
+            <Globe2 size={20} />
+            <div>
+              <strong>NENYO CONTINENTAL</strong>
+              <span>{isFr ? 'Réseau panafricain, ZLECAf et données agrégées' : 'Pan-African network, AfCFTA & aggregated data'}</span>
+            </div>
+            <ArrowRight size={16} />
+          </button>
+
+          <div className="v10-fed-connector">↕</div>
+
+          <div className="v10-fed-row-2">
+            <button type="button" className="v10-fed-card" onClick={() => onSelectUnit('af-west')}>
+              <strong>NENYO WEST AFRICA</strong>
+              <span>{isFr ? 'Corridors CEDEAO / UEMOA' : 'ECOWAS / WAEMU corridors'}</span>
+            </button>
+            <button type="button" className="v10-fed-card" onClick={onOpenTerritoryPicker}>
+              <strong>{isFr ? 'AUTRES RÉGIONS' : 'OTHER REGIONS'}</strong>
+              <span>{isFr ? 'Afrique centrale, est, australe & nord' : 'Central, East, Southern & North Africa'}</span>
+            </button>
+          </div>
+
+          <div className="v10-fed-connector">↕</div>
+
+          <div className="v10-fed-row-4">
+            {COUNTRIES_CONFIG.slice(0, 4).map((c) => (
+              <button key={c.iso2} type="button" className="v10-fed-country" onClick={() => onSelectUnit(c.pilotUnitId)}>
+                <span className="v10-fed-flag">{c.flag}</span>
+                <strong>NENYO {c.name.toUpperCase()}</strong>
+                <span>{c.pilotName}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="v10-fed-connector">↕</div>
+
+          <div className="v10-fed-bottom">
+            <div className="v10-fed-bottom-head">
+              <Layers size={16} />
+              <strong>{isFr ? 'PORTAILS TERRITORIAUX AUTONOMES' : 'AUTONOMOUS TERRITORIAL PORTALS'}</strong>
+            </div>
+            <div className="v10-fed-quick-links" style={{ marginTop: 8 }}>
+              <button type="button" onClick={() => onSelectUnit('tg-danyi')}>Préfecture de Danyi</button>
+              <button type="button" onClick={() => onSelectUnit('tg-dagl')}>DAGL Grand Lomé (13 communes)</button>
+              <button type="button" onClick={() => onSelectUnit('tg-danyi-wetrope')}>Village de Danyi-Wétropé</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. PROJETS DOCUMENTÉS & PREUVES TERRAIN */}
+      <section className="v11-section">
+        <div className="v11-section-head">
+          <div>
+            <span className="v11-kicker">{copy.pilotProjectsKicker}</span>
+            <h2 className="v11-h2">{copy.pilotProjectsTitle}</h2>
+          </div>
+          <button type="button" className="v11-link-primary" onClick={() => onNavigate('projects')}>
+            {copy.projectsBtn} <ArrowRight size={14} />
+          </button>
         </div>
 
         <div className="v10-cards-grid">
@@ -592,7 +484,7 @@ export const HomePortalView: React.FC<Props> = ({
                 <div className="v10-project-media">
                   <img src={proj.imageUrl} alt={proj.title} loading="lazy" />
                   <span className="v10-project-sector">{proj.sector}</span>
-                  <span className="v10-project-status">{copy.pilotActiveBadge}</span>
+                  <span className="v10-project-status">{copy.pilotActiveBadge} ✓</span>
                 </div>
               )}
               <div className="v10-project-body">
@@ -601,27 +493,17 @@ export const HomePortalView: React.FC<Props> = ({
                 </span>
                 <h3>{proj.title}</h3>
                 <p>{proj.summary}</p>
-
                 <div className="v10-project-kpis">
                   <div>
                     <span>{copy.budgetTarget}</span>
-                    <strong>
-                      {proj.targetAmount.toLocaleString('fr-FR')} {proj.currency}
-                    </strong>
+                    <strong>{proj.targetAmount.toLocaleString('fr-FR')} {proj.currency}</strong>
                   </div>
                   <div>
                     <span>{copy.mobilizedVerified}</span>
-                    <strong>
-                      {proj.mobilizedAmount.toLocaleString('fr-FR')} {proj.currency}
-                    </strong>
+                    <strong>{proj.mobilizedAmount.toLocaleString('fr-FR')} {proj.currency}</strong>
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  className="v10-btn-outline"
-                  onClick={() => onNavigate('projects')}
-                >
+                <button type="button" className="v10-btn-outline" onClick={() => onNavigate('projects')}>
                   <HeartHandshake size={15} /> {copy.viewProjectProofs} <ArrowRight size={14} />
                 </button>
               </div>
