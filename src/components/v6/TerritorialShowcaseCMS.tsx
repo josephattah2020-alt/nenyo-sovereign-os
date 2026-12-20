@@ -55,6 +55,7 @@ import {
   formatDepuisTerritory,
 } from '../../data/territorialShowcaseEngine';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
+import { clearLocalCache, readLocalCache, writeLocalCache } from '../../services/dataRepository';
 import { NenyoMediaHub } from './NenyoMediaHub';
 
 export type ContentIntegrityState = 'modele' | 'brouillon' | 'verifie' | 'demo';
@@ -181,11 +182,8 @@ function buildDefaultConfig(unit: AdministrativeUnit): ExtendedShowcaseConfig {
 
 function loadShowcaseForUnit(unit: AdministrativeUnit, childrenCount: number): TerritorialShowcaseData {
   try {
-    const raw = localStorage.getItem(`${STORAGE_PREFIX}${unit.id}`);
-    if (raw) {
-      const parsed = JSON.parse(raw) as TerritorialShowcaseData;
-      if (parsed && parsed.unitId === unit.id) return parsed;
-    }
+    const parsed = readLocalCache<TerritorialShowcaseData>(`${STORAGE_PREFIX}${unit.id}`);
+    if (parsed && parsed.unitId === unit.id) return parsed;
   } catch {
     // fallback
   }
@@ -194,8 +192,8 @@ function loadShowcaseForUnit(unit: AdministrativeUnit, childrenCount: number): T
 
 function loadConfigForUnit(unit: AdministrativeUnit): ExtendedShowcaseConfig {
   try {
-    const raw = localStorage.getItem(`${CONFIG_PREFIX}${unit.id}`);
-    if (raw) return JSON.parse(raw) as ExtendedShowcaseConfig;
+    const parsed = readLocalCache<ExtendedShowcaseConfig>(`${CONFIG_PREFIX}${unit.id}`);
+    if (parsed) return parsed;
   } catch {
     // fallback
   }
@@ -204,8 +202,8 @@ function loadConfigForUnit(unit: AdministrativeUnit): ExtendedShowcaseConfig {
 
 function loadVersionsForUnit(unitId: string): PortalVersionSnapshot[] {
   try {
-    const raw = localStorage.getItem(`${VERSIONS_PREFIX}${unitId}`);
-    if (raw) return JSON.parse(raw) as PortalVersionSnapshot[];
+    const parsed = readLocalCache<PortalVersionSnapshot[]>(`${VERSIONS_PREFIX}${unitId}`);
+    if (parsed) return parsed;
   } catch {
     // fallback
   }
@@ -286,7 +284,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
     };
     setShowcase(stamped);
     try {
-      localStorage.setItem(`${STORAGE_PREFIX}${unit.id}`, JSON.stringify(stamped));
+      writeLocalCache(`${STORAGE_PREFIX}${unit.id}`, stamped);
       if (snapshotNote) {
         const snap: PortalVersionSnapshot = {
           versionId: `v-${Date.now()}`,
@@ -296,7 +294,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
         };
         const nextVersions = [snap, ...versions].slice(0, 12);
         setVersions(nextVersions);
-        localStorage.setItem(`${VERSIONS_PREFIX}${unit.id}`, JSON.stringify(nextVersions));
+        writeLocalCache(`${VERSIONS_PREFIX}${unit.id}`, nextVersions);
       }
     } catch {
       // ignore
@@ -314,7 +312,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
   const persistConfig = (nextCfg: ExtendedShowcaseConfig, toastText?: string) => {
     setConfig(nextCfg);
     try {
-      localStorage.setItem(`${CONFIG_PREFIX}${unit.id}`, JSON.stringify(nextCfg));
+      writeLocalCache(`${CONFIG_PREFIX}${unit.id}`, nextCfg);
     } catch {
       // ignore
     }
@@ -331,7 +329,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
 
   const handleRestorePremium = () => {
     try {
-      localStorage.removeItem(`${STORAGE_PREFIX}${unit.id}`);
+      clearLocalCache(`${STORAGE_PREFIX}${unit.id}`);
     } catch {
       // ignore
     }

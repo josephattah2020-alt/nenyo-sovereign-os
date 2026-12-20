@@ -51,6 +51,7 @@ import {
 import { AppLang } from '../../services/i18n';
 import { SupplierStorefrontModal } from '../../apps/markets/SupplierStorefrontModal';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
+import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
 
 export type MarketplaceId =
   | 'agri'
@@ -792,11 +793,8 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
   });
   const [items, setItems] = useState<MarketItemRecord[]>(() => {
     try {
-      const raw = localStorage.getItem(ITEMS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as MarketItemRecord[];
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
+      const parsed = readLocalCache<MarketItemRecord[]>(ITEMS_KEY);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     } catch {
       // ignore
     }
@@ -805,8 +803,8 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
 
   const [orders, setOrders] = useState<MarketOrderRecord[]>(() => {
     try {
-      const raw = localStorage.getItem(ORDERS_KEY);
-      if (raw) return JSON.parse(raw) as MarketOrderRecord[];
+      const parsed = readLocalCache<MarketOrderRecord[]>(ORDERS_KEY);
+      if (parsed) return parsed;
     } catch {
       // ignore
     }
@@ -973,7 +971,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
     const nextOrders = [record, ...orders];
     setOrders(nextOrders);
     try {
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(nextOrders));
+      writeLocalCache(ORDERS_KEY, nextOrders);
     } catch {
       // ignore
     }
@@ -1037,7 +1035,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
     const nextItems = [created, ...items];
     setItems(nextItems);
     try {
-      localStorage.setItem(ITEMS_KEY, JSON.stringify(nextItems));
+      writeLocalCache(ITEMS_KEY, nextItems);
     } catch {
       // ignore
     }

@@ -11,6 +11,7 @@ import {
   Tv,
 } from 'lucide-react';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
+import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
 
 export interface MediaReportItem {
   id: string;
@@ -79,11 +80,8 @@ export const NenyoMediaHub: React.FC<NenyoMediaHubProps> = ({
   const [isRadioPlaying, setIsRadioPlaying] = useState(false);
   const [reports, setReports] = useState<MediaReportItem[]>(() => {
     try {
-      const raw = localStorage.getItem(MEDIA_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as MediaReportItem[];
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
+      const parsed = readLocalCache<MediaReportItem[]>(MEDIA_STORAGE_KEY);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     } catch {
       // ignore
     }
@@ -143,7 +141,7 @@ export const NenyoMediaHub: React.FC<NenyoMediaHubProps> = ({
     const next = [item, ...reports];
     setReports(next);
     try {
-      localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(next));
+      writeLocalCache(MEDIA_STORAGE_KEY, next);
     } catch {
       // ignore
     }

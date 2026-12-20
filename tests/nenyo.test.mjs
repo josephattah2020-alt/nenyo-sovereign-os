@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (27.1.0)', () => {
+test('package.json and README.md versions are synchronized (27.2.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '27.1.0');
-  assert.ok(readme.includes('27.1.0'));
+  assert.equal(pkg.version, '27.2.0');
+  assert.ok(readme.includes('27.2.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -376,4 +376,19 @@ test('V27.1 Supabase Edge Functions exist and are wired in frontend components',
   const elh = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'EcosystemLivingHub.tsx'), 'utf8');
   assert.ok(elh.includes('/functions/v1/seal-document'));
   assert.ok(elh.includes("'directory_entries'"));
+});
+
+test('V27.2 zero direct localStorage calls remain in src/components/ or src/apps/', () => {
+  const scan = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) scan(full);
+      else if (entry.name.endsWith('.tsx') || entry.name.endsWith('.ts')) {
+        const txt = fs.readFileSync(full, 'utf8');
+        assert.equal(txt.includes('localStorage'), false, `Direct localStorage found in ${full}`);
+      }
+    }
+  };
+  scan(path.join(root, 'src', 'components'));
+  scan(path.join(root, 'src', 'apps'));
 });

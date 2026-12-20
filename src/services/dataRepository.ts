@@ -65,3 +65,32 @@ export async function saveRecord<T extends Record<string, unknown>>(
   }
   return { savedRemote, status, source: savedRemote ? 'supabase' : 'local-fallback' };
 }
+
+/**
+ * Cache local centralisé (mode hors-ligne PWA uniquement).
+ * Aucun composant UI ne doit appeler localStorage directement.
+ */
+export function readLocalCache<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLocalCache<T>(key: string, value: T): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore quota / privacy mode errors
+  }
+}
+
+export function clearLocalCache(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // ignore storage errors
+  }
+}

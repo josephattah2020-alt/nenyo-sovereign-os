@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
+import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
 
 export interface DevelopmentProjectDossier {
   id: string;
@@ -209,11 +210,8 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
   const [subView, setSubView] = useState<'projects' | 'subscriptions' | 'submit'>('projects');
   const [dossiers, setDossiers] = useState<DevelopmentProjectDossier[]>(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as DevelopmentProjectDossier[];
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
+      const parsed = readLocalCache<DevelopmentProjectDossier[]>(STORAGE_KEY);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     } catch {
       // ignore
     }
@@ -222,8 +220,8 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
 
   const [pledges, setPledges] = useState<PledgeRecord[]>(() => {
     try {
-      const raw = localStorage.getItem(PLEDGE_KEY);
-      if (raw) return JSON.parse(raw) as PledgeRecord[];
+      const parsed = readLocalCache<PledgeRecord[]>(PLEDGE_KEY);
+      if (parsed) return parsed;
     } catch {
       // ignore
     }
@@ -350,7 +348,7 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
     const next = [created, ...dossiers];
     setDossiers(next);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      writeLocalCache(STORAGE_KEY, next);
     } catch {
       // ignore
     }
@@ -393,7 +391,7 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
     const next = [rec, ...pledges];
     setPledges(next);
     try {
-      localStorage.setItem(PLEDGE_KEY, JSON.stringify(next));
+      writeLocalCache(PLEDGE_KEY, next);
     } catch {
       // ignore
     }
