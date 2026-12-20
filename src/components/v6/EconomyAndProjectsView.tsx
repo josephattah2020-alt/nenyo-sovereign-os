@@ -32,6 +32,7 @@ import { AlibabaProductMarketplace } from './AlibabaProductMarketplace';
 import { AppLang } from '../../services/i18n';
 import { MarketplaceId, TwelveMarketplacesHub } from './TwelveMarketplacesHub';
 import { StatusBadge } from './StatusBadge';
+import { DevelopmentAndFundingHub } from './DevelopmentAndFundingHub';
 
 interface EconomyAndProjectsViewProps {
   mode: 'economy' | 'projects';
@@ -820,11 +821,18 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
   // MODE ÉCONOMIE — V10.0 HUB UNIFIÉ DES 12 MARKETPLACES FONCTIONNELLES
   return (
     <div className="v6-stack">
+      <DevelopmentAndFundingHub
+        activeTerritoryName={activeUnit.name}
+        activeTerritoryId={activeUnit.id}
+        onOpenTerritory={(uid) => onSelectUnit(uid)}
+      />
+
       <TwelveMarketplacesHub
         lang={lang}
         activeTerritoryName={activeUnit.name}
         initialMarketId={initialMarketId}
         onMarketUrlChange={onMarketUrlChange}
+        onOpenTerritory={(uid) => onSelectUnit(uid)}
       />
 
       <div className="v10-panel-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>

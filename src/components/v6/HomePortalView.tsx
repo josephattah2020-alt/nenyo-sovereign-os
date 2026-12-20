@@ -345,6 +345,37 @@ export const HomePortalView: React.FC<Props> = ({
         )}
       </section>
 
+      {/* ARCHITECTURE GLOBALE : LES 8 PILIERS DE NENYO */}
+      <section className="v15-pillars-panel">
+        <div className="v15-pillars-head">
+          <span className="v13-kicker">AFRICAN TERRITORIAL OPERATING SYSTEM · 8 PILIERS</span>
+          <span className="v15-pillars-note">Autonomie locale · Économie multi-modèles · Politiques publiques</span>
+        </div>
+        <div className="v15-pillars-bar">
+          {[
+            { num: '01', name: 'CORE', sub: 'Identité & Abonnements', sec: 'account' as AppSection },
+            { num: '02', name: 'TERRITORIES', sub: 'Portails & CMS', sec: 'territories' as AppSection },
+            { num: '03', name: 'MARKET', sub: 'B2C · C2C · B2B · B2G', sec: 'economy' as AppSection },
+            { num: '04', name: 'DEVELOPMENT', sub: 'Projets & Global Funding', sec: 'projects' as AppSection },
+            { num: '05', name: 'INTELLIGENCE', sub: 'Observatoire & IA', sec: 'governance' as AppSection },
+            { num: '06', name: 'COMMUNITY', sub: 'Diaspora & Associations', sec: 'account' as AppSection },
+            { num: '07', name: 'CONNECT', sub: 'API & Réplication Pays', sec: 'governance' as AppSection },
+            { num: '08', name: 'GOVERNANCE', sub: 'Contrôle & Conformité', sec: 'account' as AppSection },
+          ].map((p) => (
+            <button
+              key={p.num}
+              type="button"
+              className="v15-pillar-tile"
+              onClick={() => onNavigate(p.sec)}
+            >
+              <span className="v15-pillar-num">{p.num}</span>
+              <strong>NENYO {p.name}</strong>
+              <span className="v15-pillar-sub">{p.sub}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* 3. LANCEUR DES 4 PÔLES TRANSVERSAUX DE L'ÉCOSYSTÈME (COMPACT 2x2) */}
       <section className="v13-modules-grid">
         <button type="button" className="v13-module-card" onClick={() => onNavigate('economy')}>

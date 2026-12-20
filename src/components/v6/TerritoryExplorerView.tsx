@@ -505,51 +505,31 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* BARRE DE RETOUR + SÉLECTEUR RAPIDE 4 NIVEAUX + FIL D'ARIANE */}
-      <div className="v6-card" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div className="v6-row-between">
-          <button
-            type="button"
-            className="v6-btn v6-btn-ghost"
-            style={{ padding: '6px 11px', fontSize: '0.8rem' }}
-            onClick={() => {
-              if (ancestors.length > 1) {
-                onSelectUnit(ancestors[ancestors.length - 2].id);
-              } else if (onBackToHome) {
-                onBackToHome();
-              } else {
-                window.history.back();
-              }
-            }}
-          >
-            <ArrowLeft size={14} />
-            {ancestors.length > 1 ? `Retour : ${ancestors[ancestors.length - 2].name}` : 'Retour Accueil'}
-          </button>
-          {onOpenTerritoryPicker && (
-            <button
-              type="button"
-              className="v6-btn v6-btn-primary"
-              style={{ padding: '6px 12px', fontSize: '0.8rem' }}
-              onClick={onOpenTerritoryPicker}
-            >
-              <Layers size={14} /> Arbre continental (8 niveaux)
-            </button>
-          )}
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', fontSize: '0.82rem' }}>
-          <span className="v6-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <Globe size={13} /> Afrique · {activeUnit.countryIso2}
-          </span>
+      {/* FIL D'ARIANE COMPACT 1 LIGNE */}
+      <div className="v14-compact-crumb">
+        <button
+          type="button"
+          className="v14-crumb-back"
+          onClick={() => {
+            if (ancestors.length > 1) {
+              onSelectUnit(ancestors[ancestors.length - 2].id);
+            } else if (onBackToHome) {
+              onBackToHome();
+            } else {
+              window.history.back();
+            }
+          }}
+          title="Retour au niveau parent"
+        >
+          <ArrowLeft size={14} />
+        </button>
+        <div className="v14-crumb-trail">
           {ancestors.map((node, idx) => (
             <React.Fragment key={node.id}>
-              <ChevronRight size={13} className="v6-muted" />
+              {idx > 0 && <ChevronRight size={12} className="v14-crumb-sep" />}
               <button
                 type="button"
-                className="v6-link-btn"
-                style={{
-                  fontWeight: idx === ancestors.length - 1 ? 700 : 500,
-                  color: idx === ancestors.length - 1 ? resolved.accentColor : undefined,
-                }}
+                className={`v14-crumb-node ${idx === ancestors.length - 1 ? 'current' : ''}`}
                 onClick={() => onSelectUnit(node.id)}
               >
                 {node.name}
@@ -557,6 +537,15 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
             </React.Fragment>
           ))}
         </div>
+        {onOpenTerritoryPicker && (
+          <button
+            type="button"
+            className="v14-crumb-tree"
+            onClick={onOpenTerritoryPicker}
+          >
+            <Layers size={13} /> Arbre
+          </button>
+        )}
       </div>
 
       {/* SÉLECTEUR DE MODE DU PORTAIL AUTONOME */}
@@ -583,6 +572,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
           childrenCount={directChildren.length}
           directChildren={directChildren}
           onSelectUnit={onSelectUnit}
+          onOpenEconomy={onOpenEconomySection}
         />
       )}
 

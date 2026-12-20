@@ -40,9 +40,10 @@ interface TerritorialShowcaseCMSProps {
   childrenCount: number;
   directChildren?: AdministrativeUnit[];
   onSelectUnit?: (unitId: string) => void;
+  onOpenEconomy?: () => void;
 }
 
-type PublicSectionTab = 'news' | 'services' | 'actors' | 'agenda' | 'subdivisions';
+type PublicSectionTab = 'all' | 'news' | 'observatory' | 'services' | 'actors' | 'agenda' | 'subdivisions';
 type AdminSectionTab = 'identity' | 'kpis' | 'news' | 'services' | 'actors' | 'agenda';
 
 const STORAGE_PREFIX = 'nenyo_v12_cms_';
@@ -67,11 +68,12 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
   childrenCount,
   directChildren = [],
   onSelectUnit,
+  onOpenEconomy,
 }) => {
   const [showcase, setShowcase] = useState<TerritorialShowcaseData>(() =>
     loadShowcaseForUnit(unit, childrenCount)
   );
-  const [publicTab, setPublicTab] = useState<PublicSectionTab>('news');
+  const [publicTab, setPublicTab] = useState<PublicSectionTab>('all');
   const [adminOpen, setAdminOpen] = useState(false);
   const [adminTab, setAdminTab] = useState<AdminSectionTab>('identity');
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -92,7 +94,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
 
   useEffect(() => {
     setShowcase(loadShowcaseForUnit(unit, childrenCount));
-    setPublicTab('news');
+    setPublicTab('all');
     setAdminOpen(false);
     setConfirmClearAll(false);
     setSaveNotice(null);
@@ -315,6 +317,28 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
     );
   };
 
+
+  const handleDownloadOpenData = () => {
+    const payload = {
+      platform: 'NENYO Sovereign Territorial OS',
+      territory: { id: unit.id, name: unit.name, level: unit.levelLabel, slug: `/site/${unit.slug}` },
+      disclaimer: 'Les indicateurs non issus d’un recensement officiel sont des estimations de travail administrables.',
+      kpis: showcase.kpis,
+      news: showcase.news,
+      services: showcase.services,
+      actors: showcase.actors,
+      agendaAndProjects: showcase.agendaAndProjects,
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nenyo-opendata-${unit.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <section className="v12-showcase-root" aria-label={`Vitrine officielle ${unit.name}`}>
       {/* HERO PREMIUM DE LA VITRINE TERRITORIALE */}
@@ -332,9 +356,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
               <span className="v12-level-pill">
                 <Compass size={13} /> {showcase.levelLabel}
               </span>
-              <span className="v12-live-pill">
-                <span className="v12-live-dot" /> Vitrine active · NENYO OS
-              </span>
+
               {showcase.customized && (
                 <span className="v12-custom-pill">
                   <Sparkles size={12} /> Personnalisée
@@ -931,11 +953,29 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             <button
               type="button"
               role="tab"
+              aria-selected={publicTab === 'all'}
+              className={`v12-public-tab ${publicTab === 'all' ? 'active' : ''}`}
+              onClick={() => setPublicTab('all')}
+            >
+              <Compass size={14} /> Portail complet
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={publicTab === 'news'}
               className={`v12-public-tab ${publicTab === 'news' ? 'active' : ''}`}
               onClick={() => setPublicTab('news')}
             >
-              <Megaphone size={14} /> À la une ({showcase.news.length})
+              <Megaphone size={14} /> Magazine & Dossiers ({showcase.news.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={publicTab === 'observatory'}
+              className={`v12-public-tab ${publicTab === 'observatory' ? 'active' : ''}`}
+              onClick={() => setPublicTab('observatory')}
+            >
+              <Sparkles size={14} /> Observatoire & Graphe Éco
             </button>
             <button
               type="button"
@@ -978,7 +1018,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
           </div>
 
           {/* CONTENU DE L'ONGLET ACTIF */}
-          {publicTab === 'news' && (
+          {(publicTab === 'all' || publicTab === 'news') && (
             <div className="v12-cards-grid">
               {showcase.news.length === 0 ? (
                 <div className="v12-empty-card">
@@ -999,7 +1039,49 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             </div>
           )}
 
-          {publicTab === 'services' && (
+          {(publicTab === 'all' || publicTab === 'observatory') && (
+            <div className="v14-obs-stack">
+              <div className="v14-obs-banner">
+                <div>
+                  <span className="v14-obs-kicker">OBSERVATOIRE TERRITORIAL & DATA ROOM · {showcase.levelLabel.toUpperCase()}</span>
+                  <h3>Données sourcées, filières & opportunités — {unit.name}</h3>
+                  <p>
+                    Chaque indicateur affiché sur ce portail distingue les données officielles des estimations terrain administrables. Exportez les données ouvertes ou connectez-vous aux marketplaces verticales liées à ce territoire.
+                  </p>
+                </div>
+                <button type="button" className="v12-btn-primary" onClick={handleDownloadOpenData}>
+                  Exporter Open Data (JSON)
+                </button>
+              </div>
+
+              <div className="v14-graph-card">
+                <div className="v14-obs-kicker">GRAPHE TERRITORIAL & ÉCONOMIQUE NENYO</div>
+                <h4>Passerelles directes depuis {unit.name} vers les Marketplaces</h4>
+                <div className="v14-graph-links">
+                  {[
+                    { label: 'NENYO Trade', sub: 'Sourcing & Grossistes' },
+                    { label: 'NENYO Agro', sub: 'Récoltes & Coopératives' },
+                    { label: 'NENYO Industry', sub: 'Machines & Énergie' },
+                    { label: 'NENYO Services', sub: 'Ingénierie & BTP' },
+                    { label: 'NENYO Logistics', sub: 'Fret & Corridors' },
+                    { label: 'NENYO Business', sub: 'Investissement & AO' },
+                  ].map((g) => (
+                    <button
+                      key={g.label}
+                      type="button"
+                      className="v14-graph-btn"
+                      onClick={() => onOpenEconomy && onOpenEconomy()}
+                    >
+                      <strong>{g.label}</strong>
+                      <span>{g.sub} →</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {(publicTab === 'all' || publicTab === 'services') && (
             <div className="v12-cards-grid">
               {showcase.services.length === 0 ? (
                 <div className="v12-empty-card">
@@ -1020,7 +1102,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             </div>
           )}
 
-          {publicTab === 'actors' && (
+          {(publicTab === 'all' || publicTab === 'actors') && (
             <div className="v12-cards-grid">
               {showcase.actors.length === 0 ? (
                 <div className="v12-empty-card">
@@ -1045,7 +1127,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             </div>
           )}
 
-          {publicTab === 'agenda' && (
+          {(publicTab === 'all' || publicTab === 'agenda') && (
             <div className="v12-cards-grid">
               {showcase.agendaAndProjects.length === 0 ? (
                 <div className="v12-empty-card">
@@ -1070,7 +1152,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             </div>
           )}
 
-          {publicTab === 'subdivisions' && directChildren.length > 0 && (
+          {(publicTab === 'all' || publicTab === 'subdivisions') && directChildren.length > 0 && (
             <div className="v12-subdivisions-grid">
               {directChildren.map((child) => (
                 <button

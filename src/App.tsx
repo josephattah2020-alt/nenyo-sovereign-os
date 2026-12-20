@@ -494,7 +494,7 @@ export function App() {
             style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
             aria-label="Retour à l'accueil NENYO"
           >
-            <NenyoBrand compact inverted />
+            <NenyoBrand compact />
           </button>
 
           <nav className="v6-nav-desktop" aria-label="Navigation principale">
@@ -728,7 +728,7 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 13.0 · Écosystème territorial fédéré
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 15.0 · Écosystème territorial fédéré
           </div>
         </div>
       </footer>

@@ -2,31 +2,40 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   Briefcase,
   Building2,
-  Calendar,
+  Check,
   CheckCircle2,
   ClipboardList,
+  Clock,
   Compass,
   Factory,
+  Filter,
+  GitCompare,
   GraduationCap,
   Handshake,
   Home,
   KeyRound,
+  Layers,
   MapPin,
+  MessageSquare,
   Package,
   Plus,
   Search,
   ShieldCheck,
   ShoppingBag,
+  SlidersHorizontal,
   Sprout,
+  Star,
+  Store,
   Ticket,
   TrendingUp,
   Truck,
   Wrench,
   X,
 } from 'lucide-react';
-import { AppLang, getLangCopy } from '../../services/i18n';
+import { AppLang } from '../../services/i18n';
 import { persistToSupabaseTable } from '../../services/supabaseClient';
 
 export type MarketplaceId =
@@ -45,1038 +54,1699 @@ export type MarketplaceId =
 
 interface MarketDefinition {
   id: MarketplaceId;
+  brandName: string;
   code: string;
+  models: string[];
   nameFr: string;
   nameEn: string;
-  descFr: string;
-  descEn: string;
+  taglineFr: string;
+  taglineEn: string;
   actionFr: string;
   actionEn: string;
   accent: string;
+  heroBg: string;
   icon: React.ComponentType<{ size?: number | string }>;
+  categories: string[];
   specLabelFr: string;
-  specLabelEn: string;
   specPlaceholder: string;
 }
 
 export interface MarketItemRecord {
   id: string;
   marketId: MarketplaceId;
+  category: string;
   title: string;
-  provider: string;
-  verified: boolean;
+  supplier: string;
+  supplierYears: number;
+  responseRate: string;
+  rating: number;
+  reviewsCount: number;
   territory: string;
+  territoryUnitId?: string;
   priceLabel: string;
-  specBadge: string;
+  priceNumeric: number;
+  tieredPrice?: string;
+  moq: string;
+  leadTime: string;
+  spec: string;
+  imageUrl: string;
   description: string;
+  certifications: string[];
+  verified: boolean;
   createdAt: string;
 }
 
-export interface MarketTransactionRecord {
+interface MarketOrderRecord {
   id: string;
   marketId: MarketplaceId;
   itemId: string;
   itemTitle: string;
-  actionType: string;
+  supplier: string;
   buyerName: string;
-  contact: string;
-  details: string;
-  status: 'Enregistré' | 'Transmis au prestataire';
+  buyerContact: string;
+  quantity: string;
+  targetPrice: string;
+  incoterm: string;
+  note: string;
+  status: 'Envoyée au fournisseur' | 'En négociation' | 'Devis reçu';
   createdAt: string;
 }
 
 const MARKET_DEFINITIONS: MarketDefinition[] = [
   {
+    id: 'products',
+    brandName: 'NENYO Trade',
+    code: 'TRADE · MULTI-MODÈLES',
+    models: ['B2C', 'C2C', 'B2B', 'B2G'],
+    nameFr: 'Produits & Commerce B2B',
+    nameEn: 'B2B Trade & Wholesale',
+    taglineFr: 'Sourcing gros & export, fabricants, grossistes, MOQ et négociation RFQ',
+    taglineEn: 'Wholesale sourcing, manufacturers, MOQ tiers & RFQ negotiation',
+    actionFr: 'Demander un devis (RFQ)',
+    actionEn: 'Request Quote (RFQ)',
+    accent: '#FF6B35',
+    heroBg: 'linear-gradient(135deg, #0D0D2B 0%, #3A1C6E 55%, #FF6B35 140%)',
+    icon: ShoppingBag,
+    categories: ['Toutes', 'Café & Cacao Export', 'Agro-transformés', 'Matériaux BTP', 'Emballages & Conditionnement'],
+    specLabelFr: 'MOQ & Conditionnement',
+    specPlaceholder: 'Ex : MOQ 500 kg · Sacs jute 60 kg',
+  },
+  {
     id: 'agri',
-    code: 'NENYO AGRI',
-    nameFr: 'Agriculture & Filières',
-    nameEn: 'Agriculture & Value Chains',
-    descFr: 'Café de montagne, cacao, miel, manioc, maïs et lots coopératifs tracés.',
-    descEn: 'Mountain coffee, cocoa, honey, cassava, maize & traced cooperative lots.',
-    actionFr: 'Réserver ce lot',
-    actionEn: 'Reserve lot',
-    accent: '#145A46',
+    brandName: 'NENYO Agro',
+    code: 'AGRO · FILIÈRES',
+    models: ['P2P', 'B2B', 'Coopératives'],
+    nameFr: 'Agriculture & Agro-industrie',
+    nameEn: 'Agriculture & Agribusiness',
+    taglineFr: 'Lots de récoltes, coopératives vérifiées, intrants, stockage et contrats d’achat',
+    taglineEn: 'Verified harvest lots, cooperatives, inputs & off-take contracts',
+    actionFr: 'Réserver ce lot / RFQ',
+    actionEn: 'Reserve Lot / RFQ',
+    accent: '#00966E',
+    heroBg: 'linear-gradient(135deg, #072920 0%, #00664B 60%, #00966E 120%)',
     icon: Sprout,
-    specLabelFr: 'Volume / Grade',
-    specLabelEn: 'Volume / Grade',
-    specPlaceholder: 'Ex. 500 kg · Grade A · Récolte 2026',
+    categories: ['Toutes', 'Café Robusta / Arabica', 'Cacao fermenté', 'Avocats & Fruits', 'Manioc & Vivriers', 'Intrants & Plants'],
+    specLabelFr: 'Tonnage & Humidité',
+    specPlaceholder: 'Ex : 12 tonnes · Humidité < 11 %',
   },
   {
     id: 'equipment',
-    code: 'NENYO EQUIPMENT',
-    nameFr: 'Équipements & Machines',
-    nameEn: 'Equipment & Machinery',
-    descFr: 'Matériel agricole, pompes solaires, forages, BTP et outillage pro.',
-    descEn: 'Agricultural machinery, solar pumps, drilling, construction & tools.',
-    actionFr: 'Demander devis technique',
-    actionEn: 'Request technical quote',
-    accent: '#9A5B13',
+    brandName: 'NENYO Industry',
+    code: 'INDUSTRY · ÉQUIP.',
+    models: ['B2B', 'B2G', 'G2B'],
+    nameFr: 'Industrie & Équipements',
+    nameEn: 'Industry & Heavy Equipment',
+    taglineFr: 'Machines de transformation, énergie solaire, unités clés en main et pièces',
+    taglineEn: 'Processing machinery, solar units, turnkey lines & spare parts',
+    actionFr: 'Cotations techniques',
+    actionEn: 'Technical Quote',
+    accent: '#5B2D8E',
+    heroBg: 'linear-gradient(135deg, #0D0D2B 0%, #2D1858 60%, #8E2DE2 130%)',
     icon: Factory,
-    specLabelFr: 'Puissance / Garantie',
-    specLabelEn: 'Power / Warranty',
-    specPlaceholder: 'Ex. 5,5 kW · Garantie 24 mois · SAV Lomé',
-  },
-  {
-    id: 'products',
-    code: 'NENYO PRODUCTS',
-    nameFr: 'Commerce B2C & B2B',
-    nameEn: 'B2C & B2B Commerce',
-    descFr: 'Boutiques locales, paliers de gros (MOQ), proforma NIF/RCCM et export.',
-    descEn: 'Local shops, wholesale MOQ tiers, proforma invoices & diaspora export.',
-    actionFr: 'Commander / Devis B2B',
-    actionEn: 'Order / B2B Quote',
-    accent: '#0F2544',
-    icon: ShoppingBag,
-    specLabelFr: 'MOQ / Conditionnement',
-    specLabelEn: 'MOQ / Packaging',
-    specPlaceholder: 'Ex. MOQ 20 cartons · Livraison 48h',
+    categories: ['Toutes', 'Transformation agro', 'Solaire & Énergie', 'Hydraulique & Forage', 'BTP & Génie civil'],
+    specLabelFr: 'Puissance & Capacité',
+    specPlaceholder: 'Ex : 500 kg/h · Triphasé 380V · Garantie 24 mois',
   },
   {
     id: 'services',
-    code: 'NENYO SERVICES',
-    nameFr: 'Services & Artisans',
-    nameEn: 'Services & Craftsmen',
-    descFr: 'Maçons, électriciens solaires, géomètres, notaires et prestataires vérifiés.',
-    descEn: 'Builders, solar engineers, surveyors, notaries & verified experts.',
-    actionFr: 'Demander une intervention',
-    actionEn: 'Request service',
-    accent: '#1E4A7A',
+    brandName: 'NENYO Services',
+    code: 'SERVICES · PRO',
+    models: ['B2C', 'B2B', 'B2G', 'B2NGO'],
+    nameFr: 'Services Professionnels & BTP',
+    nameEn: 'Professional & Engineering Services',
+    taglineFr: 'Ingénierie, études, BTP, maintenance industrielle, audit et prestataires certifiés',
+    taglineEn: 'Engineering, construction, maintenance, consulting & certified providers',
+    actionFr: 'Demander une prestation',
+    actionEn: 'Request Service',
+    accent: '#2563EB',
+    heroBg: 'linear-gradient(135deg, #0D1B3E 0%, #1E3A8A 65%, #2563EB 130%)',
     icon: Wrench,
-    specLabelFr: 'Zone / Délai',
-    specLabelEn: 'Coverage / Lead time',
-    specPlaceholder: 'Ex. Danyi & Plateaux · Intervention 72h',
-  },
-  {
-    id: 'real_estate',
-    code: 'NENYO REAL ESTATE',
-    nameFr: 'Foncier & Immobilier',
-    nameEn: 'Land & Real Estate',
-    descFr: 'Terrains sécurisés, parcelles agricoles, habitations et locaux commerciaux.',
-    descEn: 'Verified land plots, farmland, housing & commercial premises.',
-    actionFr: 'Planifier une visite',
-    actionEn: 'Schedule visit',
-    accent: '#7C4A15',
-    icon: Home,
-    specLabelFr: 'Surface / Titre',
-    specLabelEn: 'Area / Title',
-    specPlaceholder: 'Ex. 600 m² · Plan visé & tampon',
-  },
-  {
-    id: 'rent',
-    code: 'NENYO RENT',
-    nameFr: 'Location Courte & Longue',
-    nameEn: 'Short & Long Rentals',
-    descFr: 'Véhicules 4×4 plateau, engins agricoles, salles et hébergements.',
-    descEn: '4x4 vehicles, farm equipment, meeting halls & stays.',
-    actionFr: 'Réserver des dates',
-    actionEn: 'Book dates',
-    accent: '#0F5257',
-    icon: KeyRound,
-    specLabelFr: 'Durée / Caution',
-    specLabelEn: 'Duration / Deposit',
-    specPlaceholder: 'Ex. Journalier · Avec chauffeur',
-  },
-  {
-    id: 'careers',
-    code: 'NENYO CAREERS',
-    nameFr: 'Emplois, Stages & Talents',
-    nameEn: 'Jobs, Internships & Talent',
-    descFr: 'Offres locales, missions diaspora, apprentissage jeunes et CVthèque.',
-    descEn: 'Local jobs, diaspora missions, apprenticeships & talent pool.',
-    actionFr: 'Postuler maintenant',
-    actionEn: 'Apply now',
-    accent: '#2B3A67',
-    icon: Briefcase,
-    specLabelFr: 'Contrat / Expérience',
-    specLabelEn: 'Contract / Experience',
-    specPlaceholder: 'Ex. CDD 12 mois · Technicien agronome',
-  },
-  {
-    id: 'tourism',
-    code: 'NENYO TOURISM',
-    nameFr: 'Écotourisme & Circuits',
-    nameEn: 'Ecotourism & Trails',
-    descFr: 'Monastère de Dzogbégan, cascades de Danyi, auberges et guides locaux.',
-    descEn: 'Dzogbegan Monastery, Danyi waterfalls, eco-lodges & local guides.',
-    actionFr: 'Réserver ce circuit',
-    actionEn: 'Book experience',
-    accent: '#145A46',
-    icon: Compass,
-    specLabelFr: 'Durée / Capacité',
-    specLabelEn: 'Duration / Group size',
-    specPlaceholder: 'Ex. 2 jours · 2 à 8 personnes',
-  },
-  {
-    id: 'learning',
-    code: 'NENYO LEARNING',
-    nameFr: 'Formations & Langues',
-    nameEn: 'Training & Languages',
-    descFr: 'Cours Ewé / Kabyè, agroécologie, gestion coopérative et numérique.',
-    descEn: 'Ewe / Kabye classes, agroecology, cooperative management & digital skills.',
-    actionFr: 'S’inscrire à la session',
-    actionEn: 'Enroll in session',
-    accent: '#4A3B7C',
-    icon: GraduationCap,
-    specLabelFr: 'Format / Certificat',
-    specLabelEn: 'Format / Certificate',
-    specPlaceholder: 'Ex. Présentiel Apéyémé + Attestation QR',
-  },
-  {
-    id: 'opportunities',
-    code: 'NENYO OPPORTUNITIES',
-    nameFr: 'Appels d’Offres & Investir',
-    nameEn: 'Tenders & Investment',
-    descFr: 'Marchés communaux, subventions ONG, projets bancables et co-investissements.',
-    descEn: 'Municipal tenders, NGO grants, bankable projects & co-investment.',
-    actionFr: 'Soumettre un dossier',
-    actionEn: 'Submit proposal',
-    accent: '#8B2635',
-    icon: TrendingUp,
-    specLabelFr: 'Échéance / Ticket',
-    specLabelEn: 'Deadline / Ticket',
-    specPlaceholder: 'Ex. Clôture 30 jours · Lot communal',
+    categories: ['Toutes', 'BTP & Architecture', 'Études & Conseil', 'Énergie & Maintenance', 'Juridique & Comptabilité'],
+    specLabelFr: 'Livrable & Délai',
+    specPlaceholder: 'Ex : Étude + plans EXE · 15 jours ouvrés',
   },
   {
     id: 'logistics',
-    code: 'NENYO LOGISTICS',
-    nameFr: 'Transport & Livraison',
-    nameEn: 'Transport & Delivery',
-    descFr: 'Moto-coursiers de village, navettes Danyi–Kpalimé–Lomé et fret diaspora.',
-    descEn: 'Village couriers, Danyi–Kpalime–Lome shuttles & diaspora freight.',
-    actionFr: 'Planifier un enlèvement',
-    actionEn: 'Schedule pickup',
-    accent: '#9A5B13',
+    brandName: 'NENYO Logistics',
+    code: 'LOGISTICS · FRET',
+    models: ['B2B', 'C2C', 'Export'],
+    nameFr: 'Transport, Fret & Entrepôts',
+    nameEn: 'Freight, Transit & Warehousing',
+    taglineFr: 'Corridors Lomé–Plateaux–CEDEAO, camions frigorifiques, transit portuaire et stockage',
+    taglineEn: 'Regional corridors, cold chain trucks, port customs & warehousing',
+    actionFr: 'Cotation transport',
+    actionEn: 'Freight Quote',
+    accent: '#0891B2',
+    heroBg: 'linear-gradient(135deg, #082F49 0%, #0E7490 65%, #06B6D4 130%)',
     icon: Truck,
-    specLabelFr: 'Corridor / Charge max',
-    specLabelEn: 'Corridor / Max load',
-    specPlaceholder: 'Ex. Danyi → Kpalimé → Lomé · 1,5 T',
+    categories: ['Toutes', 'Fret routier lourd', 'Chaîne du froid', 'Transit Port de Lomé', 'Entreposage'],
+    specLabelFr: 'Charge utile & Corridor',
+    specPlaceholder: 'Ex : Camion 25T · Danyi ↔ Port de Lomé',
+  },
+  {
+    id: 'real_estate',
+    brandName: 'NENYO Property',
+    code: 'PROPERTY · FONCIER',
+    models: ['C2C', 'B2C', 'B2B'],
+    nameFr: 'Immobilier & Foncier Sécurisé',
+    nameEn: 'Real Estate & Verified Land',
+    taglineFr: 'Parcelles agricoles, zones industrielles, bureaux, entrepôts et dossiers vérifiés',
+    taglineEn: 'Agricultural land, industrial plots, offices & verified titles',
+    actionFr: 'Demander le dossier foncier',
+    actionEn: 'Request Land Dossier',
+    accent: '#B45309',
+    heroBg: 'linear-gradient(135deg, #271506 0%, #78350F 65%, #D97706 130%)',
+    icon: Home,
+    categories: ['Toutes', 'Terres agricoles', 'Zones industrielles', 'Bureaux & Commerces', 'Résidentiel'],
+    specLabelFr: 'Superficie & Statut titre',
+    specPlaceholder: 'Ex : 5 hectares · Plan visé & Bornage GPS',
+  },
+  {
+    id: 'careers',
+    brandName: 'NENYO Talent',
+    code: 'TALENT · EMPLOI',
+    models: ['C2B', 'B2B', 'G2C'],
+    nameFr: 'Emploi, Experts & Missions',
+    nameEn: 'Jobs, Experts & Missions',
+    taglineFr: 'Recrutement qualifié, ingénieurs agronomes, chefs de chantier, missions diaspora',
+    taglineEn: 'Qualified hiring, agronomists, site engineers & diaspora missions',
+    actionFr: 'Postuler / Proposer profil',
+    actionEn: 'Apply / Submit Profile',
+    accent: '#7C3AED',
+    heroBg: 'linear-gradient(135deg, #1E1038 0%, #5B21B6 65%, #8B5CF6 130%)',
+    icon: Briefcase,
+    categories: ['Toutes', 'Agronomie & Terrain', 'Ingénierie & BTP', 'Tech & Data', 'Finance & Gestion'],
+    specLabelFr: 'Contrat & Expérience',
+    specPlaceholder: 'Ex : CDI / Mission 12 mois · Bac+4',
+  },
+  {
+    id: 'tourism',
+    brandName: 'NENYO Tourism',
+    code: 'TOURISM · SÉJOURS',
+    models: ['B2C', 'C2C', 'Collectivités'],
+    nameFr: 'Tourisme, Écolodges & Circuits',
+    nameEn: 'Tourism, Ecolodges & Circuits',
+    taglineFr: 'Plateau de Danyi, Cascades de Yikpa, Monastère de Dzogbégan, hébergements & guides',
+    taglineEn: 'Danyi Plateau, Yikpa Waterfalls, ecolodges & certified local guides',
+    actionFr: 'Vérifier disponibilités',
+    actionEn: 'Check Availability',
+    accent: '#059669',
+    heroBg: 'linear-gradient(135deg, #052E16 0%, #047857 65%, #10B981 130%)',
+    icon: Compass,
+    categories: ['Toutes', 'Écolodges & Hôtels', 'Circuits guidés', 'Patrimoine & Culture', 'Gastronomie locale'],
+    specLabelFr: 'Capacité & Inclus',
+    specPlaceholder: 'Ex : 2 à 12 pers · Guide + Pension complète',
+  },
+  {
+    id: 'opportunities',
+    brandName: 'NENYO Business',
+    code: 'BUSINESS · INVEST',
+    models: ['G2B', 'B2G', 'B2NGO', 'G2G'],
+    nameFr: 'Appels d’offres & Investissements',
+    nameEn: 'Tenders & Investment Deals',
+    taglineFr: 'Marchés publics/privés, co-investissements diaspora, partenariats industriels',
+    taglineEn: 'Tenders, diaspora co-investments & industrial joint ventures',
+    actionFr: 'Accéder à la Data Room',
+    actionEn: 'Access Data Room',
+    accent: '#0D0D2B',
+    heroBg: 'linear-gradient(135deg, #0D0D2B 0%, #1F2937 65%, #5B2D8E 130%)',
+    icon: Handshake,
+    categories: ['Toutes', 'Agro-transformation', 'Infrastructures', 'Énergie verte', 'Appels d’offres'],
+    specLabelFr: 'Ticket & TRI cible',
+    specPlaceholder: 'Ex : 25 M FCFA · Joint-venture / Prêt',
+  },
+  {
+    id: 'learning',
+    brandName: 'NENYO Academy',
+    code: 'ACADEMY · CERTIF.',
+    models: ['B2C', 'B2B', 'Institutions'],
+    nameFr: 'Formations & Certifications',
+    nameEn: 'Training & Certifications',
+    taglineFr: 'Programmes certifiants agri-business, export ZLECAf, gestion coopérative et digital',
+    taglineEn: 'Certified agribusiness, AfCFTA export, cooperative management & digital',
+    actionFr: 'S’inscrire à la cohorte',
+    actionEn: 'Enroll in Cohort',
+    accent: '#4F46E5',
+    heroBg: 'linear-gradient(135deg, #1E1B4B 0%, #3730A3 65%, #6366F1 130%)',
+    icon: GraduationCap,
+    categories: ['Toutes', 'Export & ZLECAf', 'Agro-écologie', 'Gestion & Finance', 'Outils Numériques'],
+    specLabelFr: 'Format & Certificat',
+    specPlaceholder: 'Ex : Hybride 4 semaines · Attestation vérifiée',
+  },
+  {
+    id: 'rent',
+    brandName: 'NENYO Rent',
+    code: 'RENT · LOCATION',
+    models: ['C2C', 'B2C', 'B2B'],
+    nameFr: 'Location Engins, Salles & Matériel',
+    nameEn: 'Equipment & Venue Rentals',
+    taglineFr: 'Engins BTP, véhicules 4×4 plateau, groupes électrogènes et espaces événementiels',
+    taglineEn: 'BTP machinery, 4x4 fleet, generators & conference halls',
+    actionFr: 'Réserver les dates',
+    actionEn: 'Book Dates',
+    accent: '#D97706',
+    heroBg: 'linear-gradient(135deg, #291802 0%, #92400E 65%, #F59E0B 130%)',
+    icon: KeyRound,
+    categories: ['Toutes', 'Véhicules 4×4', 'Engins BTP', 'Énergie & Sono', 'Salles de conférence'],
+    specLabelFr: 'Tarif & Caution',
+    specPlaceholder: 'Ex : Journalier / Hebdo · Chauffeur inclus',
   },
   {
     id: 'events',
-    code: 'NENYO EVENTS',
-    nameFr: 'Événements & Billetterie',
-    nameEn: 'Events & Ticketing',
-    descFr: 'Fête traditionnelle Dzogadze Zan, forums diaspora et foires agricoles.',
-    descEn: 'Dzogadze Zan festival, diaspora forums & agricultural fairs.',
-    actionFr: 'Prendre un billet QR',
-    actionEn: 'Get QR ticket',
-    accent: '#6B2D5C',
+    brandName: 'NENYO Events',
+    code: 'EVENTS · FORUMS',
+    models: ['B2C', 'B2B', 'G2C', 'B2NGO'],
+    nameFr: 'Foires, Forums & Billetterie',
+    nameEn: 'Trade Fairs, Forums & Ticketing',
+    taglineFr: 'Forums économiques territoriaux, foires agricoles, journées diaspora et stands B2B',
+    taglineEn: 'Economic forums, agri fairs, diaspora days & B2B booths',
+    actionFr: 'Réserver un pass / stand',
+    actionEn: 'Book Pass / Booth',
+    accent: '#DB2777',
+    heroBg: 'linear-gradient(135deg, #3B0726 0%, #9D174D 65%, #EC4899 130%)',
     icon: Ticket,
-    specLabelFr: 'Date / Places',
-    specLabelEn: 'Date / Seats',
-    specPlaceholder: 'Ex. Apéyémé · Entrée libre / Pass VIP',
+    categories: ['Toutes', 'Forums Investisseurs', 'Foires Agricoles', 'Rencontres Diaspora', 'Ateliers Pro'],
+    specLabelFr: 'Date & Capacité',
+    specPlaceholder: 'Ex : 18–20 Mars · Stand exposant 9 m²',
   },
 ];
 
 const INITIAL_MARKET_ITEMS: MarketItemRecord[] = [
+  // NENYO Trade (products)
   {
-    id: 'mk-agri-1',
-    marketId: 'agri',
-    title: 'Café Arabica/Robusta lavé du Plateau de Danyi (Lot Coopérative)',
-    provider: 'Coopérative Café-Cacao Danyi-Atigba',
+    id: 'trd-1',
+    marketId: 'products',
+    category: 'Café & Cacao Export',
+    title: 'Café Robusta Premium du Plateau de Danyi — Torréfié ou Vert Export (Grade 1)',
+    supplier: 'Union des Coopératives Caféières de Danyi (UCCD)',
+    supplierYears: 8,
+    responseRate: '98 % · < 2h',
+    rating: 4.9,
+    reviewsCount: 42,
+    territory: 'Danyi-Apéyémé (Plateaux, Togo)',
+    territoryUnitId: 'tg-danyi',
+    priceLabel: '2 450 FCFA / kg',
+    priceNumeric: 2450,
+    tieredPrice: '≥ 1 tonne : 2 200 FCFA/kg · ≥ 5 tonnes : 1 980 FCFA/kg',
+    moq: 'MOQ : 250 kg',
+    leadTime: 'Expédition 5–7 jours (Port de Lomé)',
+    spec: 'Humidité 10,8 % · Altitude 820 m · Sacs jute 60 kg',
+    imageUrl: '/images/danyi-marche.jpg',
+    description: 'Lots homogènes récoltés à la main sur le plateau de Danyi, séchés sur claies surélevées avec traçabilité par village et certificat phytosanitaire prêt pour l’export CEDEAO / UE.',
+    certifications: ['Origine Danyi vérifiée', 'Certificat phytosanitaire', 'Contrôle qualité NENYO'],
     verified: true,
-    territory: 'Danyi-Atigba · Préfecture de Danyi',
-    priceLabel: '2 850 FCFA / kg (MOQ 50 kg)',
-    specBadge: 'Récolte 2026 · Humidité < 12%',
-    description: 'Café d’altitude (750 m) séché sur claies surélevées, traçabilité parcelle par parcelle avec bordereau coopératif.',
     createdAt: '2026-12-10',
   },
   {
-    id: 'mk-agri-2',
-    marketId: 'agri',
-    title: 'Miel naturel de forêt de Danyi-Dzogbégan (Pots 1 L & bidons 20 L)',
-    provider: 'Apiculteurs Réunis de Dzogbégan',
+    id: 'trd-2',
+    marketId: 'products',
+    category: 'Matériaux BTP',
+    title: 'Ciment CPJ 42.5 & Fer à Béton Haute Adhérence — Livraison Chantier Plateaux',
+    supplier: 'Horizon Matériaux & Négoce Togo SA',
+    supplierYears: 6,
+    responseRate: '96 % · < 3h',
+    rating: 4.8,
+    reviewsCount: 67,
+    territory: 'DAGL / Grand Lomé → Plateaux',
+    territoryUnitId: 'tg-dagl',
+    priceLabel: '76 500 FCFA / tonne',
+    priceNumeric: 76500,
+    tieredPrice: '≥ 20 tonnes : 74 000 FCFA/t · ≥ 50 tonnes : 72 500 FCFA/t',
+    moq: 'MOQ : 5 tonnes',
+    leadTime: 'Livraison 48h sur Danyi & Plateaux',
+    spec: 'Norme UEMOA · Facture proforma TVA incluse',
+    imageUrl: '/images/chantier-danyi-wetrope.jpg',
+    description: 'Approvisionnement direct usine avec bordereau de livraison géolocalisé pour collectivités, ONG, écoles et chantiers BTP de la Région des Plateaux.',
+    certifications: ['Fournisseur Or NENYO', 'Facturation certifiée OTR'],
     verified: true,
-    territory: 'Danyi-Dzogbégan · Danyi 1',
-    priceLabel: '4 500 FCFA / L',
-    specBadge: '100% pur · Extraction à froid',
-    description: 'Miel multifloral récolté sur le plateau boisé, disponible pour détaillants de Lomé et expéditions diaspora.',
     createdAt: '2026-12-12',
   },
   {
-    id: 'mk-eq-1',
-    marketId: 'equipment',
-    title: 'Kit Pompe Solaire Submersible 3 HP + 6 Panneaux 450W',
-    provider: 'HorizonXpert Énergie & Équipements',
+    id: 'trd-3',
+    marketId: 'products',
+    category: 'Agro-transformés',
+    title: 'Gari Fin Supérieur & Farine de Manioc Panifiable (Sacs 25 kg / 50 kg)',
+    supplier: 'Coopérative Féminine Nyékonakpoè — Canton d’Atigba',
+    supplierYears: 5,
+    responseRate: '95 % · < 4h',
+    rating: 4.9,
+    reviewsCount: 29,
+    territory: 'Canton d’Atigba (Danyi 1)',
+    territoryUnitId: 'tg-danyi-1-atigba',
+    priceLabel: '18 500 FCFA / sac 25 kg',
+    priceNumeric: 18500,
+    tieredPrice: '≥ 20 sacs : 17 000 FCFA · ≥ 100 sacs : 15 800 FCFA',
+    moq: 'MOQ : 10 sacs',
+    leadTime: 'Prêt sous 72h',
+    spec: 'Séchage solaire hygiénique · Sans additif · DLUO 12 mois',
+    imageUrl: '/images/danyi-village.jpg',
+    description: 'Production mécanisée et ensachée sous contrôle sanitaire, destinée aux supermarchés de Lomé, cantines scolaires et distributeurs diaspora.',
+    certifications: ['Coopérative vérifiée', 'Hygiène alimentaire'],
     verified: true,
-    territory: 'Lomé (DAGL) & livraison Plateaux',
-    priceLabel: '1 850 000 FCFA (Proforma disponible)',
-    specBadge: 'Débit 8 m³/h · Garantie 24 mois',
-    description: 'Solution complète pour forages villageois, périmètres maraîchers et écoles rurales. Installation incluse sur devis.',
-    createdAt: '2026-12-08',
+    createdAt: '2026-12-14',
+  },
+
+  // NENYO Agro (agri)
+  {
+    id: 'agr-1',
+    marketId: 'agri',
+    category: 'Cacao fermenté',
+    title: 'Cacao Marchand Bien Fermenté — Campagne Principale Plateaux (Lot 18 Tonnes)',
+    supplier: 'Fédération des Planteurs de Danyi & Kloto',
+    supplierYears: 11,
+    responseRate: '99 % · < 1h',
+    rating: 4.9,
+    reviewsCount: 54,
+    territory: 'Commune de Danyi 1',
+    territoryUnitId: 'tg-danyi-1',
+    priceLabel: '2 150 FCFA / kg',
+    priceNumeric: 2150,
+    tieredPrice: 'Lot complet 18T : 2 050 FCFA/kg FOB Lomé',
+    moq: 'MOQ : 2 tonnes',
+    leadTime: 'Disponible immédiatement au magasin central',
+    spec: 'Grainage 98 fèves/100g · Humidité 7,5 % · Zéro moisissure',
+    imageUrl: '/images/region-plateaux.jpg',
+    description: 'Fèves fermentées 6 jours en caisses bois, traçabilité parcellaire GPS compatible exigences export européennes (EUDR).',
+    certifications: ['Traçabilité GPS EUDR', 'Coopérative agréée'],
+    verified: true,
+    createdAt: '2026-12-15',
   },
   {
-    id: 'mk-prod-1',
-    marketId: 'products',
-    title: 'Beurre de karité brut & savons artisanaux (Paliers gros B2B)',
-    provider: 'Groupement Femmes Entrepreneures Plateaux',
+    id: 'agr-2',
+    marketId: 'agri',
+    category: 'Avocats & Fruits',
+    title: 'Avocats d’Altitude de Danyi (Calibre Export) — Contrats Hebdomadaires',
+    supplier: 'Groupement Agro-Écologique de Dzogbégan',
+    supplierYears: 4,
+    responseRate: '94 % · < 3h',
+    rating: 4.8,
+    reviewsCount: 19,
+    territory: 'Dzogbégan (Canton d’Atigba)',
+    territoryUnitId: 'tg-danyi-1-atigba',
+    priceLabel: '950 FCFA / kg',
+    priceNumeric: 950,
+    tieredPrice: '≥ 500 kg : 850 FCFA/kg · Caisse plastique ventilée 15 kg',
+    moq: 'MOQ : 150 kg',
+    leadTime: 'Récolte sur commande (48h)',
+    spec: 'Culture raisonnée d’altitude · Calibre 280–350 g',
+    imageUrl: '/images/danyi-hero-plateau.jpg',
+    description: 'Approvisionnement direct bord-champ pour hôtels de Lomé, supermarchés et exportateurs sous-régionaux.',
+    certifications: ['Producteur vérifié Danyi'],
     verified: true,
-    territory: 'Danyi-Apéyémé · Togo',
-    priceLabel: '1 900 FCFA / kg (à partir de 25 kg)',
-    specBadge: 'MOQ 25 kg · Facture NIF/RCCM',
-    description: 'Conditionnement export ou local, certificat d’origine territoriale NENYO inclus.',
+    createdAt: '2026-12-16',
+  },
+
+  // NENYO Industry (equipment)
+  {
+    id: 'ind-1',
+    marketId: 'equipment',
+    category: 'Transformation agro',
+    title: 'Unité Complète de Transformation Manioc/Gari (Râpeuse + Presse Hydraulique + Séchoir Solaire)',
+    supplier: 'EquipementAfrique Industrie — Division Machines',
+    supplierYears: 7,
+    responseRate: '99 % · < 2h',
+    rating: 4.9,
+    reviewsCount: 38,
+    territory: 'DAGL / Grand Lomé (Installation tout Togo)',
+    territoryUnitId: 'tg-dagl',
+    priceLabel: '4 850 000 FCFA / ligne',
+    priceNumeric: 4850000,
+    tieredPrice: '≥ 2 unités : 4 500 000 FCFA · Installation + formation opérateurs incluses',
+    moq: 'MOQ : 1 unité complète',
+    leadTime: 'Livraison & mise en service 10 jours',
+    spec: 'Inox alimentaire 304 · Capacité 800 kg/jour · Garantie 24 mois',
+    imageUrl: '/images/chantier-danyi-wetrope.jpg',
+    description: 'Ligne industrielle clé en main conçue pour les coopératives villageoises et PME agroalimentaires d’Afrique de l’Ouest, avec pièces de rechange disponibles à Lomé.',
+    certifications: ['Inox 304 Certifié', 'SAV National 24/7', 'Fournisseur Vérifié'],
+    verified: true,
     createdAt: '2026-12-11',
   },
   {
-    id: 'mk-serv-1',
-    marketId: 'services',
-    title: 'Étude topographique, bornage GPS & plan visé de parcelle',
-    provider: 'Cabinet Géomètre Plateaux-Lomé',
+    id: 'ind-2',
+    marketId: 'equipment',
+    category: 'Solaire & Énergie',
+    title: 'Kit Pompage Solaire & Mini-Adduction d’Eau Potable (Forage + Château 10 m³)',
+    supplier: 'SolairePlateaux Ingénierie SARL',
+    supplierYears: 6,
+    responseRate: '97 % · < 2h',
+    rating: 4.8,
+    reviewsCount: 24,
+    territory: 'Région des Plateaux',
+    territoryUnitId: 'tg-plateaux',
+    priceLabel: '6 900 000 FCFA / kit posé',
+    priceNumeric: 6900000,
+    tieredPrice: 'Tarif collectivités & communes sur devis proforma',
+    moq: 'MOQ : 1 installation',
+    leadTime: 'Étude hydro + pose en 21 jours',
+    spec: 'Pompe immergée Grundfos / Lorentz · Panneaux 4,5 kWc · Monitoring GSM',
+    imageUrl: '/images/danyi-hero-plateau.jpg',
+    description: 'Solution autonome zéro carburant pour villages, écoles, fermes agricoles et centres de santé ruraux.',
+    certifications: ['Garantie panneaux 25 ans', 'Installateur agréé'],
     verified: true,
-    territory: 'Préfecture de Danyi & DAGL Grand Lomé',
-    priceLabel: 'Sur devis · à partir de 120 000 FCFA',
-    specBadge: 'Agréé · Intervention sous 72h',
-    description: 'Levé GPS haute précision, vérification de conformité cadastrale et accompagnement dossier foncier.',
-    createdAt: '2026-12-09',
-  },
-  {
-    id: 'mk-re-1',
-    marketId: 'real_estate',
-    title: 'Parcelle agricole 2 hectares fertile (Zone café/avocatier)',
-    provider: 'Agence Foncière Vérifiée Danyi 1',
-    verified: true,
-    territory: 'Canton d’Atigba · Danyi 1',
-    priceLabel: '3 400 000 FCFA / ha',
-    specBadge: '2 ha · Accès piste carrossable',
-    description: 'Sol volcanique d’altitude adapté à l’arboriculture, café ou maraîchage. Vérification notariale requise avant signature.',
-    createdAt: '2026-12-07',
-  },
-  {
-    id: 'mk-rent-1',
-    marketId: 'rent',
-    title: 'Pick-up 4×4 Double Cabine avec chauffeur (Routes de montagne)',
-    provider: 'Danyi Mobilité & Location',
-    verified: true,
-    territory: 'Danyi-Apéyémé ↔ Kpalimé ↔ Lomé',
-    priceLabel: '45 000 FCFA / jour',
-    specBadge: '4×4 climatisé · Chauffeur inclus',
-    description: 'Idéal pour missions ONG, visites de chantiers, délégations investisseurs et circuits sur le plateau de Danyi.',
-    createdAt: '2026-12-14',
-  },
-  {
-    id: 'mk-car-1',
-    marketId: 'careers',
-    title: 'Coordinateur Terrain & Suivi de Projets Communautaires (H/F)',
-    provider: 'Programme Pilote NENYO Danyi',
-    verified: true,
-    territory: 'Danyi-Apéyémé (Déplacements 55 villages)',
-    priceLabel: 'CDD 12 mois · Rémunération selon profil',
-    specBadge: 'Bac+3 Gestion/Agro · Permis moto',
-    description: 'Accompagnement des CVD, collecte des preuves géolocalisées de chantiers et formation des coopératives locales.',
     createdAt: '2026-12-13',
   },
+
+  // NENYO Services
   {
-    id: 'mk-tour-1',
-    marketId: 'tourism',
-    title: 'Circuit Découverte Plateau de Danyi : Monastère de Dzogbégan & Cascades',
-    provider: 'Guides Écotouristiques de Danyi',
+    id: 'srv-1',
+    marketId: 'services',
+    category: 'BTP & Architecture',
+    title: 'Maîtrise d’Œuvre & Réhabilitation Bâtiments Scolaires / Centres de Santé',
+    supplier: 'Bureau d’Études Plateaux Ingénierie (BEPI)',
+    supplierYears: 9,
+    responseRate: '96 % · < 4h',
+    rating: 4.9,
+    reviewsCount: 31,
+    territory: 'Préfecture de Danyi & Plateaux',
+    territoryUnitId: 'tg-danyi',
+    priceLabel: 'Sur devis · Dès 650 000 FCFA',
+    priceNumeric: 650000,
+    tieredPrice: 'Forfait étude + plans EXE + suivi de chantier géolocalisé',
+    moq: '1 projet',
+    leadTime: 'Démarrage sous 5 jours',
+    spec: 'DQE détaillé + Rapports photo hebdomadaires NENYO',
+    imageUrl: '/images/epp-danyi-wetrope.jpg',
+    description: 'Accompagnement complet des communes, diaspora et investisseurs avec transparence totale sur les quantités de matériaux et jalons de chantier.',
+    certifications: ['Ingénieur agréé', 'Assurance décennale'],
     verified: true,
-    territory: 'Danyi-Dzogbégan & Danyi-Elavagnon',
-    priceLabel: '28 000 FCFA / personne (Journée)',
-    specBadge: 'Guide local certifié · Repas terroir',
-    description: 'Randonnée forestière, visite du monastère bénédictin, dégustation de café de montagne et nuitée possible en auberge.',
+    createdAt: '2026-12-09',
+  },
+
+  // NENYO Logistics
+  {
+    id: 'log-1',
+    marketId: 'logistics',
+    category: 'Fret routier lourd',
+    title: 'Transport Frigorifique & Bâché 15T–30T — Corridor Danyi ↔ Atakpamé ↔ Port de Lomé',
+    supplier: 'TransPlateaux Logistics & Transit',
+    supplierYears: 10,
+    responseRate: '98 % · < 1h',
+    rating: 4.8,
+    reviewsCount: 47,
+    territory: 'Corridor Plateaux — Lomé',
+    territoryUnitId: 'tg-plateaux',
+    priceLabel: '185 000 FCFA / rotation 15T',
+    priceNumeric: 185000,
+    tieredPrice: 'Contrat mensuel coopératives : -15 %',
+    moq: '1 chargement (groupage possible dès 2T)',
+    leadTime: 'Départs quotidiens 05h00',
+    spec: 'Suivi GPS temps réel · Assurance marchandise incluse',
+    imageUrl: '/images/region-maritime.jpg',
+    description: 'Enlèvement direct dans les magasins coopératifs de Danyi jusqu’au Port Autonome de Lomé avec formalités de transit.',
+    certifications: ['Licence transport CEDEAO', 'Suivi GPS'],
+    verified: true,
+    createdAt: '2026-12-14',
+  },
+
+  // NENYO Property
+  {
+    id: 'prp-1',
+    marketId: 'real_estate',
+    category: 'Terres agricoles',
+    title: 'Domaine Agro-Forestier 12 Hectares — Sol Fertile Altitude + Accès Piste & Source',
+    supplier: 'Cabinet Foncier Sécurisé des Plateaux',
+    supplierYears: 7,
+    responseRate: '95 % · < 3h',
+    rating: 4.8,
+    reviewsCount: 16,
+    territory: 'Commune de Danyi 2',
+    territoryUnitId: 'tg-danyi-2',
+    priceLabel: '1 800 000 FCFA / hectare',
+    priceNumeric: 1800000,
+    tieredPrice: 'Bail emphytéotique agricole ou cession sécurisée devant notaire',
+    moq: 'Lot minimum : 3 hectares',
+    leadTime: 'Visite terrain organisée sous 48h',
+    spec: 'Levé topographique géoréférencé · Vérification coutumière & administrative',
+    imageUrl: '/images/danyi-hero-plateau.jpg',
+    description: 'Parcelles idéales pour caféiculture, vergers d’avocatiers ou ferme écotouristique avec dossier juridique vérifié.',
+    certifications: ['Dossier vérifié notaire', 'Plan GPS'],
+    verified: true,
+    createdAt: '2026-12-12',
+  },
+
+  // NENYO Talent
+  {
+    id: 'tal-1',
+    marketId: 'careers',
+    category: 'Agronomie & Terrain',
+    title: 'Ingénieur Agronome Coordinateur Filières Café/Cacao & Traçabilité (H/F)',
+    supplier: 'Cluster Agro-Industriel Danyi-Plateaux',
+    supplierYears: 5,
+    responseRate: '97 % · < 24h',
+    rating: 4.9,
+    reviewsCount: 12,
+    territory: 'Danyi-Apéyémé (Logement fourni)',
+    territoryUnitId: 'tg-danyi-1-ville-apeyeme',
+    priceLabel: '350 000 – 480 000 FCFA / mois',
+    priceNumeric: 350000,
+    tieredPrice: 'CDI + Moto de service + Prime qualité export',
+    moq: 'Bac+4/5 Agronomie · 3 ans exp.',
+    leadTime: 'Prise de poste : Janvier 2027',
+    spec: 'Encadrement de 12 coopératives · Maîtrise SIG/GPS',
+    imageUrl: '/images/region-plateaux.jpg',
+    description: 'Pilotage de la certification qualité, formation des producteurs et suivi numérique des récoltes sur les 6 cantons de Danyi.',
+    certifications: ['Employeur vérifié NENYO'],
+    verified: true,
+    createdAt: '2026-12-16',
+  },
+
+  // NENYO Tourism
+  {
+    id: 'tou-1',
+    marketId: 'tourism',
+    category: 'Circuits guidés',
+    title: 'Circuit Immersion 3 Jours : Cascades de Yikpa, Monastère de Dzogbégan & Caféiers',
+    supplier: 'Danyi Écotourisme & Guides Certifiés',
+    supplierYears: 6,
+    responseRate: '99 % · < 1h',
+    rating: 4.9,
+    reviewsCount: 63,
+    territory: 'Préfecture de Danyi',
+    territoryUnitId: 'tg-danyi',
+    priceLabel: '65 000 FCFA / personne',
+    priceNumeric: 65000,
+    tieredPrice: 'Groupe ≥ 6 pers : 52 000 FCFA/pers · Hébergement + Repas inclus',
+    moq: 'Dès 2 voyageurs',
+    leadTime: 'Départs chaque vendredi & sur mesure',
+    spec: 'Écolodge panorama + Guide bilingue FR/EN + Dégustation café du plateau',
+    imageUrl: '/images/danyi-hero-plateau.jpg',
+    description: 'Découverte authentique du plateau le plus frais du Togo, rencontres avec les producteurs et nuitée en écolodge panoramique.',
+    certifications: ['Guide agréé', 'Écotourisme responsable'],
+    verified: true,
     createdAt: '2026-12-15',
   },
+
+  // NENYO Business (opportunities)
   {
-    id: 'mk-learn-1',
-    marketId: 'learning',
-    title: 'Formation pratique : Gestion coopérative & commerce digital mobile',
-    provider: 'Centre de Formation Territoriale NENYO',
+    id: 'opp-1',
+    marketId: 'opportunities',
+    category: 'Agro-transformation',
+    title: 'Co-Investissement : Unité de Torréfaction & Conditionnement Café de Danyi (Export UE)',
+    supplier: 'NENYO Investment Room · Danyi',
+    supplierYears: 4,
+    responseRate: '99 % · < 2h',
+    rating: 4.9,
+    reviewsCount: 14,
+    territory: 'Commune de Danyi 1',
+    territoryUnitId: 'tg-danyi-1',
+    priceLabel: 'Ticket dès 5 000 000 FCFA',
+    priceNumeric: 5000000,
+    tieredPrice: 'Besoin total : 45 M FCFA · Étude de faisabilité & compte d’exploitation prêts',
+    moq: 'Investisseur / Diaspora / Fonds',
+    leadTime: 'Clôture tour 1 : T1 2027',
+    spec: 'Capacité 25 tonnes/an · Contrats d’écoulement identifiés',
+    imageUrl: '/images/danyi-marche.jpg',
+    description: 'Dossier bancable complet disponible en Data Room avec analyse de marché, devis machines et schéma de gouvernance audité.',
+    certifications: ['Dossier audité NENYO', 'Data Room prête'],
     verified: true,
-    territory: 'Danyi-Apéyémé & En ligne',
-    priceLabel: '15 000 FCFA (Bourses jeunes disponibles)',
-    specBadge: '3 jours · Attestation QR vérifiée',
-    description: 'Maîtriser la facturation B2B, la traçabilité des lots agricoles et la vente directe aux acheteurs de Lomé et de la diaspora.',
+    createdAt: '2026-12-17',
+  },
+
+  // NENYO Academy
+  {
+    id: 'aca-1',
+    marketId: 'learning',
+    category: 'Export & ZLECAf',
+    title: 'Certification Pratique : Structurer sa Coopérative & Exporter sous ZLECAf',
+    supplier: 'NENYO Academy & Chambre de Commerce',
+    supplierYears: 5,
+    responseRate: '98 % · < 2h',
+    rating: 4.9,
+    reviewsCount: 84,
+    territory: 'En ligne + Présentiel Lomé / Danyi',
+    territoryUnitId: 'tg',
+    priceLabel: '45 000 FCFA / participant',
+    priceNumeric: 45000,
+    tieredPrice: 'Tarif groupe coopérative (5 pers) : 180 000 FCFA',
+    moq: '1 inscription',
+    leadTime: 'Prochaine cohorte : 15 Janvier',
+    spec: '4 semaines · 16h live + Modèles contrats export & certificats d’origine',
+    imageUrl: '/images/epp-danyi-wetrope.jpg',
+    description: 'Maîtrisez les règles d’origine ZLECAf, la facturation proforma internationale, les incoterms et les paiements sécurisés.',
+    certifications: ['Attestation vérifiée QR'],
+    verified: true,
     createdAt: '2026-12-10',
   },
+
+  // NENYO Rent
   {
-    id: 'mk-opp-1',
-    marketId: 'opportunities',
-    title: 'Appel à partenaires : Électrification solaire de 5 écoles rurales (Danyi)',
-    provider: 'Collectif Développement Danyi 1 & 2',
+    id: 'rnt-1',
+    marketId: 'rent',
+    category: 'Véhicules 4×4',
+    title: 'Pick-Up 4×4 Double Cabine avec Chauffeur — Missions Terrain Plateaux & Kara',
+    supplier: 'Horizon Fleet & Mobilité Pro',
+    supplierYears: 6,
+    responseRate: '97 % · < 1h',
+    rating: 4.8,
+    reviewsCount: 33,
+    territory: 'Lomé / Plateaux / Tout Togo',
+    territoryUnitId: 'tg-dagl',
+    priceLabel: '55 000 FCFA / jour',
+    priceNumeric: 55000,
+    tieredPrice: 'Semaine (7j) : 340 000 FCFA · Mois : sur devis',
+    moq: 'Minimum 1 jour',
+    leadTime: 'Mise à disposition 2h',
+    spec: 'Climatisation · Assurance tous risques · Chauffeur connaissant Danyi',
+    imageUrl: '/images/region-kara.jpg',
+    description: 'Flotte entretenue pour délégations d’investisseurs, ingénieurs, audits terrain et missions institutionnelles.',
+    certifications: ['Assurance Pro', 'Assistance 24/7'],
     verified: true,
-    territory: 'Communes de Danyi 1 & Danyi 2',
-    priceLabel: 'Lot estimé : 18 500 000 FCFA',
-    specBadge: 'Dossier technique disponible · Ouvert',
-    description: 'Recherche prestataires solaires qualifiés et co-financeurs diaspora/ONG pour équiper 5 EPP avec suivi transparent par jalons.',
-    createdAt: '2026-12-16',
+    createdAt: '2026-12-13',
   },
+
+  // NENYO Events
   {
-    id: 'mk-log-1',
-    marketId: 'logistics',
-    title: 'Navette Fret Agricole & Colis : Danyi → Kpalimé → Lomé (3×/semaine)',
-    provider: 'Syndicat Transporteurs Danyi-Plateaux',
-    verified: true,
-    territory: 'Corridor Danyi – Kpalimé – Grand Lomé',
-    priceLabel: '3 500 FCFA / sac 50 kg',
-    specBadge: 'Départs Lun / Mer / Ven · Bordereau QR',
-    description: 'Enlèvement groupé dans les cantons d’Atigba, Ahlon, Kakpa, Kpéta, Mempeassem et Yikpa avec livraison au Grand Marché de Lomé.',
-    createdAt: '2026-12-15',
-  },
-  {
-    id: 'mk-ev-1',
+    id: 'evt-1',
     marketId: 'events',
-    title: 'Forum Économique & Diaspora de la Préfecture de Danyi 2027',
-    provider: 'Comité d’Organisation Danyi & HorizonXpert',
+    category: 'Forums Investisseurs',
+    title: 'Forum Économique & Diaspora de la Préfecture de Danyi — Édition 2027',
+    supplier: 'Comité d’Organisation NENYO × Territoires',
+    supplierYears: 3,
+    responseRate: '99 % · < 1h',
+    rating: 4.9,
+    reviewsCount: 28,
+    territory: 'Danyi-Apéyémé & Streaming International',
+    territoryUnitId: 'tg-danyi',
+    priceLabel: 'Pass Pro 25 000 FCFA · Stand 150 000 FCFA',
+    priceNumeric: 25000,
+    tieredPrice: 'Accès citoyen gratuit sur inscription · Stand B2B 9 m² équipé',
+    moq: '1 pass ou 1 stand',
+    leadTime: '18–20 Mars 2027',
+    spec: 'Rencontres B2B, pitchs projets bancables, exposition café/cacao',
+    imageUrl: '/images/danyi-hero-plateau.jpg',
+    description: 'Le rendez-vous annuel connectant les 55 villages de Danyi, les investisseurs régionaux, la diaspora et les acheteurs internationaux.',
+    certifications: ['Événement officiel NENYO'],
     verified: true,
-    territory: 'Danyi-Apéyémé & Streaming Diaspora',
-    priceLabel: 'Inscription gratuite (Pass Investisseur : 25 000 FCFA)',
-    specBadge: 'Billet QR anti-fraude · 2 jours',
-    description: 'Présentation des 55 villages, bourse aux projets vérifiés, tables rondes café-cacao et rencontres B2B.',
-    createdAt: '2026-12-16',
+    createdAt: '2026-12-18',
   },
 ];
 
-const LS_ITEMS_KEY = 'nenyo_v10_market_items';
-const LS_TX_KEY = 'nenyo_v10_market_transactions';
+const ITEMS_KEY = 'nenyo_v14_market_items';
+const ORDERS_KEY = 'nenyo_v14_market_orders';
 
 interface TwelveMarketplacesHubProps {
-  lang?: AppLang;
+  lang: AppLang;
   activeTerritoryName: string;
   initialMarketId?: MarketplaceId | null;
-  onMarketUrlChange?: (marketId: MarketplaceId | null) => void;
-  onSelectCategory?: (categoryId: string) => void;
+  onMarketUrlChange?: (id: MarketplaceId | null) => void;
+  onOpenTerritory?: (unitId: string) => void;
 }
 
 export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
-  lang = 'fr',
+  lang,
   activeTerritoryName,
   initialMarketId = null,
   onMarketUrlChange,
+  onOpenTerritory,
 }) => {
-  const copy = getLangCopy(lang);
-  const isEn = lang !== 'fr';
+  const isEn = lang === 'en';
 
-  const [selectedMarket, setSelectedMarket] = useState<MarketplaceId | null>(initialMarketId);
-  const [search, setSearch] = useState('');
-  const [territoryOnly, setTerritoryOnly] = useState(false);
-  const [activeSubMode, setActiveSubMode] = useState<'catalog' | 'rfq' | 'trade' | 'logistics'>('catalog');
-
+  const [activeMarketId, setActiveMarketId] = useState<MarketplaceId | null>(initialMarketId);
   const [items, setItems] = useState<MarketItemRecord[]>(() => {
     try {
-      const raw = localStorage.getItem(LS_ITEMS_KEY);
+      const raw = localStorage.getItem(ITEMS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as MarketItemRecord[];
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {
-      // ignore storage errors
+      // ignore
     }
     return INITIAL_MARKET_ITEMS;
   });
 
-  const [transactions, setTransactions] = useState<MarketTransactionRecord[]>(() => {
+  const [orders, setOrders] = useState<MarketOrderRecord[]>(() => {
     try {
-      const raw = localStorage.getItem(LS_TX_KEY);
-      if (raw) return JSON.parse(raw) as MarketTransactionRecord[];
+      const raw = localStorage.getItem(ORDERS_KEY);
+      if (raw) return JSON.parse(raw) as MarketOrderRecord[];
     } catch {
       // ignore
     }
     return [];
   });
 
-  // Modal publier une offre
-  const [showPublish, setShowPublish] = useState(false);
-  const [pubMarketId, setPubMarketId] = useState<MarketplaceId>('agri');
-  const [pubTitle, setPubTitle] = useState('');
-  const [pubProvider, setPubProvider] = useState('');
-  const [pubPrice, setPubPrice] = useState('');
-  const [pubSpec, setPubSpec] = useState('');
-  const [pubDesc, setPubDesc] = useState('');
+  // Marketplace interactive state
+  const [workspaceTab, setWorkspaceTab] = useState<'catalog' | 'buyer' | 'seller'>('catalog');
+  const [query, setQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('Toutes');
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<'relevance' | 'price_asc' | 'price_desc' | 'rating'>('relevance');
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
 
-  // Modal action sur une offre (Commander / Devis / Réserver / Postuler)
-  const [activeItem, setActiveItem] = useState<MarketItemRecord | null>(null);
-  const [buyerName, setBuyerName] = useState('');
-  const [buyerContact, setBuyerContact] = useState('');
-  const [buyerNotes, setBuyerNotes] = useState('');
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  // Modals: Detail & RFQ
+  const [detailItem, setDetailItem] = useState<MarketItemRecord | null>(null);
+  const [rfqItem, setRfqItem] = useState<MarketItemRecord | null>(null);
+  const [rfqForm, setRfqForm] = useState({
+    buyerName: '',
+    buyerContact: '',
+    quantity: '',
+    targetPrice: '',
+    incoterm: 'Livraison locale / Ex-Works',
+    note: '',
+  });
+  const [toast, setToast] = useState<string | null>(null);
 
-  // RFQ rapide
-  const [rfqTitle, setRfqTitle] = useState('');
-  const [rfqQty, setRfqQty] = useState('');
-  const [rfqBudget, setRfqBudget] = useState('');
+  // Seller Publish Form
+  const [publishForm, setPublishForm] = useState({
+    category: '',
+    title: '',
+    supplier: '',
+    territory: activeTerritoryName,
+    priceLabel: '',
+    priceNumeric: '',
+    tieredPrice: '',
+    moq: '',
+    leadTime: 'Sous 5 jours',
+    spec: '',
+    description: '',
+    imageUrl: '/images/danyi-marche.jpg',
+  });
 
   useEffect(() => {
-    setSelectedMarket(initialMarketId);
+    setActiveMarketId(initialMarketId);
   }, [initialMarketId]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(LS_ITEMS_KEY, JSON.stringify(items));
-    } catch {
-      // ignore
-    }
-  }, [items]);
+    setSelectedCategory('Toutes');
+    setWorkspaceTab('catalog');
+    setQuery('');
+    setCompareIds([]);
+    setCompareOpen(false);
+  }, [activeMarketId]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(LS_TX_KEY, JSON.stringify(transactions));
-    } catch {
-      // ignore
-    }
-  }, [transactions]);
+  const activeMarket = useMemo(
+    () => MARKET_DEFINITIONS.find((m) => m.id === activeMarketId) || null,
+    [activeMarketId]
+  );
 
-  const openMarket = (id: MarketplaceId | null) => {
-    setSelectedMarket(id);
-    setActiveSubMode('catalog');
-    if (id) setPubMarketId(id);
+  const selectMarket = (id: MarketplaceId | null) => {
+    setActiveMarketId(id);
     if (onMarketUrlChange) onMarketUrlChange(id);
   };
 
   const showToast = (msg: string) => {
-    setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 4000);
+    setToast(msg);
+    setTimeout(() => setToast(null), 3200);
   };
-
-  const activeDef = useMemo(
-    () => MARKET_DEFINITIONS.find((m) => m.id === selectedMarket) || null,
-    [selectedMarket]
-  );
 
   const filteredItems = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return items.filter((item) => {
-      if (selectedMarket && item.marketId !== selectedMarket) return false;
-      if (territoryOnly) {
-        const needle = activeTerritoryName.toLowerCase().replace(/^préfecture de\s+/i, '').trim();
-        if (!item.territory.toLowerCase().includes(needle)) return false;
-      }
-      if (!q) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.provider.toLowerCase().includes(q) ||
-        item.territory.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q)
+    if (!activeMarket) return [];
+    const q = query.trim().toLowerCase();
+    let list = items.filter((it) => it.marketId === activeMarket.id);
+    if (selectedCategory !== 'Toutes') {
+      list = list.filter((it) => it.category === selectedCategory);
+    }
+    if (verifiedOnly) {
+      list = list.filter((it) => it.verified);
+    }
+    if (q) {
+      list = list.filter(
+        (it) =>
+          it.title.toLowerCase().includes(q) ||
+          it.supplier.toLowerCase().includes(q) ||
+          it.territory.toLowerCase().includes(q) ||
+          it.spec.toLowerCase().includes(q) ||
+          it.description.toLowerCase().includes(q)
       );
-    });
-  }, [items, selectedMarket, territoryOnly, activeTerritoryName, search]);
+    }
+    if (sortBy === 'price_asc') {
+      list = [...list].sort((a, b) => a.priceNumeric - b.priceNumeric);
+    } else if (sortBy === 'price_desc') {
+      list = [...list].sort((a, b) => b.priceNumeric - a.priceNumeric);
+    } else if (sortBy === 'rating') {
+      list = [...list].sort((a, b) => b.rating - a.rating);
+    }
+    return list;
+  }, [activeMarket, items, selectedCategory, verifiedOnly, query, sortBy]);
 
-  const handlePublishSubmit = (e: React.FormEvent) => {
+  const toggleCompare = (id: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 4) {
+        showToast('Vous pouvez comparer jusqu’à 4 offres simultanément.');
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
+
+  const comparedItems = useMemo(
+    () => items.filter((it) => compareIds.includes(it.id)),
+    [items, compareIds]
+  );
+
+  const handleSubmitRfq = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pubTitle.trim() || !pubProvider.trim()) return;
+    if (!rfqItem || !rfqForm.buyerName.trim() || !rfqForm.buyerContact.trim()) return;
+    const record: MarketOrderRecord = {
+      id: `rfq-${Date.now()}`,
+      marketId: rfqItem.marketId,
+      itemId: rfqItem.id,
+      itemTitle: rfqItem.title,
+      supplier: rfqItem.supplier,
+      buyerName: rfqForm.buyerName.trim(),
+      buyerContact: rfqForm.buyerContact.trim(),
+      quantity: rfqForm.quantity.trim() || rfqItem.moq,
+      targetPrice: rfqForm.targetPrice.trim() || rfqItem.priceLabel,
+      incoterm: rfqForm.incoterm,
+      note: rfqForm.note.trim(),
+      status: 'Envoyée au fournisseur',
+      createdAt: new Date().toLocaleDateString('fr-FR'),
+    };
+    const nextOrders = [record, ...orders];
+    setOrders(nextOrders);
+    try {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(nextOrders));
+    } catch {
+      // ignore
+    }
+    void persistToSupabaseTable('marketplace_requests', {
+      market_id: record.marketId,
+      item_id: record.itemId,
+      item_title: record.itemTitle,
+      supplier: record.supplier,
+      buyer_name: record.buyerName,
+      buyer_contact: record.buyerContact,
+      quantity: record.quantity,
+      target_price: record.targetPrice,
+      note: record.note,
+    });
+    setRfqItem(null);
+    setRfqForm({
+      buyerName: '',
+      buyerContact: '',
+      quantity: '',
+      targetPrice: '',
+      incoterm: 'Livraison locale / Ex-Works',
+      note: '',
+    });
+    showToast('Demande de devis (RFQ) transmise au fournisseur et enregistrée dans votre Espace Acheteur.');
+  };
+
+  const handlePublishListing = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeMarket || !publishForm.title.trim() || !publishForm.supplier.trim()) return;
+    const numPrice = parseInt(publishForm.priceNumeric.replace(/\D/g, ''), 10) || 0;
     const created: MarketItemRecord = {
-      id: `mk-usr-${Date.now()}`,
-      marketId: pubMarketId,
-      title: pubTitle.trim(),
-      provider: pubProvider.trim(),
-      verified: false,
-      territory: activeTerritoryName,
-      priceLabel: pubPrice.trim() || (isEn ? 'On quote' : 'Sur devis'),
-      specBadge: pubSpec.trim() || (isEn ? 'Direct listing' : 'Annonce directe'),
-      description: pubDesc.trim() || pubTitle.trim(),
+      id: `usr-${Date.now()}`,
+      marketId: activeMarket.id,
+      category: publishForm.category || activeMarket.categories[1] || 'Général',
+      title: publishForm.title.trim(),
+      supplier: publishForm.supplier.trim(),
+      supplierYears: 1,
+      responseRate: '100 % · Nouveau',
+      rating: 5.0,
+      reviewsCount: 1,
+      territory: publishForm.territory.trim() || activeTerritoryName,
+      priceLabel: publishForm.priceLabel.trim() || 'Sur devis',
+      priceNumeric: numPrice,
+      tieredPrice: publishForm.tieredPrice.trim() || undefined,
+      moq: publishForm.moq.trim() || 'MOQ : 1 unité',
+      leadTime: publishForm.leadTime.trim() || 'Sous 5 jours',
+      spec: publishForm.spec.trim() || 'Spécification standard',
+      imageUrl: publishForm.imageUrl || '/images/danyi-marche.jpg',
+      description: publishForm.description.trim() || 'Offre publiée directement depuis l’Espace Vendeur NENYO.',
+      certifications: ['Publié via Espace Vendeur'],
+      verified: true,
       createdAt: new Date().toISOString().slice(0, 10),
     };
-    setItems((prev) => [created, ...prev]);
-    void persistToSupabaseTable('economy_listings', {
-      id: created.id,
+    const nextItems = [created, ...items];
+    setItems(nextItems);
+    try {
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(nextItems));
+    } catch {
+      // ignore
+    }
+    void persistToSupabaseTable('marketplace_listings', {
+      market_id: created.marketId,
       title: created.title,
-      provider_name: created.provider,
-      category: created.marketId,
-      locality: created.territory,
+      supplier: created.supplier,
+      territory: created.territory,
       price_label: created.priceLabel,
-      description: created.description,
+      moq: created.moq,
+      spec: created.spec,
     });
-    setPubTitle('');
-    setPubProvider('');
-    setPubPrice('');
-    setPubSpec('');
-    setPubDesc('');
-    setShowPublish(false);
-    openMarket(pubMarketId);
-    showToast(copy.savedConfirmation);
+    setPublishForm({
+      category: '',
+      title: '',
+      supplier: '',
+      territory: activeTerritoryName,
+      priceLabel: '',
+      priceNumeric: '',
+      tieredPrice: '',
+      moq: '',
+      leadTime: 'Sous 5 jours',
+      spec: '',
+      description: '',
+      imageUrl: '/images/danyi-marche.jpg',
+    });
+    setWorkspaceTab('catalog');
+    showToast(`Votre offre a été publiée sur ${activeMarket.brandName}.`);
   };
 
-  const handleTransactionSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeItem || !buyerName.trim() || !buyerContact.trim()) return;
-    const def = MARKET_DEFINITIONS.find((m) => m.id === activeItem.marketId);
-    const tx: MarketTransactionRecord = {
-      id: `tx-${Date.now()}`,
-      marketId: activeItem.marketId,
-      itemId: activeItem.id,
-      itemTitle: activeItem.title,
-      actionType: def ? (isEn ? def.actionEn : def.actionFr) : 'Demande',
-      buyerName: buyerName.trim(),
-      contact: buyerContact.trim(),
-      details: buyerNotes.trim() || 'Demande transmise via NENYO Markets',
-      status: 'Transmis au prestataire',
-      createdAt: new Date().toLocaleString('fr-FR'),
-    };
-    setTransactions((prev) => [tx, ...prev]);
-    void persistToSupabaseTable('market_requests', {
-      id: tx.id,
-      title: `${tx.actionType} · ${tx.itemTitle}`,
-      requester_name: tx.buyerName,
-      contact: tx.contact,
-      details: tx.details,
-      category: tx.marketId,
-    });
-    setActiveItem(null);
-    setBuyerName('');
-    setBuyerContact('');
-    setBuyerNotes('');
-    showToast(copy.savedConfirmation);
-  };
-
-  const handleRfqSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!rfqTitle.trim()) return;
-    const tx: MarketTransactionRecord = {
-      id: `rfq-${Date.now()}`,
-      marketId: selectedMarket || 'products',
-      itemId: 'reverse-rfq',
-      itemTitle: rfqTitle.trim(),
-      actionType: 'Reverse RFQ',
-      buyerName: activeTerritoryName,
-      contact: rfqQty.trim() || 'Quantité à préciser',
-      details: rfqBudget.trim() || 'Appel d’offres inversé ouvert aux fournisseurs vérifiés',
-      status: 'Enregistré',
-      createdAt: new Date().toLocaleString('fr-FR'),
-    };
-    setTransactions((prev) => [tx, ...prev]);
-    void persistToSupabaseTable('market_requests', {
-      id: tx.id,
-      title: `RFQ: ${tx.itemTitle}`,
-      details: `${tx.contact} · ${tx.details}`,
-      category: tx.marketId,
-    });
-    setRfqTitle('');
-    setRfqQty('');
-    setRfqBudget('');
-    showToast(copy.savedConfirmation);
-  };
-
-  return (
-    <div className="v10-markets-wrap">
-      {toastMsg && (
-        <div className="v10-toast" role="status">
-          <CheckCircle2 size={16} /> {toastMsg}
-        </div>
-      )}
-
-      {/* En-tête professionnel unifié des 12 Marketplaces */}
-      <section className="v10-markets-hero">
-        <div className="v10-markets-hero-top">
-          <div>
-            <span className="v10-kicker">{copy.marketsKicker}</span>
-            <h1 className="v10-page-title">
-              {activeDef ? (isEn ? activeDef.nameEn : activeDef.nameFr) : copy.marketsTitle}
-            </h1>
-            <p className="v10-page-sub">
-              {activeDef ? (isEn ? activeDef.descEn : activeDef.descFr) : copy.marketsSubtitle}
-            </p>
-          </div>
-          <div className="v10-markets-hero-actions">
-            {activeDef && (
-              <button type="button" className="v10-btn-outline" onClick={() => openMarket(null)}>
-                <ArrowLeft size={15} /> {copy.backToHub}
-              </button>
-            )}
-            <button
-              type="button"
-              className="v10-btn-primary"
-              onClick={() => {
-                if (selectedMarket) setPubMarketId(selectedMarket);
-                setShowPublish(true);
-              }}
-            >
-              <Plus size={15} /> {copy.publishOffer}
-            </button>
+  // =========================================================================
+  // VUE 1 : RÉSEAU DES 12 MARKETPLACES INDÉPENDANTES (/markets)
+  // =========================================================================
+  if (!activeMarket) {
+    return (
+      <div className="v14-mkt-hub">
+        <div className="v14-mkt-hub-hero">
+          <span className="v14-hub-badge">
+            <Store size={13} /> ÉCOSYSTÈME COMMERCIAL NENYO · 12 PLATEFORMES INDÉPENDANTES
+          </span>
+          <h1>Marketplaces B2B & Sectorielles NENYO</h1>
+          <p>
+            Chaque verticale ci-dessous est une plateforme commerciale autonome reliée au graphe territorial NENYO : moteur de recherche spécialisé, taxonomie métier, prix par paliers (MOQ), comparaison, sourcing RFQ, espace vendeur et espace acheteur.
+          </p>
+          <div className="v14-hub-stats">
+            <div><strong>12</strong><span>Plateformes verticales</span></div>
+            <div><strong>{items.length}</strong><span>Offres & lots vérifiés</span></div>
+            <div><strong>{orders.length}</strong><span>RFQ / Demandes actives</span></div>
+            <div><strong>100 %</strong><span>Reliées aux territoires</span></div>
           </div>
         </div>
 
-        {/* Barre de recherche & filtres horizontaux propres */}
-        <div className="v10-markets-toolbar">
-          <div className="v10-inline-search">
-            <Search size={16} />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={copy.searchMarketsPlaceholder}
-            />
-          </div>
-          <div className="v10-toolbar-pills">
-            <button
-              type="button"
-              className={`v10-filter-pill ${!territoryOnly ? 'active' : ''}`}
-              onClick={() => setTerritoryOnly(false)}
-            >
-              {copy.allTerritoriesScope} ({items.length})
-            </button>
-            <button
-              type="button"
-              className={`v10-filter-pill ${territoryOnly ? 'active' : ''}`}
-              onClick={() => setTerritoryOnly(true)}
-            >
-              <MapPin size={13} /> {activeTerritoryName}
-            </button>
-          </div>
-        </div>
-
-        {/* Onglets transversaux : Catalogue / Reverse RFQ / Trade Room / Logistics */}
-        <div className="v10-filter-strip">
-          <button
-            type="button"
-            className={`v10-filter-pill ${activeSubMode === 'catalog' ? 'active' : ''}`}
-            onClick={() => setActiveSubMode('catalog')}
-          >
-            <Package size={14} /> {activeDef ? activeDef.code : copy.allMarkets}
-          </button>
-          <button
-            type="button"
-            className={`v10-filter-pill ${activeSubMode === 'rfq' ? 'active' : ''}`}
-            onClick={() => setActiveSubMode('rfq')}
-          >
-            <ClipboardList size={14} /> {copy.rfqTab}
-          </button>
-          <button
-            type="button"
-            className={`v10-filter-pill ${activeSubMode === 'trade' ? 'active' : ''}`}
-            onClick={() => setActiveSubMode('trade')}
-          >
-            <Handshake size={14} /> {copy.tradeRoomTab} ({transactions.length})
-          </button>
-          <button
-            type="button"
-            className={`v10-filter-pill ${activeSubMode === 'logistics' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveSubMode('catalog');
-              openMarket('logistics');
-            }}
-          >
-            <Truck size={14} /> {copy.logisticsTab}
-          </button>
-        </div>
-      </section>
-
-      {/* VUE 1 : HUB DES 12 MARKETPLACES (grille propre 2 colonnes mobile / 4 desktop) */}
-      {activeSubMode === 'catalog' && !selectedMarket && (
-        <section className="v10-section">
-          <div className="v10-market-grid">
-            {MARKET_DEFINITIONS.map((m) => {
-              const Icon = m.icon;
-              const count = items.filter((it) => it.marketId === m.id).length;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  className="v10-market-tile"
-                  onClick={() => openMarket(m.id)}
-                >
-                  <div className="v10-market-tile-top">
-                    <span
-                      className="v10-pillar-icon"
-                      style={{ background: `${m.accent}15`, color: m.accent }}
-                    >
-                      <Icon size={20} />
-                    </span>
-                    <span className="v10-market-count">
-                      {count} {copy.offersCount}
-                    </span>
-                  </div>
-                  <span className="v10-market-code" style={{ color: m.accent }}>
+        <div className="v14-verticals-grid">
+          {MARKET_DEFINITIONS.map((m) => {
+            const Icon = m.icon;
+            const count = items.filter((it) => it.marketId === m.id).length;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                className="v14-vertical-card"
+                onClick={() => selectMarket(m.id)}
+              >
+                <div className="v14-vertical-top">
+                  <span className="v14-vertical-icon" style={{ background: `${m.accent}18`, color: m.accent }}>
+                    <Icon size={20} />
+                  </span>
+                  <span className="v14-vertical-code" style={{ color: m.accent }}>
                     {m.code}
                   </span>
-                  <h3 className="v10-market-name">{isEn ? m.nameEn : m.nameFr}</h3>
-                  <p className="v10-market-desc">{isEn ? m.descEn : m.descFr}</p>
-                  <span className="v10-link-arrow">
-                    {copy.openMarket} <ArrowRight size={14} />
-                  </span>
-                </button>
-              );
-            })}
+                </div>
+                <div className="v14-vertical-brand">{m.brandName}</div>
+                <div className="v14-vertical-name">{isEn ? m.nameEn : m.nameFr}</div>
+                <p className="v14-vertical-desc">{isEn ? m.taglineEn : m.taglineFr}</p>
+                <div className="v15-models-row">
+                  {m.models.map((mod) => (
+                    <span key={mod} className="v15-model-chip">{mod}</span>
+                  ))}
+                </div>
+                <div className="v14-vertical-foot">
+                  <span>{count} offre{count > 1 ? 's' : ''} · /markets/{m.id}</span>
+                  <strong style={{ color: m.accent }}>
+                    Ouvrir la plateforme <ArrowRight size={14} />
+                  </strong>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // VUE 2 : PLATEFORME MARKETPLACE INDÉPENDANTE (STYLE ALIBABA / B2B PRO)
+  // =========================================================================
+  const MarketIcon = activeMarket.icon;
+  const marketOrders = orders.filter((o) => o.marketId === activeMarket.id);
+
+  return (
+    <div className="v14-platform-root">
+      {/* BARRE INTER-MARKETPLACES (PASSERELLES INSTANTANÉES) */}
+      <div className="v14-switcher-bar">
+        <button type="button" className="v14-back-hub-btn" onClick={() => selectMarket(null)}>
+          <ArrowLeft size={14} /> Toutes les 12 marketplaces
+        </button>
+        <div className="v14-switcher-pills">
+          {MARKET_DEFINITIONS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className={`v14-switcher-pill ${m.id === activeMarket.id ? 'active' : ''}`}
+              style={m.id === activeMarket.id ? { background: m.accent, borderColor: m.accent } : undefined}
+              onClick={() => selectMarket(m.id)}
+            >
+              {m.brandName}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* EN-TÊTE COMMERCIALE DÉDIÉE À CETTE MARKETPLACE */}
+      <header className="v14-platform-hero" style={{ background: activeMarket.heroBg }}>
+        <div className="v14-platform-hero-top">
+          <div className="v14-platform-identity">
+            <span className="v14-platform-logo">
+              <MarketIcon size={22} />
+            </span>
+            <div>
+              <div className="v14-platform-kicker">{activeMarket.code} · /markets/{activeMarket.id}</div>
+              <h1>{activeMarket.brandName}</h1>
+            </div>
           </div>
-        </section>
+
+          {/* NAVIGATION INTERNE DE LA MARKETPLACE : CATALOGUE / ACHETEUR / VENDEUR */}
+          <div className="v14-workspace-switch">
+            <button
+              type="button"
+              className={`v14-ws-btn ${workspaceTab === 'catalog' ? 'active' : ''}`}
+              onClick={() => setWorkspaceTab('catalog')}
+            >
+              <Package size={14} /> Catalogue ({filteredItems.length})
+            </button>
+            <button
+              type="button"
+              className={`v14-ws-btn ${workspaceTab === 'buyer' ? 'active' : ''}`}
+              onClick={() => setWorkspaceTab('buyer')}
+            >
+              <ClipboardList size={14} /> Espace Acheteur ({marketOrders.length})
+            </button>
+            <button
+              type="button"
+              className={`v14-ws-btn seller ${workspaceTab === 'seller' ? 'active' : ''}`}
+              onClick={() => setWorkspaceTab('seller')}
+            >
+              <Plus size={14} /> Espace Vendeur
+            </button>
+          </div>
+        </div>
+
+        <p className="v14-platform-tagline">{isEn ? activeMarket.taglineEn : activeMarket.taglineFr}</p>
+
+        {/* MOTEUR DE RECHERCHE PROFESSIONNEL B2B */}
+        {workspaceTab === 'catalog' && (
+          <div className="v14-b2b-search-bar">
+            <Search size={18} className="v14-b2b-search-icon" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Rechercher sur ${activeMarket.brandName} (produit, fournisseur, MOQ, territoire...)`}
+            />
+            <button
+              type="button"
+              className="v14-b2b-search-cta"
+              style={{ background: activeMarket.accent }}
+            >
+              Rechercher
+            </button>
+          </div>
+        )}
+      </header>
+
+      {toast && (
+        <div className="v14-toast">
+          <CheckCircle2 size={16} />
+          <span>{toast}</span>
+        </div>
       )}
 
-      {/* VUE 2 : CATALOGUE ACTIF (soit filtré sur le marché sélectionné, soit offres en vedette) */}
-      {activeSubMode === 'catalog' && (
-        <section className="v10-section">
-          <div className="v10-section-row">
-            <h2 className="v10-section-title" style={{ fontSize: '1.15rem' }}>
-              {activeDef
-                ? `${isEn ? activeDef.nameEn : activeDef.nameFr} (${filteredItems.length})`
-                : isEn
-                ? `Featured Verified Listings (${filteredItems.length})`
-                : `Offres vérifiées en cours (${filteredItems.length})`}
-            </h2>
+      {/* ==================== ONGLET 1 : CATALOGUE B2B PRO ==================== */}
+      {workspaceTab === 'catalog' && (
+        <>
+          {/* TAXONOMIE CATÉGORIES + BARRE DE FILTRES PRO */}
+          <div className="v14-taxonomy-bar">
+            <div className="v14-cat-pills">
+              {activeMarket.categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`v14-cat-pill ${selectedCategory === cat ? 'active' : ''}`}
+                  onClick={() => setSelectedCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="v14-filters-row">
+              <label className="v14-verified-toggle">
+                <input
+                  type="checkbox"
+                  checked={verifiedOnly}
+                  onChange={(e) => setVerifiedOnly(e.target.checked)}
+                />
+                <ShieldCheck size={14} /> Fournisseurs vérifiés uniquement
+              </label>
+
+              <div className="v14-sort-wrap">
+                <SlidersHorizontal size={14} />
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)}>
+                  <option value="relevance">Trier : Pertinence</option>
+                  <option value="price_asc">Prix : Croissant</option>
+                  <option value="price_desc">Prix : Décroissant</option>
+                  <option value="rating">Meilleures notes</option>
+                </select>
+              </div>
+
+              {compareIds.length > 0 && (
+                <button
+                  type="button"
+                  className="v14-compare-trigger"
+                  onClick={() => setCompareOpen((v) => !v)}
+                >
+                  <GitCompare size={14} /> Comparer ({compareIds.length})
+                </button>
+              )}
+            </div>
           </div>
 
-          {filteredItems.length === 0 ? (
-            <div className="v10-empty-card">
-              <strong>{copy.noResultsTitle}</strong>
-              <p>{copy.noResultsSub}</p>
-              <button
-                type="button"
-                className="v10-btn-primary"
-                onClick={() => {
-                  setTerritoryOnly(false);
-                  setSearch('');
-                }}
-              >
-                {copy.allTerritoriesScope}
-              </button>
+          {/* TIROIR DE COMPARAISON CÔTE À CÔTE (STYLE ALIBABA) */}
+          {compareOpen && comparedItems.length > 0 && (
+            <div className="v14-compare-panel">
+              <div className="v14-compare-head">
+                <strong>
+                  <GitCompare size={15} /> Comparateur professionnel ({comparedItems.length} offres)
+                </strong>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="button" className="v14-link-sm" onClick={() => setCompareIds([])}>
+                    Vider
+                  </button>
+                  <button type="button" className="v14-link-sm" onClick={() => setCompareOpen(false)}>
+                    Fermer
+                  </button>
+                </div>
+              </div>
+              <div className="v14-compare-table-wrap">
+                <table className="v14-compare-table">
+                  <thead>
+                    <tr>
+                      <th>Critère</th>
+                      {comparedItems.map((it) => (
+                        <th key={it.id}>{it.title}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Prix unitaire</td>
+                      {comparedItems.map((it) => (
+                        <td key={it.id}><strong>{it.priceLabel}</strong></td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td>Paliers / Gros</td>
+                      {comparedItems.map((it) => (
+                        <td key={it.id}>{it.tieredPrice || 'Sur devis'}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td>MOQ</td>
+                      {comparedItems.map((it) => (
+                        <td key={it.id}>{it.moq}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td>Fournisseur</td>
+                      {comparedItems.map((it) => (
+                        <td key={it.id}>{it.supplier} ({it.supplierYears} ans)</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td>Territoire</td>
+                      {comparedItems.map((it) => (
+                        <td key={it.id}>{it.territory}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td>Délai</td>
+                      {comparedItems.map((it) => (
+                        <td key={it.id}>{it.leadTime}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td>Action</td>
+                      {comparedItems.map((it) => (
+                        <td key={it.id}>
+                          <button
+                            type="button"
+                            className="v14-rfq-btn-sm"
+                            onClick={() => setRfqItem(it)}
+                          >
+                            Demander devis
+                          </button>
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-          ) : (
-            <div className="v10-listings-grid">
-              {filteredItems.map((item) => {
-                const def = MARKET_DEFINITIONS.find((m) => m.id === item.marketId)!;
-                const Icon = def.icon;
+          )}
+
+          {/* GRILLE CATALOGUE PROFESSIONNELLE */}
+          <div className="v14-catalog-grid">
+            {filteredItems.length === 0 ? (
+              <div className="v14-empty-box">
+                <Filter size={22} />
+                <p>Aucune offre ne correspond à vos filtres sur {activeMarket.brandName}.</p>
+                <button
+                  type="button"
+                  className="v14-btn-dark"
+                  onClick={() => {
+                    setQuery('');
+                    setSelectedCategory('Toutes');
+                    setVerifiedOnly(false);
+                  }}
+                >
+                  Réinitialiser les filtres
+                </button>
+              </div>
+            ) : (
+              filteredItems.map((item) => {
+                const isCompared = compareIds.includes(item.id);
                 return (
-                  <article key={item.id} className="v10-listing-card">
-                    <div className="v10-listing-head">
-                      <span className="v10-listing-cat" style={{ color: def.accent }}>
-                        <Icon size={14} /> {def.code}
-                      </span>
+                  <article key={item.id} className="v14-product-card">
+                    <div className="v14-product-media" onClick={() => setDetailItem(item)}>
+                      <img src={item.imageUrl} alt={item.title} />
+                      <span className="v14-media-cat">{item.category}</span>
                       {item.verified && (
-                        <span className="v10-verified-pill">
-                          <ShieldCheck size={13} /> KYB
+                        <span className="v14-media-verified">
+                          <ShieldCheck size={12} /> Vérifié · {item.supplierYears} ans
                         </span>
                       )}
                     </div>
-                    <h3 className="v10-listing-title">{item.title}</h3>
-                    <p className="v10-listing-provider">
-                      <Building2 size={13} /> {item.provider}
-                    </p>
-                    <p className="v10-listing-loc">
-                      <MapPin size={13} /> {item.territory}
-                    </p>
-                    <p className="v10-listing-desc">{item.description}</p>
 
-                    <div className="v10-listing-meta">
-                      <span className="v10-spec-chip">{item.specBadge}</span>
-                      <strong className="v10-price-tag">{item.priceLabel}</strong>
+                    <div className="v14-product-body">
+                      <h3 className="v14-product-title" onClick={() => setDetailItem(item)}>
+                        {item.title}
+                      </h3>
+
+                      <div className="v14-price-block">
+                        <div className="v14-price-main">{item.priceLabel}</div>
+                        <span className="v14-moq-pill">{item.moq}</span>
+                      </div>
+
+                      {item.tieredPrice && (
+                        <div className="v14-tier-line">
+                          <TrendingUp size={12} /> {item.tieredPrice}
+                        </div>
+                      )}
+
+                      <div className="v14-spec-line">{item.spec}</div>
+
+                      {/* BLOC FOURNISSEUR + LIEN GRAPHE TERRITORIAL */}
+                      <div className="v14-supplier-box">
+                        <div className="v14-supplier-name">
+                          <Building2 size={13} /> {item.supplier}
+                        </div>
+                        <div className="v14-supplier-meta">
+                          <span className="v14-rating">
+                            <Star size={12} fill="#F59E0B" color="#F59E0B" /> {item.rating.toFixed(1)} ({item.reviewsCount})
+                          </span>
+                          <span>
+                            <Clock size={12} /> {item.responseRate}
+                          </span>
+                        </div>
+                        <div className="v14-origin-row">
+                          <MapPin size={12} />
+                          {item.territoryUnitId && onOpenTerritory ? (
+                            <button
+                              type="button"
+                              className="v14-origin-link"
+                              onClick={() => onOpenTerritory(item.territoryUnitId!)}
+                            >
+                              {item.territory} →
+                            </button>
+                          ) : (
+                            <span>{item.territory}</span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="v14-card-actions">
+                        <button
+                          type="button"
+                          className="v14-rfq-primary"
+                          style={{ background: activeMarket.accent }}
+                          onClick={() => setRfqItem(item)}
+                        >
+                          <MessageSquare size={14} /> {isEn ? activeMarket.actionEn : activeMarket.actionFr}
+                        </button>
+                        <button
+                          type="button"
+                          className="v14-detail-btn"
+                          onClick={() => setDetailItem(item)}
+                        >
+                          Fiche pro
+                        </button>
+                        <button
+                          type="button"
+                          className={`v14-compare-btn ${isCompared ? 'active' : ''}`}
+                          onClick={() => toggleCompare(item.id)}
+                          title="Comparer cette offre"
+                        >
+                          {isCompared ? <Check size={14} /> : <GitCompare size={14} />}
+                        </button>
+                      </div>
                     </div>
-
-                    <button
-                      type="button"
-                      className="v10-btn-primary"
-                      style={{ width: '100%', justifyContent: 'center' }}
-                      onClick={() => setActiveItem(item)}
-                    >
-                      {isEn ? def.actionEn : def.actionFr} <ArrowRight size={14} />
-                    </button>
                   </article>
                 );
-              })}
+              })
+            )}
+          </div>
+        </>
+      )}
+
+      {/* ==================== ONGLET 2 : ESPACE ACHETEUR (RFQ & SUIVI) ==================== */}
+      {workspaceTab === 'buyer' && (
+        <div className="v14-workspace-panel">
+          <div className="v14-ws-header">
+            <div>
+              <h2>Espace Acheteur — Mes RFQ, Devis & Commandes ({activeMarket.brandName})</h2>
+              <p>Suivez vos demandes de cotation, négociations de prix par paliers et statuts fournisseurs.</p>
             </div>
-          )}
-        </section>
-      )}
-
-      {/* VUE 3 : REVERSE MARKETPLACE (RFQ) */}
-      {activeSubMode === 'rfq' && (
-        <section className="v10-panel-card">
-          <h2 className="v10-section-title" style={{ fontSize: '1.15rem' }}>
-            {copy.rfqTab}
-          </h2>
-          <p className="v10-page-sub" style={{ marginBottom: '1rem' }}>
-            {isEn
-              ? 'Publish a procurement need (goods, crops, machinery, works) and receive competing quotes from verified suppliers.'
-              : 'Publiez un besoin d’achat (récoltes, équipements, travaux, services) pour recevoir des devis comparatifs des fournisseurs vérifiés.'}
-          </p>
-          <form onSubmit={handleRfqSubmit} className="v10-form-grid">
-            <label className="v10-field">
-              <span>{isEn ? 'Procurement need' : 'Intitulé du besoin / appel d’offres'}</span>
-              <input
-                type="text"
-                required
-                value={rfqTitle}
-                onChange={(e) => setRfqTitle(e.target.value)}
-                placeholder="Ex. 2 tonnes de café lavé ou 100 sacs de ciment livrés à Danyi-Wétropé"
-              />
-            </label>
-            <label className="v10-field">
-              <span>{isEn ? 'Quantity & delivery point' : 'Quantité & lieu de livraison'}</span>
-              <input
-                type="text"
-                value={rfqQty}
-                onChange={(e) => setRfqQty(e.target.value)}
-                placeholder="Ex. 2 000 kg · Livraison Lomé Port ou Apéyémé"
-              />
-            </label>
-            <label className="v10-field">
-              <span>{isEn ? 'Target budget / deadline' : 'Budget indicatif / échéance'}</span>
-              <input
-                type="text"
-                value={rfqBudget}
-                onChange={(e) => setRfqBudget(e.target.value)}
-                placeholder="Ex. 5 000 000 FCFA · Sous 15 jours"
-              />
-            </label>
-            <button type="submit" className="v10-btn-primary">
-              <ClipboardList size={15} /> {copy.submitAction}
+            <button type="button" className="v14-btn-dark" onClick={() => setWorkspaceTab('catalog')}>
+              Retour au catalogue
             </button>
-          </form>
-        </section>
-      )}
+          </div>
 
-      {/* VUE 4 : TRADE ROOM & HISTORIQUE PERSISTÉ */}
-      {activeSubMode === 'trade' && (
-        <section className="v10-panel-card">
-          <h2 className="v10-section-title" style={{ fontSize: '1.15rem' }}>
-            {copy.tradeRoomTab} ({transactions.length})
-          </h2>
-          {transactions.length === 0 ? (
-            <p className="v10-page-sub">
-              {isEn
-                ? 'No orders, bookings, or RFQs recorded yet. Select any listing in the 12 marketplaces to start a real workflow.'
-                : 'Aucune commande, réservation ou demande RFQ enregistrée pour le moment. Ouvrez une offre dans l’un des 12 marchés pour initier une transaction.'}
-            </p>
+          {marketOrders.length === 0 ? (
+            <div className="v14-empty-box">
+              <ClipboardList size={24} />
+              <p>Vous n’avez pas encore envoyé de demande de devis (RFQ) sur {activeMarket.brandName}.</p>
+              <button type="button" className="v14-btn-dark" onClick={() => setWorkspaceTab('catalog')}>
+                Explorer les fournisseurs
+              </button>
+            </div>
           ) : (
-            <div className="v10-tx-list">
-              {transactions.map((tx) => (
-                <div key={tx.id} className="v10-tx-row">
-                  <div>
-                    <span className="v10-spec-chip">{tx.actionType}</span>
-                    <h4>{tx.itemTitle}</h4>
-                    <p>
-                      {tx.buyerName} · {tx.contact} — {tx.details}
-                    </p>
+            <div className="v14-orders-list">
+              {marketOrders.map((ord) => (
+                <div key={ord.id} className="v14-order-card">
+                  <div className="v14-order-top">
+                    <span className="v14-order-status">{ord.status}</span>
+                    <span className="v14-order-date">{ord.createdAt}</span>
                   </div>
-                  <div className="v10-tx-right">
-                    <span className="v10-verified-pill">{tx.status}</span>
-                    <small>
-                      <Calendar size={12} /> {tx.createdAt}
-                    </small>
+                  <h3>{ord.itemTitle}</h3>
+                  <div className="v14-order-meta">
+                    <span><strong>Fournisseur :</strong> {ord.supplier}</span>
+                    <span><strong>Quantité :</strong> {ord.quantity}</span>
+                    <span><strong>Prix cible :</strong> {ord.targetPrice}</span>
+                    <span><strong>Incoterm :</strong> {ord.incoterm}</span>
                   </div>
+                  {ord.note && <p className="v14-order-note">« {ord.note} »</p>}
                 </div>
               ))}
             </div>
           )}
-        </section>
+        </div>
       )}
 
-      {/* MODAL PUBLIER UNE OFFRE */}
-      {showPublish && (
-        <div className="v10-modal-backdrop" onClick={() => setShowPublish(false)}>
-          <div className="v10-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="v10-modal-head">
-              <h3>{copy.publishOffer}</h3>
-              <button type="button" className="v10-icon-close" onClick={() => setShowPublish(false)}>
+      {/* ==================== ONGLET 3 : ESPACE VENDEUR (PUBLIER AU CATALOGUE) ==================== */}
+      {workspaceTab === 'seller' && (
+        <div className="v14-workspace-panel">
+          <div className="v14-ws-header">
+            <div>
+              <h2>Espace Vendeur — Publier sur {activeMarket.brandName}</h2>
+              <p>Ajoutez un produit, un lot de récolte, une machine ou une prestation avec prix par paliers et MOQ.</p>
+            </div>
+          </div>
+
+          <form className="v14-seller-form" onSubmit={handlePublishListing}>
+            <label>
+              <span>Catégorie</span>
+              <select
+                value={publishForm.category}
+                onChange={(e) => setPublishForm({ ...publishForm, category: e.target.value })}
+              >
+                {activeMarket.categories
+                  .filter((c) => c !== 'Toutes')
+                  .map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+              </select>
+            </label>
+
+            <label>
+              <span>Titre commercial de l’offre *</span>
+              <input
+                type="text"
+                required
+                placeholder="Ex : Café Robusta Grade 1 — Lot export 5 tonnes"
+                value={publishForm.title}
+                onChange={(e) => setPublishForm({ ...publishForm, title: e.target.value })}
+              />
+            </label>
+
+            <label>
+              <span>Entreprise / Coopérative / Fournisseur *</span>
+              <input
+                type="text"
+                required
+                placeholder="Ex : Coopérative Agricole d’Atigba"
+                value={publishForm.supplier}
+                onChange={(e) => setPublishForm({ ...publishForm, supplier: e.target.value })}
+              />
+            </label>
+
+            <label>
+              <span>Territoire d’origine</span>
+              <input
+                type="text"
+                value={publishForm.territory}
+                onChange={(e) => setPublishForm({ ...publishForm, territory: e.target.value })}
+              />
+            </label>
+
+            <label>
+              <span>Prix affiché *</span>
+              <input
+                type="text"
+                required
+                placeholder="Ex : 2 200 FCFA / kg"
+                value={publishForm.priceLabel}
+                onChange={(e) => setPublishForm({ ...publishForm, priceLabel: e.target.value })}
+              />
+            </label>
+
+            <label>
+              <span>Prix numérique (FCFA, pour le tri)</span>
+              <input
+                type="number"
+                placeholder="Ex : 2200"
+                value={publishForm.priceNumeric}
+                onChange={(e) => setPublishForm({ ...publishForm, priceNumeric: e.target.value })}
+              />
+            </label>
+
+            <label>
+              <span>Tarification dégressive (Paliers gros)</span>
+              <input
+                type="text"
+                placeholder="Ex : ≥ 1 tonne : 2 000 FCFA/kg"
+                value={publishForm.tieredPrice}
+                onChange={(e) => setPublishForm({ ...publishForm, tieredPrice: e.target.value })}
+              />
+            </label>
+
+            <label>
+              <span>Quantité minimale (MOQ)</span>
+              <input
+                type="text"
+                placeholder="Ex : MOQ : 500 kg"
+                value={publishForm.moq}
+                onChange={(e) => setPublishForm({ ...publishForm, moq: e.target.value })}
+              />
+            </label>
+
+            <label className="v14-span-2">
+              <span>{activeMarket.specLabelFr}</span>
+              <input
+                type="text"
+                placeholder={activeMarket.specPlaceholder}
+                value={publishForm.spec}
+                onChange={(e) => setPublishForm({ ...publishForm, spec: e.target.value })}
+              />
+            </label>
+
+            <label className="v14-span-2">
+              <span>Description technique & conditions commerciales</span>
+              <textarea
+                rows={3}
+                placeholder="Détaillez la qualité, l’emballage, les certificats et les modalités de livraison..."
+                value={publishForm.description}
+                onChange={(e) => setPublishForm({ ...publishForm, description: e.target.value })}
+              />
+            </label>
+
+            <div className="v14-span-2" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button type="button" className="v14-detail-btn" onClick={() => setWorkspaceTab('catalog')}>
+                Annuler
+              </button>
+              <button type="submit" className="v14-rfq-primary" style={{ background: activeMarket.accent }}>
+                <Plus size={15} /> Publier dans le catalogue {activeMarket.brandName}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* ==================== MODALE FICHE PRODUIT / FOURNISSEUR DÉTAILLÉE ==================== */}
+      {detailItem && (
+        <div className="v14-modal-backdrop" onClick={() => setDetailItem(null)}>
+          <div className="v14-modal-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="v14-modal-head">
+              <div>
+                <span className="v14-modal-kicker">{activeMarket.brandName} · {detailItem.category}</span>
+                <h2>{detailItem.title}</h2>
+              </div>
+              <button type="button" className="v14-close-btn" onClick={() => setDetailItem(null)}>
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handlePublishSubmit} className="v10-form-grid">
-              <label className="v10-field">
-                <span>{isEn ? 'Target marketplace' : 'Marketplace cible'}</span>
-                <select
-                  value={pubMarketId}
-                  onChange={(e) => setPubMarketId(e.target.value as MarketplaceId)}
-                >
-                  {MARKET_DEFINITIONS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.code} — {isEn ? m.nameEn : m.nameFr}
-                    </option>
+
+            <div className="v14-detail-grid">
+              <img src={detailItem.imageUrl} alt={detailItem.title} className="v14-detail-img" />
+              <div className="v14-detail-info">
+                <div className="v14-price-main" style={{ fontSize: '1.35rem' }}>{detailItem.priceLabel}</div>
+                {detailItem.tieredPrice && (
+                  <div className="v14-tier-line" style={{ marginTop: 4 }}>{detailItem.tieredPrice}</div>
+                )}
+                <p style={{ margin: '10px 0', fontSize: '0.88rem', lineHeight: 1.55, color: '#3A3552' }}>
+                  {detailItem.description}
+                </p>
+
+                <div className="v14-spec-table">
+                  <div><span>Fournisseur</span><strong>{detailItem.supplier}</strong></div>
+                  <div><span>Ancienneté & Réponse</span><strong>{detailItem.supplierYears} ans · {detailItem.responseRate}</strong></div>
+                  <div><span>MOQ</span><strong>{detailItem.moq}</strong></div>
+                  <div><span>Délai d’expédition</span><strong>{detailItem.leadTime}</strong></div>
+                  <div><span>Origine territoriale</span><strong>{detailItem.territory}</strong></div>
+                  <div><span>Spécifications</span><strong>{detailItem.spec}</strong></div>
+                </div>
+
+                <div className="v14-cert-row">
+                  {detailItem.certifications.map((c) => (
+                    <span key={c} className="v14-cert-badge">
+                      <Award size={12} /> {c}
+                    </span>
                   ))}
-                </select>
-              </label>
-              <label className="v10-field">
-                <span>{isEn ? 'Listing title' : 'Titre de l’offre'}</span>
-                <input
-                  type="text"
-                  required
-                  value={pubTitle}
-                  onChange={(e) => setPubTitle(e.target.value)}
-                  placeholder="Ex. Cacao fermenté Grade 1 — Lot 300 kg"
-                />
-              </label>
-              <label className="v10-field">
-                <span>{isEn ? 'Company / Cooperative / Provider' : 'Entreprise / Coopérative / Prestataire'}</span>
-                <input
-                  type="text"
-                  required
-                  value={pubProvider}
-                  onChange={(e) => setPubProvider(e.target.value)}
-                  placeholder="Ex. Coopérative Agricole Danyi-Atigba"
-                />
-              </label>
-              <label className="v10-field">
-                <span>{isEn ? 'Price / Rate' : 'Prix / Tarif'}</span>
-                <input
-                  type="text"
-                  value={pubPrice}
-                  onChange={(e) => setPubPrice(e.target.value)}
-                  placeholder="Ex. 2 500 FCFA / kg"
-                />
-              </label>
-              <label className="v10-field">
-                <span>
-                  {isEn
-                    ? MARKET_DEFINITIONS.find((m) => m.id === pubMarketId)?.specLabelEn
-                    : MARKET_DEFINITIONS.find((m) => m.id === pubMarketId)?.specLabelFr}
-                </span>
-                <input
-                  type="text"
-                  value={pubSpec}
-                  onChange={(e) => setPubSpec(e.target.value)}
-                  placeholder={MARKET_DEFINITIONS.find((m) => m.id === pubMarketId)?.specPlaceholder}
-                />
-              </label>
-              <label className="v10-field">
-                <span>Description</span>
-                <textarea
-                  rows={3}
-                  value={pubDesc}
-                  onChange={(e) => setPubDesc(e.target.value)}
-                  placeholder="Conditions, origine, délai de livraison ou modalités…"
-                />
-              </label>
-              <button type="submit" className="v10-btn-primary">
-                <CheckCircle2 size={15} /> {copy.submitAction}
-              </button>
-            </form>
+                </div>
+
+                <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="v14-rfq-primary"
+                    style={{ background: activeMarket.accent }}
+                    onClick={() => {
+                      const target = detailItem;
+                      setDetailItem(null);
+                      setRfqItem(target);
+                    }}
+                  >
+                    <MessageSquare size={15} /> Demander un devis (RFQ)
+                  </button>
+                  {detailItem.territoryUnitId && onOpenTerritory && (
+                    <button
+                      type="button"
+                      className="v14-detail-btn"
+                      onClick={() => {
+                        const tid = detailItem.territoryUnitId!;
+                        setDetailItem(null);
+                        onOpenTerritory(tid);
+                      }}
+                    >
+                      <Layers size={14} /> Voir le portail {detailItem.territory}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
 
-      {/* MODAL ACTION MÉTIER SUR UNE OFFRE */}
-      {activeItem && (
-        <div className="v10-modal-backdrop" onClick={() => setActiveItem(null)}>
-          <div className="v10-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="v10-modal-head">
-              <h3>{activeItem.title}</h3>
-              <button type="button" className="v10-icon-close" onClick={() => setActiveItem(null)}>
+      {/* ==================== MODALE RFQ / NÉGOCIATION B2B ==================== */}
+      {rfqItem && (
+        <div className="v14-modal-backdrop" onClick={() => setRfqItem(null)}>
+          <div className="v14-modal-sheet compact" onClick={(e) => e.stopPropagation()}>
+            <div className="v14-modal-head">
+              <div>
+                <span className="v14-modal-kicker">DEMANDE DE DEVIS & NÉGOCIATION (RFQ)</span>
+                <h2>{rfqItem.title}</h2>
+                <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#6B6580' }}>
+                  Fournisseur : <strong>{rfqItem.supplier}</strong> · {rfqItem.priceLabel}
+                </p>
+              </div>
+              <button type="button" className="v14-close-btn" onClick={() => setRfqItem(null)}>
                 <X size={18} />
               </button>
             </div>
-            <p className="v10-listing-provider" style={{ marginBottom: '0.75rem' }}>
-              {activeItem.provider} · {activeItem.territory} · <strong>{activeItem.priceLabel}</strong>
-            </p>
-            <form onSubmit={handleTransactionSubmit} className="v10-form-grid">
-              <label className="v10-field">
-                <span>{isEn ? 'Your full name / Organization' : 'Votre nom complet / Organisation'}</span>
+
+            <form className="v14-rfq-form" onSubmit={handleSubmitRfq}>
+              <label>
+                <span>Votre nom / Entreprise *</span>
                 <input
                   type="text"
                   required
-                  value={buyerName}
-                  onChange={(e) => setBuyerName(e.target.value)}
-                  placeholder="Ex. Kossi Attah / Société HorizonXpert"
+                  placeholder="Ex : Épiceries du Grand Kloto / Société..."
+                  value={rfqForm.buyerName}
+                  onChange={(e) => setRfqForm({ ...rfqForm, buyerName: e.target.value })}
                 />
               </label>
-              <label className="v10-field">
-                <span>{isEn ? 'Phone / WhatsApp / Email' : 'Téléphone / WhatsApp / Email'}</span>
+              <label>
+                <span>Téléphone WhatsApp ou Email *</span>
                 <input
                   type="text"
                   required
-                  value={buyerContact}
-                  onChange={(e) => setBuyerContact(e.target.value)}
-                  placeholder="Ex. +228 90 00 00 00"
+                  placeholder="+228 90 ... ou email@domaine.com"
+                  value={rfqForm.buyerContact}
+                  onChange={(e) => setRfqForm({ ...rfqForm, buyerContact: e.target.value })}
                 />
               </label>
-              <label className="v10-field">
-                <span>{isEn ? 'Quantity, dates, or message' : 'Quantité, dates souhaitées ou précisions'}</span>
+              <div className="v14-rfq-row">
+                <label>
+                  <span>Quantité souhaitée</span>
+                  <input
+                    type="text"
+                    placeholder={rfqItem.moq}
+                    value={rfqForm.quantity}
+                    onChange={(e) => setRfqForm({ ...rfqForm, quantity: e.target.value })}
+                  />
+                </label>
+                <label>
+                  <span>Prix cible (négociation)</span>
+                  <input
+                    type="text"
+                    placeholder={rfqItem.priceLabel}
+                    value={rfqForm.targetPrice}
+                    onChange={(e) => setRfqForm({ ...rfqForm, targetPrice: e.target.value })}
+                  />
+                </label>
+              </div>
+              <label>
+                <span>Mode de livraison / Incoterm</span>
+                <select
+                  value={rfqForm.incoterm}
+                  onChange={(e) => setRfqForm({ ...rfqForm, incoterm: e.target.value })}
+                >
+                  <option>Livraison locale / Ex-Works</option>
+                  <option>Livraison Lomé / Plateaux (DAP)</option>
+                  <option>Export Port Autonome de Lomé (FOB)</option>
+                  <option>Corridor CEDEAO / ZLECAf</option>
+                </select>
+              </label>
+              <label>
+                <span>Cahier des charges / Précisions</span>
                 <textarea
                   rows={3}
-                  value={buyerNotes}
-                  onChange={(e) => setBuyerNotes(e.target.value)}
-                  placeholder="Précisez vos quantités, dates ou lieu de livraison…"
+                  placeholder="Précisez vos exigences de qualité, conditionnement, délai souhaité..."
+                  value={rfqForm.note}
+                  onChange={(e) => setRfqForm({ ...rfqForm, note: e.target.value })}
                 />
               </label>
-              <button type="submit" className="v10-btn-primary">
-                <CheckCircle2 size={15} /> {copy.submitAction}
-              </button>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button type="button" className="v14-detail-btn" onClick={() => setRfqItem(null)}>
+                  Annuler
+                </button>
+                <button type="submit" className="v14-rfq-primary" style={{ background: activeMarket.accent }}>
+                  <CheckCircle2 size={15} /> Envoyer la RFQ au fournisseur
+                </button>
+              </div>
             </form>
           </div>
         </div>
