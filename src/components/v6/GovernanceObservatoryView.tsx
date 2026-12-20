@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { AlertTriangle, BarChart3, CheckCircle2, Download, FileJson, FileText, Lightbulb, Lock, ShieldCheck, Sliders, TrendingUp, XCircle } from 'lucide-react';
 import {
   ADMINISTRATIVE_UNITS,
+  COUNTRIES_CONFIG,
+  TERRITORIAL_ALERTS_INITIAL,
   INFRASTRUCTURE_ASSETS,
   TERRITORIAL_INDICATORS,
 } from '../../data/nenyoCanonicalData';
@@ -14,6 +16,7 @@ import {
   ProjectRecord,
 } from '../../types/nenyo';
 import { StatusBadge } from './StatusBadge';
+import { RoleDashboardsAndAdminHub } from './RoleDashboardsAndAdminHub';
 
 interface Props {
   activeUnit: AdministrativeUnit;
@@ -129,6 +132,13 @@ ${projects.map((p) => `<tr><td>${p.title}</td><td>${p.locality}</td><td>${p.sect
 
   return (
     <div className="v6-stack">
+      <RoleDashboardsAndAdminHub
+        units={ADMINISTRATIVE_UNITS}
+        countries={COUNTRIES_CONFIG}
+        projects={projects}
+        listings={listings}
+        alerts={TERRITORIAL_ALERTS_INITIAL}
+      />
       <div className="v6-page-header">
         <div>
           <span className="v6-eyebrow">Observatoire & Pilotage Territorial · {activeUnit.name}</span>

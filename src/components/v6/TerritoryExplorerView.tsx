@@ -943,6 +943,58 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
         />
       )}
 
+      {/* ARCHITECTURE PORTAIL TERRITORIAL AUTONOME — 8 ESPACES OPÉRATIONNELS + GESTION */}
+      {subTab === 'overview' && (
+        <section className="v91-portal-blueprint">
+          <div className="v91-blueprint-head">
+            <div>
+              <span className="v91-kicker">PORTAIL AUTONOME FÉDÉRÉ · {activeUnit.levelLabel.toUpperCase()}</span>
+              <h3>PORTAIL DE {activeUnit.name.toUpperCase()}</h3>
+              <p>
+                {ancestors.map((a) => a.name).join(' · ') || 'Réseau NENYO'} · Territoire · Services · Économie · Projets · Communautés · Données
+              </p>
+            </div>
+            <button type="button" className="v91-admin-pill" onClick={() => setSubTab('backoffice')}>
+              ⚙️ Espace de gestion du territoire (Back-Office)
+            </button>
+          </div>
+          <div className="v91-8grid">
+            <button type="button" className="v91-tile" onClick={() => setSubTab('backoffice')}>
+              <strong>🏛️ Institutionnel</strong>
+              <span>Organisation, élus, autorités, compétences</span>
+            </button>
+            <button type="button" className="v91-tile" onClick={() => setSubTab('subdivisions')}>
+              <strong>🗺️ Territoire</strong>
+              <span>Cartographie, géographie, {directChildren.length} localité(s)</span>
+            </button>
+            <button type="button" className="v91-tile" onClick={() => setSubTab('services')}>
+              <strong>🏢 Services</strong>
+              <span>Demandes, démarches, réclamations ({scopedServices.length})</span>
+            </button>
+            <button type="button" className="v91-tile" onClick={() => setSubTab('economy')}>
+              <strong>💼 Économie</strong>
+              <span>Entreprises, 12 marketplaces, emploi ({scopedListings.length})</span>
+            </button>
+            <button type="button" className="v91-tile" onClick={() => setSubTab('projects')}>
+              <strong>🤝 Développement</strong>
+              <span>Projets, partenaires, financements ({scopedProjects.length})</span>
+            </button>
+            <button type="button" className="v91-tile" onClick={() => setSubTab('transversal')}>
+              <strong>👥 Population</strong>
+              <span>Communautés, associations, familles & généalogie</span>
+            </button>
+            <button type="button" className="v91-tile" onClick={() => setSubTab('transversal')}>
+              <strong>📰 Information</strong>
+              <span>Actualités, médias, WebRadio, événements ({scopedMedia.length + scopedEvents.length})</span>
+            </button>
+            <button type="button" className="v91-tile" onClick={() => setSubTab('invest')}>
+              <strong>📊 Observatoire</strong>
+              <span>Statistiques, indicateurs, rapports & opportunités</span>
+            </button>
+          </div>
+        </section>
+      )}
+
       {subTab === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {/* 1. BARRE D'ACTIONS CITOYENNES & INSTITUTIONNELLES ADAPTÉE AU NIVEAU */}

@@ -105,6 +105,103 @@ export const HomePortalView: React.FC<Props> = ({
 
   return (
     <div className="v6-stack">
+      {/* ARCHITECTURE FÉDÉRÉE NENYO — 8 PILIERS & PYRAMIDE DE FÉDÉRATION INTERACTIVE */}
+      <section className="v91-home-federation">
+        <div className="v91-fed-grid">
+          <div className="v91-fed-card">
+            <div className="v91-navy-banner">
+              <span className="v91-kicker">NENYO SOVEREIGN OS · HORIZONXPERT</span>
+              <h2>Pan-African Territorial &amp; Socioeconomic Intelligence Ecosystem</h2>
+              <p>Infrastructure numérique territoriale, sociale et économique</p>
+            </div>
+            <div className="v91-8grid">
+              <button type="button" className="v91-tile" onClick={() => onNavigate('territories')}>
+                <strong>TERRITORIES</strong>
+                <span>Pays, régions, DAGL, communes, 55 villages Danyi</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => onNavigate('account')}>
+                <strong>PEOPLE &amp; FAMILIES</strong>
+                <span>Identités, communautés, diaspora, généalogie</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => onNavigate('economy')}>
+                <strong>ECONOMY</strong>
+                <span>12 Marketplaces, B2B/B2C, entreprises, emplois</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => onNavigate('projects')}>
+                <strong>DEVELOPMENT</strong>
+                <span>Projets, financement transparent, preuves SHA-256</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('tg-danyi'); onNavigate('territories', 'backoffice'); }}>
+                <strong>CIVIC</strong>
+                <span>Participation, institutions, guichet &amp; services</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('tg-danyi'); onNavigate('territories', 'transversal'); }}>
+                <strong>KNOWLEDGE</strong>
+                <span>Éducation, WebRadio/WebTV, patrimoine cantonal</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('tg-danyi'); onNavigate('territories', 'infrastructures'); }}>
+                <strong>INFRASTRUCTURE</strong>
+                <span>Ressources, équipements QR, cartographie SIG</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('tg-dagl'); onNavigate('territories', 'backoffice'); }}>
+                <strong>LIVING</strong>
+                <span>Vie quotidienne, DAGL Métropole 360 &amp; services locaux</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="v91-fed-card">
+            <div className="v91-navy-banner compact">
+              <span className="v91-kicker">ARCHITECTURE DE FÉDÉRATION</span>
+              <h3>NENYO CONTINENTAL</h3>
+              <p>Réseau panafricain et services transcontinentaux</p>
+            </div>
+            <div className="v91-fed-arrow">↕</div>
+            <div className="v91-fed-row-2">
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('af-west'); onNavigate('territories'); }}>
+                <strong>NENYO WEST AFRICA</strong>
+                <span>Coopération régionale CEDEAO / UEMOA</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('af'); onNavigate('territories'); }}>
+                <strong>AUTRES RÉGIONS</strong>
+                <span>Afrique centrale, orientale, australe, nordique</span>
+              </button>
+            </div>
+            <div className="v91-fed-arrow">↕</div>
+            <div className="v91-fed-row-2">
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('tg'); onNavigate('territories'); }}>
+                <strong>🇹🇬 NENYO TOGO</strong>
+                <span>Portail national autonome (88 entités)</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('gh-volta'); onNavigate('territories'); }}>
+                <strong>🇬🇭 NENYO GHANA</strong>
+                <span>Portail national configuré</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('bj-zou'); onNavigate('territories'); }}>
+                <strong>🇧🇯 NENYO BÉNIN</strong>
+                <span>Portail national configuré</span>
+              </button>
+              <button type="button" className="v91-tile" onClick={() => { onSelectUnit('sn-thies'); onNavigate('territories'); }}>
+                <strong>🇸🇳 NENYO SÉNÉGAL</strong>
+                <span>Portail national configuré</span>
+              </button>
+            </div>
+            <div className="v91-fed-arrow">↕</div>
+            <div className="v91-fed-bottom">
+              <strong>PORTAILS TERRITORIAUX AUTONOMES</strong>
+              <span>Districts (DAGL · 13 communes) · Régions · Préfectures (Danyi pilote) · Communes · Cantons · Villes · 55 Villages</span>
+              <div className="v9-action-group" style={{ marginTop: 8, justifyContent: 'center' }}>
+                <button type="button" className="v6-btn primary" onClick={() => { onSelectUnit('tg-danyi'); onNavigate('territories'); }}>
+                  Portail Préfecture de Danyi
+                </button>
+                <button type="button" className="v6-btn secondary" onClick={() => { onSelectUnit('tg-dagl'); onNavigate('territories'); }}>
+                  Portail Métropolitain DAGL
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       {/* HERO APPLICATION-FIRST */}
       <section className={`v6-hero ${liteMode ? 'v6-hero-lite' : ''}`}>
         {!liteMode && (

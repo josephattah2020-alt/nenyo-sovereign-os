@@ -120,7 +120,7 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
   const [radioSentMsg, setRadioSentMsg] = useState<string | null>(null);
 
   // DAGL Metropolitan Apps state
-  const [daglActiveApp, setDaglActiveApp] = useState<'metropole360' | 'clean_lome' | 'mobility_lome' | 'urbanisme360'>('metropole360');
+  const [daglActiveApp, setDaglActiveApp] = useState<'metropole360' | 'urbanisme360' | 'clean_lome' | 'mobility_lome' | 'infra_mgr' | 'project_mon' | 'eco_obs' | 'citizen_desk' | 'risk_climate'>('metropole360');
   const [daglEscalationNote, setDaglEscalationNote] = useState('');
   const [daglEscalations, setDaglEscalations] = useState<Array<{ id: string; app: string; note: string; status: string }>>([
     {
@@ -232,9 +232,14 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
     if (!daglEscalationNote.trim()) return;
     const labels: Record<typeof daglActiveApp, string> = {
       metropole360: 'Métropole 360',
+      urbanisme360: 'Urbanisme 360',
       clean_lome: 'Clean Lomé',
       mobility_lome: 'Mobility Lomé',
-      urbanisme360: 'Urbanisme 360',
+      infra_mgr: 'Infrastructure Manager',
+      project_mon: 'Project Monitor',
+      eco_obs: 'Economic Observatory',
+      citizen_desk: 'Citizen Desk',
+      risk_climate: 'Risk & Climate Monitor',
     };
     setDaglEscalations((prev) => [
       {
@@ -357,6 +362,41 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
                 >
                   🏗️ Urbanisme 360
                 </button>
+                <button
+                  type="button"
+                  className={`v9-app-pill ${daglActiveApp === 'infra_mgr' ? 'active' : ''}`}
+                  onClick={() => setDaglActiveApp('infra_mgr')}
+                >
+                  🛠️ Infrastructure Manager
+                </button>
+                <button
+                  type="button"
+                  className={`v9-app-pill ${daglActiveApp === 'project_mon' ? 'active' : ''}`}
+                  onClick={() => setDaglActiveApp('project_mon')}
+                >
+                  📊 Project Monitor
+                </button>
+                <button
+                  type="button"
+                  className={`v9-app-pill ${daglActiveApp === 'eco_obs' ? 'active' : ''}`}
+                  onClick={() => setDaglActiveApp('eco_obs')}
+                >
+                  💼 Economic Observatory
+                </button>
+                <button
+                  type="button"
+                  className={`v9-app-pill ${daglActiveApp === 'citizen_desk' ? 'active' : ''}`}
+                  onClick={() => setDaglActiveApp('citizen_desk')}
+                >
+                  💬 Citizen Desk
+                </button>
+                <button
+                  type="button"
+                  className={`v9-app-pill ${daglActiveApp === 'risk_climate' ? 'active' : ''}`}
+                  onClick={() => setDaglActiveApp('risk_climate')}
+                >
+                  🌧️ Risk & Climate Monitor
+                </button>
               </div>
               <p className="v6-muted">
                 {daglActiveApp === 'metropole360' &&
@@ -367,6 +407,16 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
                   'Fluidité des axes RN1 / RN2 / Contournement, corridors bus urbains, liaison Port de Lomé ↔ PIA Adétikopé et sécurité routière.'}
                 {daglActiveApp === 'urbanisme360' &&
                   'Voirie structurante, assainissement pluvial, éclairage public et suivi des chantiers d’intérêt métropolitain.'}
+                {daglActiveApp === 'infra_mgr' &&
+                  'Inventaire géolocalisé, état et maintenance des équipements intercommunaux des 13 communes du Grand Lomé.'}
+                {daglActiveApp === 'project_mon' &&
+                  'Suivi consolidé des programmes intercommunaux, jalons financiers et preuves de réalisation.'}
+                {daglActiveApp === 'eco_obs' &&
+                  'Analyse de l’activité économique, zones commerciales, marchés, logistique Port/PIA et opportunités d’investissement.'}
+                {daglActiveApp === 'citizen_desk' &&
+                  'Guichet de participation, consultations métropolitaines, orientation citoyenne et suivi des réponses.'}
+                {daglActiveApp === 'risk_climate' &&
+                  'Cartographie des zones inondables, érosion côtière, incidents environnementaux et alertes climatiques.'}
               </p>
               <form className="v9-inline-form" onSubmit={handleDaglEscalation}>
                 <input
@@ -613,7 +663,7 @@ export const TerritorialBackOfficePanel: React.FC<TerritorialBackOfficePanelProp
           <div className="v6-card">
             <h4>🏛️ Nouveau Dossier E-Gouvernement ({unit.name})</h4>
             <p className="v6-muted">
-              Demandes d’actes d’état civil, rendez-vous en mairie, budget participatif et signalements citoyens géolocalisés.
+              Guichet de pré-demande, prise de rendez-vous, budget participatif et signalements citoyens géolocalisés. Mention légale : NENYO ne se substitue pas à un officier d’état civil et ne délivre d’actes officiels que dans le cadre d’une convention administrative habilitée.
             </p>
             <form className="v9-stack-form" onSubmit={handleSubmitEgov}>
               <select

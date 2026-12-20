@@ -86,6 +86,9 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
     },
   ]);
   const [tradeDraft, setTradeDraft] = useState('');
+  const [workflowField1, setWorkflowField1] = useState('');
+  const [workflowField2, setWorkflowField2] = useState('');
+  const [workflowEntries, setWorkflowEntries] = useState<Array<{ id: string; code: string; summary: string; date: string }>>([]);
 
   // Logistics Transporter Dashboard state
   const [shipments, setShipments] = useState<LogisticsShipment[]>([
@@ -116,6 +119,22 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
     () => OFFICIAL_12_MARKETPLACES.find((m) => m.id === selectedVertical) ?? OFFICIAL_12_MARKETPLACES[0],
     [selectedVertical]
   );
+
+  const handleVerticalWorkflowSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!workflowField1.trim()) return;
+    setWorkflowEntries((prev) => [
+      {
+        id: `wf-${Date.now()}`,
+        code: currentSpec.code,
+        summary: `${workflowField1.trim()}${workflowField2.trim() ? ' — ' + workflowField2.trim() : ''}`,
+        date: new Date().toLocaleDateString('fr-FR'),
+      },
+      ...prev,
+    ]);
+    setWorkflowField1('');
+    setWorkflowField2('');
+  };
 
   const handleCreateRfq = (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,6 +268,51 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
                 </span>
               ))}
             </div>
+            <form className="v9-inline-form" onSubmit={handleVerticalWorkflowSubmit} style={{ marginTop: 12 }}>
+              <input
+                type="text"
+                value={workflowField1}
+                onChange={(e) => setWorkflowField1(e.target.value)}
+                placeholder={
+                  currentSpec.id === 'rent'
+                    ? 'Équipement / véhicule à louer + dates souhaitées...'
+                    : currentSpec.id === 'careers'
+                    ? 'Poste visé ou profil / compétences clés...'
+                    : currentSpec.id === 'real_estate'
+                    ? 'Parcelle / bien recherché + demande de vérification titre...'
+                    : currentSpec.id === 'tourism'
+                    ? 'Circuit / hébergement Danyi ou Lomé + nombre de personnes...'
+                    : currentSpec.id === 'learning'
+                    ? 'Formation souhaitée (Ewé, Kabyè, Agroécologie, Gestion)...'
+                    : currentSpec.id === 'events'
+                    ? 'Événement / billet QR (ex. Dzogadze Zan, Forum Diaspora)...'
+                    : `Démarrer le workflow dédié ${currentSpec.code}...`
+                }
+              />
+              <input
+                type="text"
+                value={workflowField2}
+                onChange={(e) => setWorkflowField2(e.target.value)}
+                placeholder="Localité / budget / précision..."
+              />
+              <button type="submit" className="v6-btn primary">
+                Soumettre ({currentSpec.code})
+              </button>
+            </form>
+            {workflowEntries.filter((w) => w.code === currentSpec.code).length > 0 && (
+              <div className="v9-list-stack">
+                {workflowEntries
+                  .filter((w) => w.code === currentSpec.code)
+                  .map((w) => (
+                    <div key={w.id} className="v9-list-row">
+                      <div>
+                        <strong>[{w.code}]</strong> {w.summary}
+                      </div>
+                      <span className="v9-status-chip ok">Enregistré · {w.date}</span>
+                    </div>
+                  ))}
+              </div>
+            )}
             <div className="v9-action-group" style={{ marginTop: 12 }}>
               <button
                 type="button"
