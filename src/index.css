@@ -6749,3 +6749,146 @@ button.v6-subcard:hover {
   accent-color: #5B2D8E;
   flex-shrink: 0;
 }
+
+/* NENYO V17.0 — DANYICONNECT MEDIA HUB, GAMIFICATION & 4 ÉTATS */
+.v17-media-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v17-media-banner {
+  background: linear-gradient(135deg, #0D0D2B 0%, #3A1C6E 100%);
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.v17-media-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #FF8A50;
+}
+
+.v17-media-banner h3 {
+  margin: 4px 0;
+  font-size: 1.02rem;
+  color: #FFFFFF;
+}
+
+.v17-media-banner p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.v17-gamif-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 107, 53, 0.22);
+  border: 1px solid rgba(255, 107, 53, 0.55);
+  color: #FFFFFF;
+}
+
+.v17-gamif-pill strong {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.v17-gamif-pill span {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+
+.v17-radio-deck {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #FAF9FD;
+  border: 1px solid #E5E0F0;
+}
+
+.v17-radio-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v17-radio-info strong {
+  display: block;
+  font-size: 0.86rem;
+  color: #0D0D2B;
+}
+
+.v17-radio-info span {
+  display: block;
+  font-size: 0.74rem;
+  color: #6B6580;
+}
+
+.v17-onair-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #9A94B0;
+  flex-shrink: 0;
+}
+
+.v17-onair-dot.live {
+  background: #EF4444;
+  box-shadow: 0 0 10px #EF4444;
+}
+
+.v17-radio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: #5B2D8E;
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v17-radio-btn.stop {
+  background: #DC2626;
+}
+
+.v17-state-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #F4F1FA;
+  color: #5B2D8E;
+}
+
+.v17-state-badge[data-state="verifie"] {
+  background: #E8F8F2;
+  color: #007A59;
+}
+
+.v17-state-badge[data-state="brouillon"] {
+  background: #FEF3C7;
+  color: #92400E;
+}

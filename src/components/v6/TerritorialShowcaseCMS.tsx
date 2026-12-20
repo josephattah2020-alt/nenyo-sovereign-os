@@ -50,9 +50,10 @@ import {
   ShowcaseServiceItem,
   TerritorialShowcaseData,
 } from '../../data/territorialShowcaseEngine';
-import { persistToSupabaseTable } from '../../services/supabaseClient';
+import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
+import { DanyiConnectMediaHub } from './DanyiConnectMediaHub';
 
-export type ContentIntegrityState = 'modele' | 'verifie' | 'demo';
+export type ContentIntegrityState = 'modele' | 'brouillon' | 'verifie' | 'demo';
 
 export interface AdministrativeActRecord {
   id: string;
@@ -109,6 +110,8 @@ type StudioToolTab =
   | 'templates'
   | 'automation'
   | 'access'
+  | 'design_studio'
+  | 'marketplace_studio'
   | 'integrations'
   | 'versions';
 
@@ -223,6 +226,9 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [primaryTheme, setPrimaryTheme] = useState('#5B2D8E');
+  const [accentTheme, setAccentTheme] = useState('#FF6B35');
+  const [enabledMarkets, setEnabledMarkets] = useState<string[]>(['NENYO Trade', 'NENYO Agro', 'NENYO Industry', 'NENYO Services', 'NENYO Logistics', 'NENYO Property', 'NENYO Talent', 'NENYO Tourism', 'NENYO Business', 'NENYO Academy', 'NENYO Rent', 'NENYO Events']);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
 
   // Draft forms
@@ -239,6 +245,12 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
   const [newAct, setNewAct] = useState({ reference: '', title: '', stage: 'Rédaction' as AdministrativeActRecord['stage'] });
 
   useEffect(() => {
+    void fetchFromSupabaseTable<Record<string, unknown>>('territorial_workspaces', `?unit_id=eq.${encodeURIComponent(unit.id)}&limit=1`).then((rows) => {
+      if (rows && rows[0] && rows[0].showcase_payload) {
+        const sp = rows[0].showcase_payload as TerritorialShowcaseData;
+        if (sp && sp.unitId === unit.id) setShowcase(sp);
+      }
+    });
     setShowcase(loadShowcaseForUnit(unit, childrenCount));
     setConfig(loadConfigForUnit(unit));
     setVersions(loadVersionsForUnit(unit.id));
@@ -515,6 +527,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
               <button
                 type="button"
                 className="v12-hero-admin-btn"
+                style={{ background: accentTheme }}
                 onClick={() => setStudioOpen((v) => !v)}
               >
                 {studioOpen ? <Eye size={14} /> : <Edit3 size={14} />}
@@ -622,6 +635,8 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                 { id: 'templates', label: 'Template Library', Icon: Sparkles },
                 { id: 'automation', label: 'Automation', Icon: Zap },
                 { id: 'access', label: 'Access Control', Icon: Lock },
+                { id: 'design_studio', label: 'Design Studio', Icon: Sparkles },
+                { id: 'marketplace_studio', label: 'Marketplace Studio', Icon: Store },
                 { id: 'integrations', label: 'Integration Hub', Icon: Plug },
                 { id: 'versions', label: `Versions (${versions.length})`, Icon: History },
               ] as Array<{ id: StudioToolTab; label: string; Icon: React.ComponentType<{ size?: number | string }> }>
@@ -1099,6 +1114,55 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
               </div>
             )}
 
+            {/* 8b. DESIGN STUDIO (THÈMES & TOKENS AUTORISÉS PAR TERRITOIRE) */}
+            {studioTab === 'design_studio' && (
+              <div className="v12-admin-grid">
+                <label className="v12-field">
+                  <span>Couleur primaire du portail (Design Token)</span>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <input type="color" value={primaryTheme} onChange={(e) => setPrimaryTheme(e.target.value)} style={{ width: 52, height: 38, padding: 2 }} />
+                    <input type="text" value={primaryTheme} onChange={(e) => setPrimaryTheme(e.target.value)} />
+                  </div>
+                </label>
+                <label className="v12-field">
+                  <span>Couleur d’action (CTA / Badges)</span>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <input type="color" value={accentTheme} onChange={(e) => setAccentTheme(e.target.value)} style={{ width: 52, height: 38, padding: 2 }} />
+                    <input type="text" value={accentTheme} onChange={(e) => setAccentTheme(e.target.value)} />
+                  </div>
+                </label>
+                <div className="v12-field-full">
+                  <button
+                    type="button"
+                    className="v12-btn-primary"
+                    onClick={() => notify(`Design Studio enregistré (${primaryTheme} / ${accentTheme}) pour ${unit.name}.`)}
+                  >
+                    <Save size={14} /> Appliquer la charte à ce portail
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 8c. MARKETPLACE STUDIO (VERTICALES ACTIVES SUR CE TERRITOIRE) */}
+            {studioTab === 'marketplace_studio' && (
+              <div className="v16-modules-grid">
+                {['NENYO Trade', 'NENYO Agro', 'NENYO Industry', 'NENYO Services', 'NENYO Logistics', 'NENYO Property', 'NENYO Talent', 'NENYO Tourism', 'NENYO Business', 'NENYO Academy', 'NENYO Rent', 'NENYO Events'].map((mkt) => (
+                  <label key={mkt} className="v16-toggle-card">
+                    <span>{mkt}</span>
+                    <input
+                      type="checkbox"
+                      checked={enabledMarkets.includes(mkt)}
+                      onChange={(e) => {
+                        setEnabledMarkets((prev) =>
+                          e.target.checked ? [...prev, mkt] : prev.filter((x) => x !== mkt)
+                        );
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+
             {/* 9. INTEGRATION HUB */}
             {studioTab === 'integrations' && (
               <div className="v16-modules-grid">
@@ -1384,7 +1448,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                       </div>
                     </div>
                     <span className="v12-tag-purple">
-                      {act.contentState === 'modele' ? 'Modèle' : 'Vérifié'}
+                      {act.contentState === 'modele' ? 'Modèle' : act.contentState === 'brouillon' ? 'Brouillon' : act.contentState === 'demo' ? 'Démo' : 'Vérifié'}
                     </span>
                   </div>
                 ))}
@@ -1398,6 +1462,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             <div className="v16-sec-head">
               <h2><Radio size={17} /> Médias, WebTV / WebRadio & Actualités</h2>
             </div>
+            <DanyiConnectMediaHub territoryId={unit.id} territoryName={unit.name} />
             <div className="v12-cards-grid">
               {showcase.news.map((item) => (
                 <article key={item.id} className="v12-content-card">

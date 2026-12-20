@@ -36,7 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppLang } from '../../services/i18n';
-import { persistToSupabaseTable } from '../../services/supabaseClient';
+import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 
 export type MarketplaceId =
   | 'agri'
@@ -804,6 +804,12 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
     targetPrice: '',
     incoterm: 'Livraison locale / Ex-Works',
     note: '',
+    cvUrl: '',
+    checkIn: '',
+    checkOut: '',
+    guests: '2',
+    rccm: '',
+    executionDelay: '',
   });
   const [toast, setToast] = useState<string | null>(null);
 
@@ -822,6 +828,28 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
     description: '',
     imageUrl: '/images/danyi-marche.jpg',
   });
+
+  useEffect(() => {
+    void fetchFromSupabaseTable<Record<string, unknown>>('marketplace_requests', '?order=created_at.desc&limit=30').then((rows) => {
+      if (!rows || rows.length === 0) return;
+      const mapped: MarketOrderRecord[] = rows.map((r, idx) => ({
+        id: String(r.id ?? `sb-req-${idx}`),
+        marketId: (r.market_id as MarketplaceId) || 'products',
+        itemId: String(r.item_id || ''),
+        itemTitle: String(r.item_title || ''),
+        supplier: String(r.supplier || ''),
+        buyerName: String(r.buyer_name || ''),
+        buyerContact: String(r.buyer_contact || ''),
+        quantity: String(r.quantity || ''),
+        targetPrice: String(r.target_price || ''),
+        incoterm: String((r.payload as Record<string, unknown>)?.incoterm || 'Standard'),
+        note: String((r.payload as Record<string, unknown>)?.note || ''),
+        status: 'Envoyée au fournisseur',
+        createdAt: String(r.created_at || new Date().toISOString()).slice(0, 10),
+      }));
+      setOrders(mapped);
+    });
+  }, []);
 
   useEffect(() => {
     setActiveMarketId(initialMarketId);
@@ -930,7 +958,8 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
       buyer_contact: record.buyerContact,
       quantity: record.quantity,
       target_price: record.targetPrice,
-      note: record.note,
+      workflow_type: rfqItem.marketId === 'careers' ? 'ats_application' : rfqItem.marketId === 'tourism' ? 'tourism_booking' : rfqItem.marketId === 'opportunities' ? 'b2g_tender' : 'rfq',
+      payload: { incoterm: record.incoterm, note: record.note, cvUrl: rfqForm.cvUrl, checkIn: rfqForm.checkIn, checkOut: rfqForm.checkOut, guests: rfqForm.guests, rccm: rfqForm.rccm, executionDelay: rfqForm.executionDelay },
     });
     setRfqItem(null);
     setRfqForm({
@@ -940,6 +969,12 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
       targetPrice: '',
       incoterm: 'Livraison locale / Ex-Works',
       note: '',
+      cvUrl: '',
+      checkIn: '',
+      checkOut: '',
+      guests: '2',
+      rccm: '',
+      executionDelay: '',
     });
     showToast('Demande de devis (RFQ) transmise au fournisseur et enregistrée dans votre Espace Acheteur.');
   };
@@ -1666,7 +1701,9 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
           <div className="v14-modal-sheet compact" onClick={(e) => e.stopPropagation()}>
             <div className="v14-modal-head">
               <div>
-                <span className="v14-modal-kicker">DEMANDE DE DEVIS & NÉGOCIATION (RFQ)</span>
+                <span className="v14-modal-kicker">
+                  {rfqItem.marketId === 'careers' ? 'CANDIDATURE ATS · NENYO TALENT' : rfqItem.marketId === 'tourism' ? 'RÉSERVATION SÉJOUR & DATES · NENYO TOURISM' : rfqItem.marketId === 'opportunities' ? 'SOUMISSION APPEL D\'OFFRES B2G · NENYO BUSINESS' : 'DEMANDE DE DEVIS & NÉGOCIATION (RFQ)'}
+                </span>
                 <h2>{rfqItem.title}</h2>
                 <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#6B6580' }}>
                   Fournisseur : <strong>{rfqItem.supplier}</strong> · {rfqItem.priceLabel}
@@ -1718,6 +1755,41 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
                   />
                 </label>
               </div>
+              {rfqItem.marketId === 'careers' && (
+                <label>
+                  <span>Lien CV / LinkedIn / Portfolio *</span>
+                  <input
+                    type="text"
+                    placeholder="https://... (CV PDF ou profil professionnel)"
+                    value={rfqForm.cvUrl}
+                    onChange={(e) => setRfqForm({ ...rfqForm, cvUrl: e.target.value })}
+                  />
+                </label>
+              )}
+              {rfqItem.marketId === 'tourism' && (
+                <div className="v14-rfq-row">
+                  <label>
+                    <span>Date d’arrivée</span>
+                    <input type="date" value={rfqForm.checkIn} onChange={(e) => setRfqForm({ ...rfqForm, checkIn: e.target.value })} />
+                  </label>
+                  <label>
+                    <span>Date de départ</span>
+                    <input type="date" value={rfqForm.checkOut} onChange={(e) => setRfqForm({ ...rfqForm, checkOut: e.target.value })} />
+                  </label>
+                </div>
+              )}
+              {rfqItem.marketId === 'opportunities' && (
+                <div className="v14-rfq-row">
+                  <label>
+                    <span>NIF / RCCM de l’entreprise</span>
+                    <input type="text" placeholder="Ex : TG-LFW-01-..." value={rfqForm.rccm} onChange={(e) => setRfqForm({ ...rfqForm, rccm: e.target.value })} />
+                  </label>
+                  <label>
+                    <span>Délai d’exécution proposé</span>
+                    <input type="text" placeholder="Ex : 45 jours ouvrés" value={rfqForm.executionDelay} onChange={(e) => setRfqForm({ ...rfqForm, executionDelay: e.target.value })} />
+                  </label>
+                </div>
+              )}
               <label>
                 <span>Mode de livraison / Incoterm</span>
                 <select

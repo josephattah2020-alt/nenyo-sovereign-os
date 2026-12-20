@@ -584,3 +584,23 @@ export async function persistToSupabaseTable(
     return { ok: false };
   }
 }
+
+export async function fetchFromSupabaseTable<T = Record<string, unknown>>(
+  table: string,
+  filterQuery = ''
+): Promise<T[] | null> {
+  const cfg = getCloudRuntime();
+  const headers = buildRestHeaders(false);
+  if (!cfg.configured || !headers) return null;
+  try {
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/${table}${filterQuery}`, {
+      method: 'GET',
+      headers,
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Array.isArray(data) ? (data as T[]) : null;
+  } catch {
+    return null;
+  }
+}
