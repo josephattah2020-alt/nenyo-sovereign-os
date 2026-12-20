@@ -396,6 +396,13 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
             </span>
           </div>
 
+          <div className="v16-proj-counters">
+            <div><strong>{dossiers.length}</strong><span>Projets publiés</span></div>
+            <div><strong>{dossiers.filter((x) => x.currentStage === 8).length}</strong><span>Achevés</span></div>
+            <div><strong>{dossiers.filter((x) => x.currentStage === 7).length}</strong><span>En cours</span></div>
+            <div><strong>{dossiers.filter((x) => x.currentStage < 7).length}</strong><span>À financer</span></div>
+          </div>
+
           <div className="v14-cat-pills">
             {['Tous', 'Éducation', 'Eau & Assainissement', 'Agro-industrie', 'Santé', 'Énergie Solaire', 'Infrastructures'].map((sec) => (
               <button
@@ -465,18 +472,26 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
                   </div>
 
                   {/* TRANSPARENCE FINANCIÈRE & FINANCEMENT PAR TRANCHES */}
-                  <div className="v15-finance-grid">
+                  <div className="v16-five-states">
                     <div className="v15-fin-box">
-                      <span>Budget cible vérifié</span>
+                      <span>Objectif budgétaire</span>
                       <strong>{d.budgetTargetFcfa.toLocaleString('fr-FR')} FCFA</strong>
                     </div>
                     <div className="v15-fin-box">
-                      <span>Mobilisé vérifié (Escrow)</span>
+                      <span>1. Fonds promis ({dossierPledges.length})</span>
+                      <strong>{dossierPledges.length > 0 ? `${dossierPledges.length} engagement(s)` : '0 FCFA'}</strong>
+                    </div>
+                    <div className="v15-fin-box">
+                      <span>2. Reçus confirmés (Escrow)</span>
                       <strong style={{ color: '#00966E' }}>{d.verifiedMobilizedFcfa.toLocaleString('fr-FR')} FCFA</strong>
                     </div>
                     <div className="v15-fin-box">
-                      <span>Intentions enregistrées</span>
-                      <strong>{dossierPledges.length} contribution{dossierPledges.length > 1 ? 's' : ''}</strong>
+                      <span>3. Solde disponible</span>
+                      <strong>{d.verifiedMobilizedFcfa.toLocaleString('fr-FR')} FCFA</strong>
+                    </div>
+                    <div className="v15-fin-box">
+                      <span>4. Engagés / 5. Payés</span>
+                      <strong>0 FCFA / 0 FCFA</strong>
                     </div>
                   </div>
 

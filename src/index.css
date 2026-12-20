@@ -6582,3 +6582,170 @@ button.v6-subcard:hover {
   line-height: 1.4;
   color: #3A3552;
 }
+
+/* ========================================================================== */
+/* NENYO V16.0 — 11 RUBRIQUES, ECOSYSTEM STUDIO & 5 ÉTATS FINANCIERS          */
+/* ========================================================================== */
+.v16-state-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(0, 150, 110, 0.28);
+  border: 1px solid rgba(0, 150, 110, 0.65);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #E6FFF7;
+}
+
+.v16-device-switcher {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.v16-device-switcher button {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  width: 30px;
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.v16-device-switcher button.active {
+  background: #FF6B35;
+  color: #FFFFFF;
+}
+
+.v16-section-block {
+  background: #FFFFFF;
+  border: 1px solid #E9E6F2;
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v16-sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v16-sec-head h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #0D0D2B;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.v16-integrity-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F4F1FA;
+  color: #5B2D8E;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.v16-proj-counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+}
+
+.v16-proj-counters > div {
+  background: #FAF9FD;
+  border: 1px solid #E9E6F2;
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.v16-proj-counters strong {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0D0D2B;
+}
+
+.v16-proj-counters span {
+  font-size: 0.72rem;
+  color: #6B6580;
+  font-weight: 600;
+}
+
+.v16-five-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+}
+
+.v16-agg-box {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #F1EEF8;
+}
+
+.v16-act-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #FAF9FD;
+  border: 1px solid #E9E6F2;
+  font-size: 0.84rem;
+  color: #0D0D2B;
+}
+
+.v16-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.v16-toggle-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #FAF9FD;
+  border: 1px solid #E9E6F2;
+  font-size: 0.82rem;
+  color: #0D0D2B;
+  cursor: pointer;
+}
+
+.v16-toggle-card strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.v16-toggle-card span {
+  display: block;
+  font-size: 0.76rem;
+  color: #524D6B;
+}
+
+.v16-toggle-card input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #5B2D8E;
+  flex-shrink: 0;
+}

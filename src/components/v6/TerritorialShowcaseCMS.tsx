@@ -1,26 +1,43 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
+  BarChart3,
   Building2,
   Calendar,
   Check,
   CheckCircle2,
   Compass,
   Copy,
+  Database,
   Edit3,
   Eye,
+  FileCheck2,
   FileText,
+  Globe2,
+  HeartHandshake,
+  History,
   Image as ImageIcon,
   Layers,
+  Lock,
   MapPin,
   Megaphone,
+  Monitor,
+  Plug,
   Plus,
+  Radio,
   RotateCcw,
   Save,
+  Settings,
   ShieldCheck,
+  Smartphone,
   Sparkles,
+  Store,
+  Tablet,
   Trash2,
   Users,
+  Workflow,
   X,
+  Zap,
 } from 'lucide-react';
 import { AdministrativeUnit } from '../../types/nenyo';
 import {
@@ -35,6 +52,32 @@ import {
 } from '../../data/territorialShowcaseEngine';
 import { persistToSupabaseTable } from '../../services/supabaseClient';
 
+export type ContentIntegrityState = 'modele' | 'verifie' | 'demo';
+
+export interface AdministrativeActRecord {
+  id: string;
+  reference: string;
+  title: string;
+  date: string;
+  stage: 'Rédaction' | 'Contrôle' | 'Validé par autorité' | 'Publié & Archivé';
+  contentState: ContentIntegrityState;
+}
+
+export interface PortalVersionSnapshot {
+  versionId: string;
+  savedAt: string;
+  note: string;
+  data: TerritorialShowcaseData;
+}
+
+interface ExtendedShowcaseConfig {
+  productionMode: boolean;
+  enabledSections: Record<string, boolean>;
+  acts: AdministrativeActRecord[];
+  automationRules: Array<{ id: string; label: string; enabled: boolean }>;
+  delegatedRoles: Array<{ role: string; scope: string; permission: string }>;
+}
+
 interface TerritorialShowcaseCMSProps {
   unit: AdministrativeUnit;
   childrenCount: number;
@@ -43,24 +86,122 @@ interface TerritorialShowcaseCMSProps {
   onOpenEconomy?: () => void;
 }
 
-type PublicSectionTab = 'all' | 'news' | 'observatory' | 'services' | 'actors' | 'agenda' | 'subdivisions';
-type AdminSectionTab = 'identity' | 'kpis' | 'news' | 'services' | 'actors' | 'agenda';
+type PublicPortalSection =
+  | 'all'
+  | 'decouvrir'
+  | 'vivre'
+  | 'economie'
+  | 'investir'
+  | 'projets'
+  | 'gouvernance'
+  | 'statistiques'
+  | 'diaspora'
+  | 'medias'
+  | 'tourisme'
+  | 'services';
 
-const STORAGE_PREFIX = 'nenyo_v12_cms_';
+type StudioToolTab =
+  | 'page_builder'
+  | 'content_studio'
+  | 'data_studio'
+  | 'workflow_studio'
+  | 'module_manager'
+  | 'templates'
+  | 'automation'
+  | 'access'
+  | 'integrations'
+  | 'versions';
+
+const STORAGE_PREFIX = 'nenyo_v16_cms_';
+const CONFIG_PREFIX = 'nenyo_v16_cfg_';
+const VERSIONS_PREFIX = 'nenyo_v16_ver_';
+
+const ELEVEN_SECTIONS: Array<{ id: Exclude<PublicPortalSection, 'all'>; label: string }> = [
+  { id: 'decouvrir', label: '1. Découvrir' },
+  { id: 'vivre', label: '2. Vivre' },
+  { id: 'economie', label: '3. Économie' },
+  { id: 'investir', label: '4. Investir' },
+  { id: 'projets', label: '5. Projets' },
+  { id: 'gouvernance', label: '6. Gouvernance' },
+  { id: 'statistiques', label: '7. Statistiques' },
+  { id: 'diaspora', label: '8. Diaspora' },
+  { id: 'medias', label: '9. Médias' },
+  { id: 'tourisme', label: '10. Tourisme' },
+  { id: 'services', label: '11. Services' },
+];
+
+function buildDefaultConfig(unit: AdministrativeUnit): ExtendedShowcaseConfig {
+  const enabledSections: Record<string, boolean> = {};
+  ELEVEN_SECTIONS.forEach((s) => {
+    enabledSections[s.id] = true;
+  });
+  return {
+    productionMode: true,
+    enabledSections,
+    acts: [
+      {
+        id: `act-${unit.id}-1`,
+        reference: `MOD-${unit.countryIso2 || 'TG'}-001`,
+        title: `Modèle de délibération / compte rendu de consultation publique — ${unit.name}`,
+        date: 'Modèle NENYO',
+        stage: 'Rédaction',
+        contentState: 'modele',
+      },
+      {
+        id: `act-${unit.id}-2`,
+        reference: `MOD-${unit.countryIso2 || 'TG'}-002`,
+        title: `Modèle de feuille de route des projets prioritaires — ${unit.name}`,
+        date: 'Modèle NENYO',
+        stage: 'Contrôle',
+        contentState: 'modele',
+      },
+    ],
+    automationRules: [
+      { id: 'auto-1', label: 'Notifier les responsables lors d’un nouveau besoin citoyen soumis', enabled: true },
+      { id: 'auto-2', label: 'Alerter la diaspora inscrite dès qu’un projet passe en étape 5 (Publication)', enabled: true },
+      { id: 'auto-3', label: 'Archiver automatiquement les actes validés avec horodatage', enabled: true },
+      { id: 'auto-4', label: 'Masquer tout contenu marqué « Démonstration » en mode Production publique', enabled: true },
+    ],
+    delegatedRoles: [
+      { role: 'Administrateur Territorial', scope: unit.name, permission: 'Édition complète, modules & publication' },
+      { role: 'Autorité / Validateur', scope: unit.name, permission: 'Validation des actes & projets (étape 4)' },
+      { role: 'Éditeur Média & Données', scope: unit.name, permission: 'Articles, WebTV/Radio & indicateurs sourcés' },
+      { role: 'Correspondant Diaspora', scope: unit.name, permission: 'Animation communauté & parrainages' },
+    ],
+  };
+}
 
 function loadShowcaseForUnit(unit: AdministrativeUnit, childrenCount: number): TerritorialShowcaseData {
   try {
     const raw = localStorage.getItem(`${STORAGE_PREFIX}${unit.id}`);
     if (raw) {
       const parsed = JSON.parse(raw) as TerritorialShowcaseData;
-      if (parsed && parsed.unitId === unit.id) {
-        return parsed;
-      }
+      if (parsed && parsed.unitId === unit.id) return parsed;
     }
   } catch {
-    // fallback to preconfigured default
+    // fallback
   }
   return buildDefaultShowcase(unit, childrenCount);
+}
+
+function loadConfigForUnit(unit: AdministrativeUnit): ExtendedShowcaseConfig {
+  try {
+    const raw = localStorage.getItem(`${CONFIG_PREFIX}${unit.id}`);
+    if (raw) return JSON.parse(raw) as ExtendedShowcaseConfig;
+  } catch {
+    // fallback
+  }
+  return buildDefaultConfig(unit);
+}
+
+function loadVersionsForUnit(unitId: string): PortalVersionSnapshot[] {
+  try {
+    const raw = localStorage.getItem(`${VERSIONS_PREFIX}${unitId}`);
+    if (raw) return JSON.parse(raw) as PortalVersionSnapshot[];
+  } catch {
+    // fallback
+  }
+  return [];
 }
 
 export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
@@ -73,29 +214,37 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
   const [showcase, setShowcase] = useState<TerritorialShowcaseData>(() =>
     loadShowcaseForUnit(unit, childrenCount)
   );
-  const [publicTab, setPublicTab] = useState<PublicSectionTab>('all');
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [adminTab, setAdminTab] = useState<AdminSectionTab>('identity');
+  const [config, setConfig] = useState<ExtendedShowcaseConfig>(() => loadConfigForUnit(unit));
+  const [versions, setVersions] = useState<PortalVersionSnapshot[]>(() => loadVersionsForUnit(unit.id));
+
+  const [activeSection, setActiveSection] = useState<PublicPortalSection>('all');
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [studioTab, setStudioTab] = useState<StudioToolTab>('page_builder');
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
 
-  // Form drafts for adding new items in Admin CMS
+  // Draft forms
   const [newKpi, setNewKpi] = useState({ label: '', value: '', note: '' });
-  const [newNews, setNewNews] = useState({ category: 'Communiqué', title: '', date: 'Aujourd’hui', summary: '' });
+  const [newNews, setNewNews] = useState({ category: 'Enquête / Dossier', title: '', date: 'Décembre 2026', summary: '' });
   const [newService, setNewService] = useState({ title: '', schedule: 'Lun–Ven · 08h–16h', channel: 'Guichet & En ligne', description: '' });
-  const [newActor, setNewActor] = useState({ type: 'Acteur local', name: '', specialty: '', verified: true });
+  const [newActor, setNewActor] = useState({ type: 'Coopérative', name: '', specialty: '', verified: true });
   const [newEvent, setNewEvent] = useState<{ date: string; title: string; location: string; kind: 'Événement' | 'Projet prioritaire' }>({
-    date: 'Ce mois-ci',
+    date: 'T1 2027',
     title: '',
     location: unit.name,
-    kind: 'Événement',
+    kind: 'Projet prioritaire',
   });
+  const [newAct, setNewAct] = useState({ reference: '', title: '', stage: 'Rédaction' as AdministrativeActRecord['stage'] });
 
   useEffect(() => {
     setShowcase(loadShowcaseForUnit(unit, childrenCount));
-    setPublicTab('all');
-    setAdminOpen(false);
+    setConfig(loadConfigForUnit(unit));
+    setVersions(loadVersionsForUnit(unit.id));
+    setActiveSection('all');
+    setStudioOpen(false);
+    setPreviewDevice('desktop');
     setConfirmClearAll(false);
     setSaveNotice(null);
     setNewEvent((prev) => ({ ...prev, location: unit.name }));
@@ -106,7 +255,12 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
       ? `${window.location.origin}/site/${unit.slug}`
       : `/site/${unit.slug}`;
 
-  const persistShowcase = (nextData: TerritorialShowcaseData, toastText?: string) => {
+  const notify = (msg: string) => {
+    setSaveNotice(msg);
+    setTimeout(() => setSaveNotice(null), 3000);
+  };
+
+  const persistShowcase = (nextData: TerritorialShowcaseData, toastText?: string, snapshotNote?: string) => {
     const stamped: TerritorialShowcaseData = {
       ...nextData,
       customized: true,
@@ -115,8 +269,19 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
     setShowcase(stamped);
     try {
       localStorage.setItem(`${STORAGE_PREFIX}${unit.id}`, JSON.stringify(stamped));
+      if (snapshotNote) {
+        const snap: PortalVersionSnapshot = {
+          versionId: `v-${Date.now()}`,
+          savedAt: new Date().toLocaleString('fr-FR'),
+          note: snapshotNote,
+          data: stamped,
+        };
+        const nextVersions = [snap, ...versions].slice(0, 12);
+        setVersions(nextVersions);
+        localStorage.setItem(`${VERSIONS_PREFIX}${unit.id}`, JSON.stringify(nextVersions));
+      }
     } catch {
-      // ignore quota error
+      // ignore
     }
     void persistToSupabaseTable('territorial_workspaces', {
       unit_id: unit.id,
@@ -125,10 +290,17 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
       showcase_payload: stamped,
       updated_at: stamped.updatedAt,
     });
-    if (toastText) {
-      setSaveNotice(toastText);
-      setTimeout(() => setSaveNotice(null), 2800);
+    if (toastText) notify(toastText);
+  };
+
+  const persistConfig = (nextCfg: ExtendedShowcaseConfig, toastText?: string) => {
+    setConfig(nextCfg);
+    try {
+      localStorage.setItem(`${CONFIG_PREFIX}${unit.id}`, JSON.stringify(nextCfg));
+    } catch {
+      // ignore
     }
+    if (toastText) notify(toastText);
   };
 
   const handleCopyUrl = () => {
@@ -148,8 +320,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
     const fresh = buildDefaultShowcase(unit, childrenCount);
     setShowcase(fresh);
     setConfirmClearAll(false);
-    setSaveNotice('Modèle premium restauré avec succès.');
-    setTimeout(() => setSaveNotice(null), 2800);
+    notify('Modèle préconfiguré restauré depuis l’héritage central NENYO.');
   };
 
   const handleClearAllContent = () => {
@@ -170,11 +341,35 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
       customized: true,
       updatedAt: new Date().toISOString(),
     };
-    persistShowcase(emptyShowcase, 'Tout le contenu de la vitrine a été vidé. Vous pouvez repartir de zéro.');
+    persistShowcase(emptyShowcase, 'Tout le contenu du portail a été vidé.', 'Réinitialisation page blanche');
     setConfirmClearAll(false);
   };
 
-  // --- CRUD Helpers ---
+  const handleDownloadOpenData = () => {
+    const payload = {
+      platform: 'NENYO African Territorial Operating System',
+      territory: { id: unit.id, name: unit.name, level: unit.levelLabel, slug: `/site/${unit.slug}` },
+      inheritance: 'Central NENYO → Territoire Parent → Surcharge Locale',
+      contentIntegrity: 'Modèle / Vérifié / Démo (masqué en production)',
+      childrenCount,
+      kpis: showcase.kpis,
+      news: showcase.news,
+      services: showcase.services,
+      actors: showcase.actors,
+      agendaAndProjects: showcase.agendaAndProjects,
+      administrativeActs: config.acts,
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nenyo-opendata-${unit.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // --- CRUD Handlers ---
   const handleAddKpi = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newKpi.label.trim() || !newKpi.value.trim()) return;
@@ -182,24 +377,10 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
       id: `kpi-${Date.now()}`,
       label: newKpi.label.trim(),
       value: newKpi.value.trim(),
-      note: newKpi.note.trim() || 'Indicateur territorial',
+      note: newKpi.note.trim() || 'Donnée vérifiée / source locale',
     };
-    persistShowcase({ ...showcase, kpis: [...showcase.kpis, item] }, 'Indicateur ajouté.');
+    persistShowcase({ ...showcase, kpis: [...showcase.kpis, item] }, 'Indicateur ajouté.', `Ajout KPI : ${item.label}`);
     setNewKpi({ label: '', value: '', note: '' });
-  };
-
-  const handleUpdateKpi = (id: string, patch: Partial<ShowcaseKpi>) => {
-    persistShowcase({
-      ...showcase,
-      kpis: showcase.kpis.map((k) => (k.id === id ? { ...k, ...patch } : k)),
-    });
-  };
-
-  const handleDeleteKpi = (id: string) => {
-    persistShowcase(
-      { ...showcase, kpis: showcase.kpis.filter((k) => k.id !== id) },
-      'Indicateur supprimé.'
-    );
   };
 
   const handleAddNews = (e: React.FormEvent) => {
@@ -207,27 +388,13 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
     if (!newNews.title.trim()) return;
     const item: ShowcaseNewsItem = {
       id: `news-${Date.now()}`,
-      category: newNews.category.trim() || 'Actualité',
+      category: newNews.category.trim() || 'Dossier',
       title: newNews.title.trim(),
       date: newNews.date.trim() || 'Aujourd’hui',
-      summary: newNews.summary.trim() || 'Publication officielle de la vitrine territoriale.',
+      summary: newNews.summary.trim() || 'Publication éditoriale du portail territorial.',
     };
-    persistShowcase({ ...showcase, news: [item, ...showcase.news] }, 'Actualité publiée.');
-    setNewNews({ category: 'Communiqué', title: '', date: 'Aujourd’hui', summary: '' });
-  };
-
-  const handleUpdateNews = (id: string, patch: Partial<ShowcaseNewsItem>) => {
-    persistShowcase({
-      ...showcase,
-      news: showcase.news.map((n) => (n.id === id ? { ...n, ...patch } : n)),
-    });
-  };
-
-  const handleDeleteNews = (id: string) => {
-    persistShowcase(
-      { ...showcase, news: showcase.news.filter((n) => n.id !== id) },
-      'Actualité supprimée.'
-    );
+    persistShowcase({ ...showcase, news: [item, ...showcase.news] }, 'Article publié.', `Publication : ${item.title}`);
+    setNewNews({ category: 'Enquête / Dossier', title: '', date: 'Décembre 2026', summary: '' });
   };
 
   const handleAddService = (e: React.FormEvent) => {
@@ -237,25 +404,11 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
       id: `srv-${Date.now()}`,
       title: newService.title.trim(),
       schedule: newService.schedule.trim() || 'Sur rendez-vous',
-      channel: newService.channel.trim() || 'Guichet local',
-      description: newService.description.trim() || 'Service public ou d’orientation du territoire.',
+      channel: newService.channel.trim() || 'Guichet & En ligne',
+      description: newService.description.trim() || 'Démarche ou service numérique territorial.',
     };
-    persistShowcase({ ...showcase, services: [...showcase.services, item] }, 'Service ajouté.');
+    persistShowcase({ ...showcase, services: [...showcase.services, item] }, 'Service ajouté.', `Ajout service : ${item.title}`);
     setNewService({ title: '', schedule: 'Lun–Ven · 08h–16h', channel: 'Guichet & En ligne', description: '' });
-  };
-
-  const handleUpdateService = (id: string, patch: Partial<ShowcaseServiceItem>) => {
-    persistShowcase({
-      ...showcase,
-      services: showcase.services.map((s) => (s.id === id ? { ...s, ...patch } : s)),
-    });
-  };
-
-  const handleDeleteService = (id: string) => {
-    persistShowcase(
-      { ...showcase, services: showcase.services.filter((s) => s.id !== id) },
-      'Service supprimé.'
-    );
   };
 
   const handleAddActor = (e: React.FormEvent) => {
@@ -268,22 +421,8 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
       specialty: newActor.specialty.trim() || 'Activité locale vérifiée',
       verified: newActor.verified,
     };
-    persistShowcase({ ...showcase, actors: [...showcase.actors, item] }, 'Acteur ajouté.');
-    setNewActor({ type: 'Acteur local', name: '', specialty: '', verified: true });
-  };
-
-  const handleUpdateActor = (id: string, patch: Partial<ShowcaseActorItem>) => {
-    persistShowcase({
-      ...showcase,
-      actors: showcase.actors.map((a) => (a.id === id ? { ...a, ...patch } : a)),
-    });
-  };
-
-  const handleDeleteActor = (id: string) => {
-    persistShowcase(
-      { ...showcase, actors: showcase.actors.filter((a) => a.id !== id) },
-      'Acteur supprimé.'
-    );
+    persistShowcase({ ...showcase, actors: [...showcase.actors, item] }, 'Acteur ajouté.', `Ajout acteur : ${item.name}`);
+    setNewActor({ type: 'Coopérative', name: '', specialty: '', verified: true });
   };
 
   const handleAddEvent = (e: React.FormEvent) => {
@@ -298,50 +437,57 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
     };
     persistShowcase(
       { ...showcase, agendaAndProjects: [...showcase.agendaAndProjects, item] },
-      'Élément ajouté à l’agenda.'
+      'Ajouté à l’agenda & projets.',
+      `Ajout agenda : ${item.title}`
     );
-    setNewEvent({ date: 'Ce mois-ci', title: '', location: unit.name, kind: 'Événement' });
+    setNewEvent({ date: 'T1 2027', title: '', location: unit.name, kind: 'Projet prioritaire' });
   };
 
-  const handleUpdateEvent = (id: string, patch: Partial<ShowcaseEventItem>) => {
-    persistShowcase({
-      ...showcase,
-      agendaAndProjects: showcase.agendaAndProjects.map((ev) => (ev.id === id ? { ...ev, ...patch } : ev)),
-    });
-  };
-
-  const handleDeleteEvent = (id: string) => {
-    persistShowcase(
-      { ...showcase, agendaAndProjects: showcase.agendaAndProjects.filter((ev) => ev.id !== id) },
-      'Élément supprimé de l’agenda.'
-    );
-  };
-
-
-  const handleDownloadOpenData = () => {
-    const payload = {
-      platform: 'NENYO Sovereign Territorial OS',
-      territory: { id: unit.id, name: unit.name, level: unit.levelLabel, slug: `/site/${unit.slug}` },
-      disclaimer: 'Les indicateurs non issus d’un recensement officiel sont des estimations de travail administrables.',
-      kpis: showcase.kpis,
-      news: showcase.news,
-      services: showcase.services,
-      actors: showcase.actors,
-      agendaAndProjects: showcase.agendaAndProjects,
-      exportedAt: new Date().toISOString(),
+  const handleAddAct = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newAct.title.trim()) return;
+    const rec: AdministrativeActRecord = {
+      id: `act-${Date.now()}`,
+      reference: newAct.reference.trim() || `ACT-${Date.now().toString().slice(-4)}`,
+      title: newAct.title.trim(),
+      date: new Date().toLocaleDateString('fr-FR'),
+      stage: newAct.stage,
+      contentState: 'verifie',
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `nenyo-opendata-${unit.id}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    persistConfig({ ...config, acts: [rec, ...config.acts] }, 'Acte enregistré dans le circuit de gouvernance.');
+    setNewAct({ reference: '', title: '', stage: 'Rédaction' });
   };
+
+  const handleAdvanceActStage = (id: string) => {
+    const order: AdministrativeActRecord['stage'][] = [
+      'Rédaction',
+      'Contrôle',
+      'Validé par autorité',
+      'Publié & Archivé',
+    ];
+    const nextActs = config.acts.map((a) => {
+      if (a.id !== id) return a;
+      const idx = order.indexOf(a.stage);
+      const nextStage = order[Math.min(idx + 1, order.length - 1)];
+      return { ...a, stage: nextStage };
+    });
+    persistConfig({ ...config, acts: nextActs }, 'Étape du circuit d’acte avancée.');
+  };
+
+  const visibleSections = useMemo(
+    () => ELEVEN_SECTIONS.filter((s) => config.enabledSections[s.id] !== false),
+    [config.enabledSections]
+  );
+
+  const isVisible = (secId: Exclude<PublicPortalSection, 'all'>) =>
+    config.enabledSections[secId] !== false && (activeSection === 'all' || activeSection === secId);
+
+  const previewMaxWidth =
+    previewDevice === 'mobile' ? 390 : previewDevice === 'tablet' ? 768 : undefined;
 
   return (
-    <section className="v12-showcase-root" aria-label={`Vitrine officielle ${unit.name}`}>
-      {/* HERO PREMIUM DE LA VITRINE TERRITORIALE */}
+    <section className="v12-showcase-root" aria-label={`Portail territorial ${unit.name}`}>
+      {/* HERO COMPACT AU-DESSUS DE LA LIGNE DE FLOTTAISON */}
       <div className="v12-hero-card">
         <img
           src={showcase.coverImage || '/images/danyi-hero-plateau.jpg'}
@@ -352,30 +498,27 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
 
         <div className="v12-hero-content">
           <div className="v12-hero-top-row">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
               <span className="v12-level-pill">
                 <Compass size={13} /> {showcase.levelLabel}
               </span>
-
-              {showcase.customized && (
-                <span className="v12-custom-pill">
-                  <Sparkles size={12} /> Personnalisée
-                </span>
-              )}
+              <span className="v16-state-pill">
+                {config.productionMode ? 'Production · Démo masquée' : 'Prévisualisation Démo'}
+              </span>
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               <button type="button" className="v12-hero-ghost-btn" onClick={handleCopyUrl}>
                 {copiedUrl ? <Check size={14} /> : <Copy size={14} />}
-                {copiedUrl ? 'Lien copié' : `/site/${unit.slug}`}
+                {copiedUrl ? 'Copié' : `/site/${unit.slug}`}
               </button>
               <button
                 type="button"
                 className="v12-hero-admin-btn"
-                onClick={() => setAdminOpen((v) => !v)}
+                onClick={() => setStudioOpen((v) => !v)}
               >
-                {adminOpen ? <Eye size={14} /> : <Edit3 size={14} />}
-                {adminOpen ? 'Voir la vitrine publique' : 'Administrer cette vitrine'}
+                {studioOpen ? <Eye size={14} /> : <Edit3 size={14} />}
+                {studioOpen ? 'Voir le portail public' : 'Ecosystem Studio (Admin)'}
               </button>
             </div>
           </div>
@@ -390,17 +533,16 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                 </span>
               )}
               <span>
-                <Layers size={13} /> {childrenCount} subdivision{childrenCount > 1 ? 's' : ''} rattachée{childrenCount > 1 ? 's' : ''}
+                <Layers size={13} /> {childrenCount} sous-territoire{childrenCount > 1 ? 's' : ''} agrégé{childrenCount > 1 ? 's' : ''}
               </span>
               <span>
-                <ShieldCheck size={13} /> Contenu 100 % administrable
+                <ShieldCheck size={13} /> {showcase.customized ? 'Contenu personnalisé' : 'Contenu modèle NENYO'}
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* NOTIFICATION DE SAUVEGARDE */}
       {saveNotice && (
         <div className="v12-toast">
           <CheckCircle2 size={16} />
@@ -409,39 +551,57 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
       )}
 
       {/* ===================================================================== */}
-      {/* MODE ADMINISTRATION COMPLET (CMS SOUVERAIN)                           */}
+      {/* NENYO ECOSYSTEM STUDIO (11 OUTILS NO-CODE + PREVIEW + VERSIONS)       */}
       {/* ===================================================================== */}
-      {adminOpen && (
+      {studioOpen && (
         <div className="v12-admin-shell">
           <div className="v12-admin-header">
             <div>
-              <div className="v12-admin-kicker">NENYO CONTROL · STUDIO VITRINE ({showcase.levelLabel.toUpperCase()})</div>
+              <div className="v12-admin-kicker">NENYO ECOSYSTEM STUDIO · HÉRITAGE : CENTRAL → PARENT → LOCAL</div>
               <h2 className="v12-admin-title">Administration complète — {unit.name}</h2>
               <p className="v12-admin-sub">
-                Modifiez, ajoutez ou supprimez librement chaque bloc (textes, visuels, indicateurs, actualités, services, acteurs et agenda). Tout est enregistré instantanément.
+                Personnalisez les 11 rubriques, textes, indicateurs, actes administratifs, modules, automatisations et rôles sans modifier le code.
               </p>
             </div>
 
             <div className="v12-admin-global-actions">
-              <button
-                type="button"
-                className="v12-btn-secondary"
-                onClick={handleRestorePremium}
-              >
-                <RotateCcw size={14} /> Restaurer modèle premium
-              </button>
-              {!confirmClearAll ? (
+              <div className="v16-device-switcher" role="group" aria-label="Prévisualisation écran">
                 <button
                   type="button"
-                  className="v12-btn-danger-outline"
-                  onClick={() => setConfirmClearAll(true)}
+                  className={previewDevice === 'desktop' ? 'active' : ''}
+                  onClick={() => setPreviewDevice('desktop')}
+                  title="Vue Ordinateur"
                 >
+                  <Monitor size={14} />
+                </button>
+                <button
+                  type="button"
+                  className={previewDevice === 'tablet' ? 'active' : ''}
+                  onClick={() => setPreviewDevice('tablet')}
+                  title="Vue Tablette"
+                >
+                  <Tablet size={14} />
+                </button>
+                <button
+                  type="button"
+                  className={previewDevice === 'mobile' ? 'active' : ''}
+                  onClick={() => setPreviewDevice('mobile')}
+                  title="Vue Téléphone"
+                >
+                  <Smartphone size={14} />
+                </button>
+              </div>
+              <button type="button" className="v12-btn-secondary" onClick={handleRestorePremium}>
+                <RotateCcw size={14} /> Restaurer modèle
+              </button>
+              {!confirmClearAll ? (
+                <button type="button" className="v12-btn-danger-outline" onClick={() => setConfirmClearAll(true)}>
                   <Trash2 size={14} /> Tout vider
                 </button>
               ) : (
-                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: 6 }}>
                   <button type="button" className="v12-btn-danger" onClick={handleClearAllContent}>
-                    Confirmer la suppression totale
+                    Confirmer
                   </button>
                   <button type="button" className="v12-btn-secondary" onClick={() => setConfirmClearAll(false)}>
                     <X size={14} />
@@ -451,61 +611,63 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             </div>
           </div>
 
-          {/* ONGLETS DU STUDIO ADMIN */}
           <div className="v12-admin-tabs">
             {(
               [
-                { id: 'identity', label: 'Identité & Hero', count: null },
-                { id: 'kpis', label: 'Indicateurs KPI', count: showcase.kpis.length },
-                { id: 'news', label: 'À la une', count: showcase.news.length },
-                { id: 'services', label: 'Services', count: showcase.services.length },
-                { id: 'actors', label: 'Acteurs & Lieux', count: showcase.actors.length },
-                { id: 'agenda', label: 'Agenda & Projets', count: showcase.agendaAndProjects.length },
-              ] as Array<{ id: AdminSectionTab; label: string; count: number | null }>
-            ).map((tab) => (
+                { id: 'page_builder', label: 'Page & Portal Builder', Icon: Layers },
+                { id: 'content_studio', label: 'Content Studio', Icon: Megaphone },
+                { id: 'data_studio', label: 'Data Studio', Icon: Database },
+                { id: 'workflow_studio', label: 'Workflow Actes', Icon: Workflow },
+                { id: 'module_manager', label: 'Module Manager', Icon: Settings },
+                { id: 'templates', label: 'Template Library', Icon: Sparkles },
+                { id: 'automation', label: 'Automation', Icon: Zap },
+                { id: 'access', label: 'Access Control', Icon: Lock },
+                { id: 'integrations', label: 'Integration Hub', Icon: Plug },
+                { id: 'versions', label: `Versions (${versions.length})`, Icon: History },
+              ] as Array<{ id: StudioToolTab; label: string; Icon: React.ComponentType<{ size?: number | string }> }>
+            ).map(({ id, label, Icon }) => (
               <button
-                key={tab.id}
+                key={id}
                 type="button"
-                className={`v12-admin-tab ${adminTab === tab.id ? 'active' : ''}`}
-                onClick={() => setAdminTab(tab.id)}
+                className={`v12-admin-tab ${studioTab === id ? 'active' : ''}`}
+                onClick={() => setStudioTab(id)}
               >
-                {tab.label}
-                {tab.count !== null && <span className="v12-tab-count">{tab.count}</span>}
+                <Icon size={13} /> {label}
               </button>
             ))}
           </div>
 
           <div className="v12-admin-body">
-            {/* 1. IDENTITÉ & HERO */}
-            {adminTab === 'identity' && (
+            {/* 1. PAGE & PORTAL BUILDER */}
+            {studioTab === 'page_builder' && (
               <div className="v12-admin-grid">
                 <label className="v12-field">
-                  <span>Titre principal de la vitrine</span>
+                  <span>Titre principal du portail</span>
                   <input
                     type="text"
                     value={showcase.heroTitle}
                     onChange={(e) => persistShowcase({ ...showcase, heroTitle: e.target.value })}
                   />
                 </label>
-
                 <label className="v12-field">
-                  <span>Slogan / Accroche</span>
+                  <span>Slogan / Positionnement</span>
                   <input
                     type="text"
                     value={showcase.slogan}
                     onChange={(e) => persistShowcase({ ...showcase, slogan: e.target.value })}
                   />
                 </label>
-
                 <label className="v12-field v12-field-full">
-                  <span>Photo de couverture (choisir dans la médiathèque ou saisir une URL)</span>
+                  <span>Photo de couverture (Médiathèque ou URL)</span>
                   <div className="v12-gallery-strip">
                     {SHOWCASE_GALLERY_IMAGES.map((img) => (
                       <button
                         key={img.url}
                         type="button"
                         className={`v12-gallery-thumb ${showcase.coverImage === img.url ? 'selected' : ''}`}
-                        onClick={() => persistShowcase({ ...showcase, coverImage: img.url }, 'Visuel de couverture mis à jour.')}
+                        onClick={() =>
+                          persistShowcase({ ...showcase, coverImage: img.url }, 'Visuel mis à jour.', 'Changement photo de couverture')
+                        }
                       >
                         <img src={img.url} alt={img.label} />
                         <span>{img.label}</span>
@@ -516,73 +678,223 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                     <ImageIcon size={16} style={{ alignSelf: 'center', color: '#5B2D8E' }} />
                     <input
                       type="text"
-                      placeholder="https://... ou /images/..."
                       value={showcase.coverImage}
                       onChange={(e) => persistShowcase({ ...showcase, coverImage: e.target.value })}
                     />
                   </div>
                 </label>
-
                 <label className="v12-field">
-                  <span>Titre de l’autorité / représentant</span>
+                  <span>Autorité / Institution représentée</span>
                   <input
                     type="text"
                     value={showcase.authorityTitle}
                     onChange={(e) => persistShowcase({ ...showcase, authorityTitle: e.target.value })}
                   />
                 </label>
-
                 <label className="v12-field v12-field-full">
-                  <span>Mot de l’autorité (éditorial d’accueil)</span>
+                  <span>Éditorial / Mot de l’autorité</span>
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={showcase.authorityMessage}
                     onChange={(e) => persistShowcase({ ...showcase, authorityMessage: e.target.value })}
                   />
                 </label>
-
                 <label className="v12-field v12-field-full">
-                  <span>Présentation générale du territoire</span>
+                  <span>Présentation stratégique (Rubrique Découvrir)</span>
                   <textarea
                     rows={3}
                     value={showcase.editorialOverview}
                     onChange={(e) => persistShowcase({ ...showcase, editorialOverview: e.target.value })}
                   />
                 </label>
-
                 <div className="v12-field-full" style={{ display: 'flex', justifyContent: 'flex-end' }}>
                   <button
                     type="button"
                     className="v12-btn-primary"
-                    onClick={() => persistShowcase(showcase, 'Identité et textes enregistrés.')}
+                    onClick={() => persistShowcase(showcase, 'Version enregistrée & publiée.', 'Sauvegarde manuelle Page Builder')}
                   >
-                    <Save size={14} /> Enregistrer les modifications
+                    <Save size={14} /> Publier & créer un point de version
                   </button>
                 </div>
               </div>
             )}
 
-            {/* 2. INDICATEURS KPI */}
-            {adminTab === 'kpis' && (
+            {/* 2. CONTENT STUDIO (Médias, Services, Acteurs, Agenda) */}
+            {studioTab === 'content_studio' && (
+              <div className="v12-crud-stack">
+                <form className="v12-add-form-vertical" onSubmit={handleAddNews}>
+                  <strong>Publier un dossier / reportage / communiqué</strong>
+                  <div className="v12-add-form-row">
+                    <input
+                      type="text"
+                      placeholder="Catégorie (WebTV, WebRadio, Enquête, Communiqué)"
+                      value={newNews.category}
+                      onChange={(e) => setNewNews({ ...newNews, category: e.target.value })}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Date"
+                      value={newNews.date}
+                      onChange={(e) => setNewNews({ ...newNews, date: e.target.value })}
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Titre de la publication *"
+                    value={newNews.title}
+                    onChange={(e) => setNewNews({ ...newNews, title: e.target.value })}
+                    required
+                  />
+                  <textarea
+                    rows={2}
+                    placeholder="Résumé..."
+                    value={newNews.summary}
+                    onChange={(e) => setNewNews({ ...newNews, summary: e.target.value })}
+                  />
+                  <button type="submit" className="v12-btn-primary">
+                    <Plus size={14} /> Publier dans Médias & Actualités
+                  </button>
+                </form>
+
+                {showcase.news.map((n) => (
+                  <div key={n.id} className="v12-edit-row">
+                    <input
+                      type="text"
+                      value={n.category}
+                      onChange={(e) =>
+                        persistShowcase({
+                          ...showcase,
+                          news: showcase.news.map((x) => (x.id === n.id ? { ...x, category: e.target.value } : x)),
+                        })
+                      }
+                    />
+                    <input
+                      type="text"
+                      value={n.title}
+                      onChange={(e) =>
+                        persistShowcase({
+                          ...showcase,
+                          news: showcase.news.map((x) => (x.id === n.id ? { ...x, title: e.target.value } : x)),
+                        })
+                      }
+                    />
+                    <input
+                      type="text"
+                      value={n.summary}
+                      onChange={(e) =>
+                        persistShowcase({
+                          ...showcase,
+                          news: showcase.news.map((x) => (x.id === n.id ? { ...x, summary: e.target.value } : x)),
+                        })
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="v12-icon-del"
+                      onClick={() =>
+                        persistShowcase({ ...showcase, news: showcase.news.filter((x) => x.id !== n.id) }, 'Publication supprimée.')
+                      }
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+
+                <form className="v12-add-form-vertical" onSubmit={handleAddService}>
+                  <strong>Ajouter un service numérique ou guichet</strong>
+                  <div className="v12-add-form-row">
+                    <input
+                      type="text"
+                      placeholder="Nom du service *"
+                      value={newService.title}
+                      onChange={(e) => setNewService({ ...newService, title: e.target.value })}
+                      required
+                    />
+                    <input
+                      type="text"
+                      placeholder="Horaires"
+                      value={newService.schedule}
+                      onChange={(e) => setNewService({ ...newService, schedule: e.target.value })}
+                    />
+                  </div>
+                  <button type="submit" className="v12-btn-primary">
+                    <Plus size={14} /> Ajouter un service
+                  </button>
+                </form>
+
+                <form className="v12-add-form-vertical" onSubmit={handleAddActor}>
+                  <strong>Ajouter un acteur économique, école, coopérative ou association</strong>
+                  <div className="v12-add-form-row">
+                    <input
+                      type="text"
+                      placeholder="Type (Coopérative, École, Santé, Entreprise)"
+                      value={newActor.type}
+                      onChange={(e) => setNewActor({ ...newActor, type: e.target.value })}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Nom *"
+                      value={newActor.name}
+                      onChange={(e) => setNewActor({ ...newActor, name: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Activité / Spécialité"
+                    value={newActor.specialty}
+                    onChange={(e) => setNewActor({ ...newActor, specialty: e.target.value })}
+                  />
+                  <button type="submit" className="v12-btn-primary">
+                    <Plus size={14} /> Ajouter à l’annuaire
+                  </button>
+                </form>
+
+                <form className="v12-add-form-vertical" onSubmit={handleAddEvent}>
+                  <strong>Ajouter un projet ou événement à l’agenda</strong>
+                  <div className="v12-add-form-row">
+                    <input
+                      type="text"
+                      placeholder="Date / Période"
+                      value={newEvent.date}
+                      onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Titre *"
+                      value={newEvent.title}
+                      onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <button type="submit" className="v12-btn-primary">
+                    <Plus size={14} /> Ajouter à l’agenda
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* 3. DATA STUDIO */}
+            {studioTab === 'data_studio' && (
               <div className="v12-crud-stack">
                 <form className="v12-add-form" onSubmit={handleAddKpi}>
                   <input
                     type="text"
-                    placeholder="Libellé (ex : Écoles équipées)"
+                    placeholder="Indicateur (ex : Forages actifs)"
                     value={newKpi.label}
                     onChange={(e) => setNewKpi({ ...newKpi, label: e.target.value })}
                     required
                   />
                   <input
                     type="text"
-                    placeholder="Valeur (ex : 14)"
+                    placeholder="Valeur vérifiée"
                     value={newKpi.value}
                     onChange={(e) => setNewKpi({ ...newKpi, value: e.target.value })}
                     required
                   />
                   <input
                     type="text"
-                    placeholder="Note courte (ex : Année scolaire en cours)"
+                    placeholder="Source & Date (obligatoire)"
                     value={newKpi.note}
                     onChange={(e) => setNewKpi({ ...newKpi, note: e.target.value })}
                   />
@@ -591,317 +903,253 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                   </button>
                 </form>
 
-                {showcase.kpis.length === 0 ? (
-                  <p className="v12-empty-hint">Aucun indicateur configuré. Ajoutez-en un ci-dessus.</p>
-                ) : (
-                  showcase.kpis.map((kpi) => (
-                    <div key={kpi.id} className="v12-edit-row">
-                      <input
-                        type="text"
-                        value={kpi.label}
-                        onChange={(e) => handleUpdateKpi(kpi.id, { label: e.target.value })}
-                      />
-                      <input
-                        type="text"
-                        value={kpi.value}
-                        onChange={(e) => handleUpdateKpi(kpi.id, { value: e.target.value })}
-                      />
-                      <input
-                        type="text"
-                        value={kpi.note}
-                        onChange={(e) => handleUpdateKpi(kpi.id, { note: e.target.value })}
-                      />
+                {showcase.kpis.map((kpi) => (
+                  <div key={kpi.id} className="v12-edit-row">
+                    <input
+                      type="text"
+                      value={kpi.label}
+                      onChange={(e) =>
+                        persistShowcase({
+                          ...showcase,
+                          kpis: showcase.kpis.map((k) => (k.id === kpi.id ? { ...k, label: e.target.value } : k)),
+                        })
+                      }
+                    />
+                    <input
+                      type="text"
+                      value={kpi.value}
+                      onChange={(e) =>
+                        persistShowcase({
+                          ...showcase,
+                          kpis: showcase.kpis.map((k) => (k.id === kpi.id ? { ...k, value: e.target.value } : k)),
+                        })
+                      }
+                    />
+                    <input
+                      type="text"
+                      value={kpi.note}
+                      onChange={(e) =>
+                        persistShowcase({
+                          ...showcase,
+                          kpis: showcase.kpis.map((k) => (k.id === kpi.id ? { ...k, note: e.target.value } : k)),
+                        })
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="v12-icon-del"
+                      onClick={() =>
+                        persistShowcase({ ...showcase, kpis: showcase.kpis.filter((k) => k.id !== kpi.id) }, 'Indicateur supprimé.')
+                      }
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 4. WORKFLOW STUDIO (CIRCUIT DES ACTES ADMINISTRATIFS) */}
+            {studioTab === 'workflow_studio' && (
+              <div className="v12-crud-stack">
+                <div className="v15-compliance-strip">
+                  <ShieldCheck size={16} />
+                  <span>
+                    <strong>Circuit officiel :</strong> Rédaction → Contrôle → Validation par l’autorité compétente → Authentification selon le droit applicable → Publication & Archivage. La plateforme ne confère jamais elle-même d’autorité légale à un document.
+                  </span>
+                </div>
+                <form className="v12-add-form" onSubmit={handleAddAct}>
+                  <input
+                    type="text"
+                    placeholder="Référence (ex : ARR-2026-04)"
+                    value={newAct.reference}
+                    onChange={(e) => setNewAct({ ...newAct, reference: e.target.value })}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Objet de l’acte ou arrêté publiable *"
+                    value={newAct.title}
+                    onChange={(e) => setNewAct({ ...newAct, title: e.target.value })}
+                    required
+                  />
+                  <button type="submit" className="v12-btn-primary">
+                    <Plus size={14} /> Créer en Rédaction
+                  </button>
+                </form>
+
+                {config.acts.map((act) => (
+                  <div key={act.id} className="v16-act-row">
+                    <div>
+                      <strong>{act.reference}</strong> · {act.title}
+                      <div style={{ fontSize: '0.74rem', color: '#6B6580', marginTop: 2 }}>
+                        Étape actuelle : <strong>{act.stage}</strong> · État : {act.contentState === 'modele' ? 'Modèle NENYO' : 'Vérifié'}
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      {act.stage !== 'Publié & Archivé' && (
+                        <button type="button" className="v12-btn-primary" onClick={() => handleAdvanceActStage(act.id)}>
+                          Étape suivante →
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="v12-icon-del"
-                        aria-label="Supprimer cet indicateur"
-                        onClick={() => handleDeleteKpi(kpi.id)}
+                        onClick={() =>
+                          persistConfig({ ...config, acts: config.acts.filter((x) => x.id !== act.id) }, 'Acte retiré.')
+                        }
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 5. MODULE MANAGER (ACTIVER/DÉSACTIVER LES 11 RUBRIQUES + MODE PRODUCTION) */}
+            {studioTab === 'module_manager' && (
+              <div className="v12-crud-stack">
+                <label className="v16-toggle-card">
+                  <div>
+                    <strong>Mode Production publique (Règle des 3 états)</strong>
+                    <span>Masque automatiquement tout contenu marqué « Démonstration » sur le portail public.</span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={config.productionMode}
+                    onChange={(e) =>
+                      persistConfig({ ...config, productionMode: e.target.checked }, 'Mode de publication mis à jour.')
+                    }
+                  />
+                </label>
+
+                <div className="v16-modules-grid">
+                  {ELEVEN_SECTIONS.map((sec) => (
+                    <label key={sec.id} className="v16-toggle-card">
+                      <span>{sec.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={config.enabledSections[sec.id] !== false}
+                        onChange={(e) =>
+                          persistConfig({
+                            ...config,
+                            enabledSections: { ...config.enabledSections, [sec.id]: e.target.checked },
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 6. TEMPLATE LIBRARY */}
+            {studioTab === 'templates' && (
+              <div className="v16-modules-grid">
+                {[
+                  { name: 'Modèle Préconfiguré Officiel', desc: 'Restaure les 11 rubriques adaptées au niveau administratif exact de ce territoire.', action: handleRestorePremium },
+                  { name: 'Modèle Page Blanche (Sur-mesure)', desc: 'Vide tous les blocs pour construire un portail entièrement personnalisé.', action: handleClearAllContent },
+                ].map((tpl) => (
+                  <div key={tpl.name} className="v12-content-card">
+                    <h3>{tpl.name}</h3>
+                    <p>{tpl.desc}</p>
+                    <button type="button" className="v12-btn-primary" onClick={tpl.action}>
+                      Appliquer ce modèle
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 7. AUTOMATION STUDIO */}
+            {studioTab === 'automation' && (
+              <div className="v12-crud-stack">
+                {config.automationRules.map((rule) => (
+                  <label key={rule.id} className="v16-toggle-card">
+                    <span>{rule.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={rule.enabled}
+                      onChange={(e) =>
+                        persistConfig({
+                          ...config,
+                          automationRules: config.automationRules.map((r) =>
+                            r.id === rule.id ? { ...r, enabled: e.target.checked } : r
+                          ),
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {/* 8. ACCESS CONTROL CENTER */}
+            {studioTab === 'access' && (
+              <div className="v12-crud-stack">
+                {config.delegatedRoles.map((r) => (
+                  <div key={r.role} className="v16-act-row">
+                    <div>
+                      <strong>{r.role}</strong> · Périmètre : {r.scope}
+                      <div style={{ fontSize: '0.76rem', color: '#6B6580' }}>{r.permission}</div>
+                    </div>
+                    <span className="v12-tag-green">Actif</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 9. INTEGRATION HUB */}
+            {studioTab === 'integrations' && (
+              <div className="v16-modules-grid">
+                <div className="v12-content-card">
+                  <h3>Supabase Cloud · NENYO AFRICA</h3>
+                  <p>Synchronisation des portails territoriaux, projets et demandes RFQ.</p>
+                  <span className="v12-tag-green">Connecté</span>
+                </div>
+                <div className="v12-content-card">
+                  <h3>API Open Data Territoriale</h3>
+                  <p>Export structuré JSON avec provenance et métadonnées d’héritage.</p>
+                  <button type="button" className="v12-btn-primary" onClick={handleDownloadOpenData}>
+                    Télécharger JSON
+                  </button>
+                </div>
+                <div className="v12-content-card">
+                  <h3>Passerelle Marketplaces (12 verticales)</h3>
+                  <p>Relie les acteurs et producteurs de {unit.name} aux 12 plateformes commerciales.</p>
+                  {onOpenEconomy && (
+                    <button type="button" className="v12-btn-primary" onClick={onOpenEconomy}>
+                      Ouvrir Marketplace Studio →
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* 10. VERSIONS & ROLLBACK */}
+            {studioTab === 'versions' && (
+              <div className="v12-crud-stack">
+                {versions.length === 0 ? (
+                  <p className="v12-empty-hint">
+                    Aucune version archivée pour l’instant. Cliquez sur « Publier & créer un point de version » dans Page Builder.
+                  </p>
+                ) : (
+                  versions.map((v) => (
+                    <div key={v.versionId} className="v16-act-row">
+                      <div>
+                        <strong>{v.note}</strong>
+                        <div style={{ fontSize: '0.74rem', color: '#6B6580' }}>{v.savedAt}</div>
+                      </div>
+                      <button
+                        type="button"
+                        className="v12-btn-primary"
+                        onClick={() => persistShowcase(v.data, `Version du ${v.savedAt} restaurée.`)}
+                      >
+                        <RotateCcw size={13} /> Restaurer
                       </button>
                     </div>
                   ))
                 )}
-              </div>
-            )}
-
-            {/* 3. ACTUALITÉS */}
-            {adminTab === 'news' && (
-              <div className="v12-crud-stack">
-                <form className="v12-add-form-vertical" onSubmit={handleAddNews}>
-                  <div className="v12-add-form-row">
-                    <input
-                      type="text"
-                      placeholder="Catégorie (ex : Travaux, Vie locale)"
-                      value={newNews.category}
-                      onChange={(e) => setNewNews({ ...newNews, category: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      placeholder="Date (ex : Décembre 2026)"
-                      value={newNews.date}
-                      onChange={(e) => setNewNews({ ...newNews, date: e.target.value })}
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Titre de l’actualité"
-                    value={newNews.title}
-                    onChange={(e) => setNewNews({ ...newNews, title: e.target.value })}
-                    required
-                  />
-                  <textarea
-                    rows={2}
-                    placeholder="Résumé détaillé..."
-                    value={newNews.summary}
-                    onChange={(e) => setNewNews({ ...newNews, summary: e.target.value })}
-                  />
-                  <button type="submit" className="v12-btn-primary">
-                    <Plus size={14} /> Publier une actualité
-                  </button>
-                </form>
-
-                {showcase.news.map((item) => (
-                  <div key={item.id} className="v12-edit-card">
-                    <div className="v12-add-form-row">
-                      <input
-                        type="text"
-                        value={item.category}
-                        onChange={(e) => handleUpdateNews(item.id, { category: e.target.value })}
-                      />
-                      <input
-                        type="text"
-                        value={item.date}
-                        onChange={(e) => handleUpdateNews(item.id, { date: e.target.value })}
-                      />
-                      <button
-                        type="button"
-                        className="v12-icon-del"
-                        aria-label="Supprimer cette actualité"
-                        onClick={() => handleDeleteNews(item.id)}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                    <input
-                      type="text"
-                      value={item.title}
-                      onChange={(e) => handleUpdateNews(item.id, { title: e.target.value })}
-                    />
-                    <textarea
-                      rows={2}
-                      value={item.summary}
-                      onChange={(e) => handleUpdateNews(item.id, { summary: e.target.value })}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* 4. SERVICES */}
-            {adminTab === 'services' && (
-              <div className="v12-crud-stack">
-                <form className="v12-add-form-vertical" onSubmit={handleAddService}>
-                  <input
-                    type="text"
-                    placeholder="Nom du service ou guichet"
-                    value={newService.title}
-                    onChange={(e) => setNewService({ ...newService, title: e.target.value })}
-                    required
-                  />
-                  <div className="v12-add-form-row">
-                    <input
-                      type="text"
-                      placeholder="Horaires / Permanence"
-                      value={newService.schedule}
-                      onChange={(e) => setNewService({ ...newService, schedule: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      placeholder="Canal (Guichet, Mobile, En ligne)"
-                      value={newService.channel}
-                      onChange={(e) => setNewService({ ...newService, channel: e.target.value })}
-                    />
-                  </div>
-                  <textarea
-                    rows={2}
-                    placeholder="Description du service..."
-                    value={newService.description}
-                    onChange={(e) => setNewService({ ...newService, description: e.target.value })}
-                  />
-                  <button type="submit" className="v12-btn-primary">
-                    <Plus size={14} /> Ajouter un service
-                  </button>
-                </form>
-
-                {showcase.services.map((srv) => (
-                  <div key={srv.id} className="v12-edit-card">
-                    <div className="v12-add-form-row">
-                      <input
-                        type="text"
-                        value={srv.title}
-                        onChange={(e) => handleUpdateService(srv.id, { title: e.target.value })}
-                      />
-                      <button
-                        type="button"
-                        className="v12-icon-del"
-                        aria-label="Supprimer ce service"
-                        onClick={() => handleDeleteService(srv.id)}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                    <div className="v12-add-form-row">
-                      <input
-                        type="text"
-                        value={srv.schedule}
-                        onChange={(e) => handleUpdateService(srv.id, { schedule: e.target.value })}
-                      />
-                      <input
-                        type="text"
-                        value={srv.channel}
-                        onChange={(e) => handleUpdateService(srv.id, { channel: e.target.value })}
-                      />
-                    </div>
-                    <textarea
-                      rows={2}
-                      value={srv.description}
-                      onChange={(e) => handleUpdateService(srv.id, { description: e.target.value })}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* 5. ACTEURS & LIEUX */}
-            {adminTab === 'actors' && (
-              <div className="v12-crud-stack">
-                <form className="v12-add-form-vertical" onSubmit={handleAddActor}>
-                  <div className="v12-add-form-row">
-                    <input
-                      type="text"
-                      placeholder="Type (Coopérative, Commerce, Artisan, Centre)"
-                      value={newActor.type}
-                      onChange={(e) => setNewActor({ ...newActor, type: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      placeholder="Nom de l’acteur ou du lieu"
-                      value={newActor.name}
-                      onChange={(e) => setNewActor({ ...newActor, name: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Spécialité / Activité principale"
-                    value={newActor.specialty}
-                    onChange={(e) => setNewActor({ ...newActor, specialty: e.target.value })}
-                  />
-                  <button type="submit" className="v12-btn-primary">
-                    <Plus size={14} /> Ajouter un acteur / lieu
-                  </button>
-                </form>
-
-                {showcase.actors.map((actor) => (
-                  <div key={actor.id} className="v12-edit-row">
-                    <input
-                      type="text"
-                      value={actor.type}
-                      onChange={(e) => handleUpdateActor(actor.id, { type: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      value={actor.name}
-                      onChange={(e) => handleUpdateActor(actor.id, { name: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      value={actor.specialty}
-                      onChange={(e) => handleUpdateActor(actor.id, { specialty: e.target.value })}
-                    />
-                    <button
-                      type="button"
-                      className="v12-icon-del"
-                      aria-label="Supprimer cet acteur"
-                      onClick={() => handleDeleteActor(actor.id)}
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* 6. AGENDA & PROJETS */}
-            {adminTab === 'agenda' && (
-              <div className="v12-crud-stack">
-                <form className="v12-add-form-vertical" onSubmit={handleAddEvent}>
-                  <div className="v12-add-form-row">
-                    <input
-                      type="text"
-                      placeholder="Date / Période"
-                      value={newEvent.date}
-                      onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
-                    />
-                    <select
-                      value={newEvent.kind}
-                      onChange={(e) =>
-                        setNewEvent({
-                          ...newEvent,
-                          kind: e.target.value as 'Événement' | 'Projet prioritaire',
-                        })
-                      }
-                    >
-                      <option value="Événement">Événement</option>
-                      <option value="Projet prioritaire">Projet prioritaire</option>
-                    </select>
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Titre de l’événement ou du projet"
-                    value={newEvent.title}
-                    onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
-                    required
-                  />
-                  <input
-                    type="text"
-                    placeholder="Lieu"
-                    value={newEvent.location}
-                    onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
-                  />
-                  <button type="submit" className="v12-btn-primary">
-                    <Plus size={14} /> Ajouter à l’agenda
-                  </button>
-                </form>
-
-                {showcase.agendaAndProjects.map((ev) => (
-                  <div key={ev.id} className="v12-edit-row">
-                    <input
-                      type="text"
-                      value={ev.date}
-                      onChange={(e) => handleUpdateEvent(ev.id, { date: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      value={ev.title}
-                      onChange={(e) => handleUpdateEvent(ev.id, { title: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      value={ev.location}
-                      onChange={(e) => handleUpdateEvent(ev.id, { location: e.target.value })}
-                    />
-                    <button
-                      type="button"
-                      className="v12-icon-del"
-                      aria-label="Supprimer cet élément"
-                      onClick={() => handleDeleteEvent(ev.id)}
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                ))}
               </div>
             )}
           </div>
@@ -909,25 +1157,44 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
       )}
 
       {/* ===================================================================== */}
-      {/* VUE PUBLIQUE PREMIUM DE LA VITRINE TERRITORIALE                       */}
+      {/* PORTAIL PUBLIC COMPLET (11 RUBRIQUES + PRÉVISUALISATION MULTI-ÉCRANS) */}
       {/* ===================================================================== */}
-      {!adminOpen && (
-        <div className="v12-public-stack">
-          {/* 1. GRILLE DE 4 KPIs */}
-          {showcase.kpis.length > 0 && (
-            <div className="v12-kpi-grid">
-              {showcase.kpis.map((kpi) => (
-                <div key={kpi.id} className="v12-kpi-card">
-                  <div className="v12-kpi-label">{kpi.label}</div>
-                  <div className="v12-kpi-value">{kpi.value}</div>
-                  <div className="v12-kpi-note">{kpi.note}</div>
-                </div>
-              ))}
-            </div>
-          )}
+      <div
+        className="v12-public-stack"
+        style={
+          studioOpen && previewMaxWidth
+            ? { maxWidth: previewMaxWidth, margin: '0 auto', border: '2px dashed #8E2DE2', borderRadius: 18, padding: 12 }
+            : undefined
+        }
+      >
+        {/* BARRE DE NAVIGATION DES 11 RUBRIQUES */}
+        <div className="v12-public-tabs" role="tablist">
+          <button
+            type="button"
+            className={`v12-public-tab ${activeSection === 'all' ? 'active' : ''}`}
+            onClick={() => setActiveSection('all')}
+          >
+            <Compass size={13} /> Portail complet ({visibleSections.length} rubriques)
+          </button>
+          {visibleSections.map((sec) => (
+            <button
+              key={sec.id}
+              type="button"
+              className={`v12-public-tab ${activeSection === sec.id ? 'active' : ''}`}
+              onClick={() => setActiveSection(sec.id)}
+            >
+              {sec.label}
+            </button>
+          ))}
+        </div>
 
-          {/* 2. MOT DE L'AUTORITÉ + PRÉSENTATION ÉDITORIALE */}
-          {(showcase.authorityMessage || showcase.editorialOverview) && (
+        {/* 1. DÉCOUVRIR LE TERRITOIRE */}
+        {isVisible('decouvrir') && (
+          <div className="v16-section-block">
+            <div className="v16-sec-head">
+              <h2>1. Découvrir {unit.name}</h2>
+              <span className="v16-integrity-tag">{showcase.customized ? 'Contenu personnalisé' : 'Contenu modèle'}</span>
+            </div>
             <div className="v12-editorial-grid">
               {showcase.authorityMessage && (
                 <div className="v12-authority-card">
@@ -940,239 +1207,241 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
               {showcase.editorialOverview && (
                 <div className="v12-overview-card">
                   <div className="v12-card-kicker">
-                    <FileText size={14} /> Portrait & dynamique du territoire
+                    <FileText size={14} /> Identité, géographie & dynamique
                   </div>
                   <p className="v12-overview-text">{showcase.editorialOverview}</p>
                 </div>
               )}
             </div>
-          )}
-
-          {/* 3. ONGLETS DE CONTENU VIVANT */}
-          <div className="v12-public-tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={publicTab === 'all'}
-              className={`v12-public-tab ${publicTab === 'all' ? 'active' : ''}`}
-              onClick={() => setPublicTab('all')}
-            >
-              <Compass size={14} /> Portail complet
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={publicTab === 'news'}
-              className={`v12-public-tab ${publicTab === 'news' ? 'active' : ''}`}
-              onClick={() => setPublicTab('news')}
-            >
-              <Megaphone size={14} /> Magazine & Dossiers ({showcase.news.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={publicTab === 'observatory'}
-              className={`v12-public-tab ${publicTab === 'observatory' ? 'active' : ''}`}
-              onClick={() => setPublicTab('observatory')}
-            >
-              <Sparkles size={14} /> Observatoire & Graphe Éco
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={publicTab === 'services'}
-              className={`v12-public-tab ${publicTab === 'services' ? 'active' : ''}`}
-              onClick={() => setPublicTab('services')}
-            >
-              <ShieldCheck size={14} /> Services ({showcase.services.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={publicTab === 'actors'}
-              className={`v12-public-tab ${publicTab === 'actors' ? 'active' : ''}`}
-              onClick={() => setPublicTab('actors')}
-            >
-              <Users size={14} /> Acteurs & Lieux ({showcase.actors.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={publicTab === 'agenda'}
-              className={`v12-public-tab ${publicTab === 'agenda' ? 'active' : ''}`}
-              onClick={() => setPublicTab('agenda')}
-            >
-              <Calendar size={14} /> Agenda & Projets ({showcase.agendaAndProjects.length})
-            </button>
-            {directChildren.length > 0 && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={publicTab === 'subdivisions'}
-                className={`v12-public-tab ${publicTab === 'subdivisions' ? 'active' : ''}`}
-                onClick={() => setPublicTab('subdivisions')}
-              >
-                <Layers size={14} /> Vitrines rattachées ({directChildren.length})
-              </button>
-            )}
           </div>
+        )}
 
-          {/* CONTENU DE L'ONGLET ACTIF */}
-          {(publicTab === 'all' || publicTab === 'news') && (
-            <div className="v12-cards-grid">
-              {showcase.news.length === 0 ? (
-                <div className="v12-empty-card">
-                  Aucune actualité publiée pour l’instant. Cliquez sur <strong>Administrer cette vitrine</strong> pour publier la première annonce.
-                </div>
-              ) : (
-                showcase.news.map((item) => (
-                  <article key={item.id} className="v12-content-card">
-                    <div className="v12-content-top">
-                      <span className="v12-tag-purple">{item.category}</span>
-                      <span className="v12-content-date">{item.date}</span>
-                    </div>
-                    <h3>{item.title}</h3>
-                    <p>{item.summary}</p>
-                  </article>
-                ))
-              )}
+        {/* 7. STATISTIQUES & OBSERVATOIRE (Remonté tôt pour la crédibilité) */}
+        {isVisible('statistiques') && (
+          <div className="v16-section-block">
+            <div className="v16-sec-head">
+              <h2><BarChart3 size={17} /> Statistiques & Observatoire territorial</h2>
+              <button type="button" className="v14-link-sm" onClick={handleDownloadOpenData}>
+                Exporter Open Data (JSON) →
+              </button>
             </div>
-          )}
-
-          {(publicTab === 'all' || publicTab === 'observatory') && (
-            <div className="v14-obs-stack">
-              <div className="v14-obs-banner">
-                <div>
-                  <span className="v14-obs-kicker">OBSERVATOIRE TERRITORIAL & DATA ROOM · {showcase.levelLabel.toUpperCase()}</span>
-                  <h3>Données sourcées, filières & opportunités — {unit.name}</h3>
-                  <p>
-                    Chaque indicateur affiché sur ce portail distingue les données officielles des estimations terrain administrables. Exportez les données ouvertes ou connectez-vous aux marketplaces verticales liées à ce territoire.
-                  </p>
-                </div>
-                <button type="button" className="v12-btn-primary" onClick={handleDownloadOpenData}>
-                  Exporter Open Data (JSON)
-                </button>
+            {showcase.kpis.length > 0 && (
+              <div className="v12-kpi-grid">
+                {showcase.kpis.map((kpi) => (
+                  <div key={kpi.id} className="v12-kpi-card">
+                    <div className="v12-kpi-label">{kpi.label}</div>
+                    <div className="v12-kpi-value">{kpi.value}</div>
+                    <div className="v12-kpi-note">{kpi.note}</div>
+                  </div>
+                ))}
               </div>
-
-              <div className="v14-graph-card">
-                <div className="v14-obs-kicker">GRAPHE TERRITORIAL & ÉCONOMIQUE NENYO</div>
-                <h4>Passerelles directes depuis {unit.name} vers les Marketplaces</h4>
-                <div className="v14-graph-links">
-                  {[
-                    { label: 'NENYO Trade', sub: 'Sourcing & Grossistes' },
-                    { label: 'NENYO Agro', sub: 'Récoltes & Coopératives' },
-                    { label: 'NENYO Industry', sub: 'Machines & Énergie' },
-                    { label: 'NENYO Services', sub: 'Ingénierie & BTP' },
-                    { label: 'NENYO Logistics', sub: 'Fret & Corridors' },
-                    { label: 'NENYO Business', sub: 'Investissement & AO' },
-                  ].map((g) => (
+            )}
+            {directChildren.length > 0 && (
+              <div className="v16-agg-box">
+                <div className="v15-sub-kicker">AGRÉGATION DES {directChildren.length} SOUS-TERRITOIRES RATTACHÉS</div>
+                <div className="v12-subdivisions-grid">
+                  {directChildren.slice(0, 12).map((child) => (
                     <button
-                      key={g.label}
+                      key={child.id}
                       type="button"
-                      className="v14-graph-btn"
-                      onClick={() => onOpenEconomy && onOpenEconomy()}
+                      className="v12-subdivision-btn"
+                      onClick={() => onSelectUnit && onSelectUnit(child.id)}
                     >
-                      <strong>{g.label}</strong>
-                      <span>{g.sub} →</span>
+                      <div>
+                        <span className="v12-subdivision-level">{child.levelLabel}</span>
+                        <strong>{child.name}</strong>
+                        <span className="v12-subdivision-slug">/site/{child.slug}</span>
+                      </div>
+                      <span className="v12-subdivision-cta">Ouvrir le portail →</span>
                     </button>
                   ))}
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+        )}
 
-          {(publicTab === 'all' || publicTab === 'services') && (
+        {/* 5. PROJETS DE DÉVELOPPEMENT & SUIVI FINANCIER PUBLIC */}
+        {isVisible('projets') && (
+          <div className="v16-section-block">
+            <div className="v16-sec-head">
+              <h2><HeartHandshake size={17} /> Projets de développement & Financement</h2>
+              <span className="v16-integrity-tag">Zéro fonds simulé</span>
+            </div>
+            <div className="v16-proj-counters">
+              <div><strong>{showcase.agendaAndProjects.length}</strong><span>Publiés</span></div>
+              <div><strong>0</strong><span>Achevés (vérifiés)</span></div>
+              <div><strong>{showcase.agendaAndProjects.filter((e) => e.kind === 'Projet prioritaire').length}</strong><span>À financer</span></div>
+              <div><strong>0 FCFA</strong><span>Collecté confirmé</span></div>
+            </div>
             <div className="v12-cards-grid">
-              {showcase.services.length === 0 ? (
-                <div className="v12-empty-card">
-                  Aucun service affiché. Ajoutez vos guichets et permanences dans <strong>Administrer cette vitrine</strong>.
-                </div>
-              ) : (
-                showcase.services.map((srv) => (
-                  <article key={srv.id} className="v12-content-card">
-                    <div className="v12-content-top">
-                      <span className="v12-tag-green">{srv.channel}</span>
-                      <span className="v12-content-date">{srv.schedule}</span>
-                    </div>
-                    <h3>{srv.title}</h3>
-                    <p>{srv.description}</p>
-                  </article>
-                ))
-              )}
-            </div>
-          )}
-
-          {(publicTab === 'all' || publicTab === 'actors') && (
-            <div className="v12-cards-grid">
-              {showcase.actors.length === 0 ? (
-                <div className="v12-empty-card">
-                  Aucun acteur recensé dans cette vitrine. Ajoutez des commerces, coopératives ou structures via <strong>Administrer cette vitrine</strong>.
-                </div>
-              ) : (
-                showcase.actors.map((actor) => (
-                  <article key={actor.id} className="v12-content-card">
-                    <div className="v12-content-top">
-                      <span className="v12-tag-coral">{actor.type}</span>
-                      {actor.verified && (
-                        <span className="v12-verified-badge">
-                          <CheckCircle2 size={13} /> Vérifié
-                        </span>
-                      )}
-                    </div>
-                    <h3>{actor.name}</h3>
-                    <p>{actor.specialty}</p>
-                  </article>
-                ))
-              )}
-            </div>
-          )}
-
-          {(publicTab === 'all' || publicTab === 'agenda') && (
-            <div className="v12-cards-grid">
-              {showcase.agendaAndProjects.length === 0 ? (
-                <div className="v12-empty-card">
-                  Aucun événement ou projet inscrit à l’agenda. Utilisez <strong>Administrer cette vitrine</strong> pour planifier vos prochaines dates.
-                </div>
-              ) : (
-                showcase.agendaAndProjects.map((ev) => (
-                  <article key={ev.id} className="v12-content-card">
-                    <div className="v12-content-top">
-                      <span className={ev.kind === 'Projet prioritaire' ? 'v12-tag-coral' : 'v12-tag-purple'}>
-                        {ev.kind}
-                      </span>
-                      <span className="v12-content-date">{ev.date}</span>
-                    </div>
-                    <h3>{ev.title}</h3>
-                    <p style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <MapPin size={13} /> {ev.location}
-                    </p>
-                  </article>
-                ))
-              )}
-            </div>
-          )}
-
-          {(publicTab === 'all' || publicTab === 'subdivisions') && directChildren.length > 0 && (
-            <div className="v12-subdivisions-grid">
-              {directChildren.map((child) => (
-                <button
-                  key={child.id}
-                  type="button"
-                  className="v12-subdivision-btn"
-                  onClick={() => onSelectUnit && onSelectUnit(child.id)}
-                >
-                  <div>
-                    <span className="v12-subdivision-level">{child.levelLabel}</span>
-                    <strong>{child.name}</strong>
-                    <span className="v12-subdivision-slug">/site/{child.slug}</span>
+              {showcase.agendaAndProjects.map((ev) => (
+                <article key={ev.id} className="v12-content-card">
+                  <div className="v12-content-top">
+                    <span className={ev.kind === 'Projet prioritaire' ? 'v12-tag-coral' : 'v12-tag-purple'}>
+                      {ev.kind}
+                    </span>
+                    <span className="v12-content-date">{ev.date}</span>
                   </div>
-                  <span className="v12-subdivision-cta">Ouvrir la vitrine →</span>
-                </button>
+                  <h3>{ev.title}</h3>
+                  <p style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <MapPin size={13} /> {ev.location}
+                  </p>
+                </article>
               ))}
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+
+        {/* 3 & 4. ÉCONOMIE LOCALE & INVESTIR + PASSERELLES MARKETPLACES */}
+        {(isVisible('economie') || isVisible('investir')) && (
+          <div className="v16-section-block">
+            <div className="v16-sec-head">
+              <h2><Store size={17} /> Économie locale, Acteurs & Investissement</h2>
+              {onOpenEconomy && (
+                <button type="button" className="v14-link-sm" onClick={onOpenEconomy}>
+                  Ouvrir les 12 Marketplaces →
+                </button>
+              )}
+            </div>
+            <div className="v12-cards-grid">
+              {showcase.actors.map((actor) => (
+                <article key={actor.id} className="v12-content-card">
+                  <div className="v12-content-top">
+                    <span className="v12-tag-coral">{actor.type}</span>
+                    {actor.verified && (
+                      <span className="v12-verified-badge">
+                        <CheckCircle2 size={13} /> Vérifié
+                      </span>
+                    )}
+                  </div>
+                  <h3>{actor.name}</h3>
+                  <p>{actor.specialty}</p>
+                </article>
+              ))}
+            </div>
+            <div className="v14-graph-card" style={{ marginTop: 10 }}>
+              <div className="v14-obs-kicker">INVESTIR & COMMERCER DEPUIS {unit.name.toUpperCase()}</div>
+              <div className="v14-graph-links" style={{ marginTop: 8 }}>
+                {[
+                  { label: 'NENYO Trade', sub: 'B2C · C2C · B2B · B2G' },
+                  { label: 'NENYO Agro', sub: 'Récoltes & Coopératives' },
+                  { label: 'NENYO Industry', sub: 'Machines & Énergie' },
+                  { label: 'NENYO Business', sub: 'Appels d’offres & Invest.' },
+                ].map((g) => (
+                  <button
+                    key={g.label}
+                    type="button"
+                    className="v14-graph-btn"
+                    onClick={() => onOpenEconomy && onOpenEconomy()}
+                  >
+                    <strong>{g.label}</strong>
+                    <span>{g.sub} →</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 2 & 11. VIVRE DANS LE TERRITOIRE & SERVICES NUMÉRIQUES */}
+        {(isVisible('vivre') || isVisible('services')) && (
+          <div className="v16-section-block">
+            <div className="v16-sec-head">
+              <h2><Activity size={17} /> Vivre dans le territoire & Services numériques</h2>
+            </div>
+            <div className="v12-cards-grid">
+              {showcase.services.map((srv) => (
+                <article key={srv.id} className="v12-content-card">
+                  <div className="v12-content-top">
+                    <span className="v12-tag-green">{srv.channel}</span>
+                    <span className="v12-content-date">{srv.schedule}</span>
+                  </div>
+                  <h3>{srv.title}</h3>
+                  <p>{srv.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 6. GOUVERNANCE & ACTES ADMINISTRATIFS */}
+        {isVisible('gouvernance') && (
+          <div className="v16-section-block">
+            <div className="v16-sec-head">
+              <h2><FileCheck2 size={17} /> Gouvernance & Actes publiables</h2>
+              <span className="v16-integrity-tag">Circuit validé par l’autorité compétente</span>
+            </div>
+            <div className="v12-crud-stack">
+              {config.acts
+                .filter((a) => !(config.productionMode && a.contentState === 'demo'))
+                .map((act) => (
+                  <div key={act.id} className="v16-act-row">
+                    <div>
+                      <strong>{act.reference}</strong> · {act.title}
+                      <div style={{ fontSize: '0.74rem', color: '#6B6580' }}>
+                        Date : {act.date} · Circuit : <strong>{act.stage}</strong>
+                      </div>
+                    </div>
+                    <span className="v12-tag-purple">
+                      {act.contentState === 'modele' ? 'Modèle' : 'Vérifié'}
+                    </span>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {/* 9. MÉDIAS & ACTUALITÉS (WebTV, WebRadio, Reportages) */}
+        {isVisible('medias') && (
+          <div className="v16-section-block">
+            <div className="v16-sec-head">
+              <h2><Radio size={17} /> Médias, WebTV / WebRadio & Actualités</h2>
+            </div>
+            <div className="v12-cards-grid">
+              {showcase.news.map((item) => (
+                <article key={item.id} className="v12-content-card">
+                  <div className="v12-content-top">
+                    <span className="v12-tag-purple">{item.category}</span>
+                    <span className="v12-content-date">{item.date}</span>
+                  </div>
+                  <h3>{item.title}</h3>
+                  <p>{item.summary}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 8 & 10. DIASPORA, COMMUNAUTÉ & TOURISME */}
+        {(isVisible('diaspora') || isVisible('tourisme')) && (
+          <div className="v16-section-block">
+            <div className="v16-sec-head">
+              <h2><Globe2 size={17} /> Diaspora, Communauté & Tourisme patrimonial</h2>
+            </div>
+            <div className="v12-editorial-grid">
+              <div className="v12-content-card">
+                <div className="v12-content-top">
+                  <span className="v12-tag-purple"><Users size={12} /> Diaspora & Associations</span>
+                </div>
+                <h3>Réseau Diaspora & Parrainage — {unit.name}</h3>
+                <p>
+                  Connectez les ressortissants, associations et partenaires pour suivre les besoins prioritaires, parrainer le portail local et cofinancer les projets du territoire en toute transparence.
+                </p>
+              </div>
+              <div className="v12-content-card">
+                <div className="v12-content-top">
+                  <span className="v12-tag-green"><Calendar size={12} /> Tourisme & Patrimoine</span>
+                </div>
+                <h3>Circuits, sites naturels & accueil local</h3>
+                <p>
+                  Valorisation du patrimoine culturel, des sites naturels, des hébergements vérifiés et des guides locaux certifiés, reliés directement à NENYO Tourism.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 };
