@@ -36,6 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppLang } from '../../services/i18n';
+import { SupplierStorefrontModal } from '../../apps/markets/SupplierStorefrontModal';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 
 export type MarketplaceId =
@@ -763,6 +764,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
 
   const [activeMarketId, setActiveMarketId] = useState<MarketplaceId | null>(initialMarketId);
   const [hubSearch, setHubSearch] = useState('');
+  const [storefrontSupplier, setStorefrontSupplier] = useState<string | null>(null);
 
   React.useEffect(() => {
     const handler = (ev: Event) => {
@@ -1145,7 +1147,16 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
                       <div className="v18-offer-meta">
                         <MapPin size={12} /> {it.territory}
                       </div>
-                      <div className="v18-offer-supplier">{it.supplier}</div>
+                      <button
+                        type="button"
+                        className="v20-supplier-link"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setStorefrontSupplier(it.supplier);
+                        }}
+                      >
+                        <Store size={11} /> {it.supplier} — Voir la boutique →
+                      </button>
                       <button
                         type="button"
                         className="v18-offer-cta"
@@ -1207,6 +1218,45 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
             );
           })}
         </div>
+        <SupplierStorefrontModal
+          open={Boolean(storefrontSupplier)}
+          supplierName={storefrontSupplier || ''}
+          territory={items.find((x) => x.supplier === storefrontSupplier)?.territory || activeTerritoryName}
+          verified={Boolean(items.find((x) => x.supplier === storefrontSupplier)?.verified)}
+          marketBrand={
+            MARKET_DEFINITIONS.find((md) => md.id === items.find((x) => x.supplier === storefrontSupplier)?.marketId)?.brandName || 'NENYO Market'
+          }
+          accent={
+            MARKET_DEFINITIONS.find((md) => md.id === items.find((x) => x.supplier === storefrontSupplier)?.marketId)?.accent || '#5B2D8E'
+          }
+          offers={items
+            .filter((x) => x.supplier === storefrontSupplier)
+            .map((x) => ({
+              id: x.id,
+              title: x.title,
+              category: x.category,
+              priceLabel: x.priceLabel,
+              moq: x.moq,
+              imageUrl: x.imageUrl,
+              verified: x.verified,
+              territory: x.territory,
+            }))}
+          onClose={() => setStorefrontSupplier(null)}
+          onSelectOffer={(offerId) => {
+            const target = items.find((x) => x.id === offerId);
+            if (target) {
+              selectMarket(target.marketId);
+              setDetailItem(target);
+            }
+          }}
+          onRequestQuote={(offerId) => {
+            const target = items.find((x) => x.id === offerId);
+            if (target) {
+              selectMarket(target.marketId);
+              setRfqItem(target);
+            }
+          }}
+        />
       </div>
     );
   }

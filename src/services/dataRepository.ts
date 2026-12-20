@@ -1,0 +1,65 @@
+import { fetchFromSupabaseTable, persistToSupabaseTable } from './supabaseClient';
+
+export type DataSourceMode = 'supabase' | 'local-fallback';
+
+export interface RepositoryResult<T> {
+  data: T;
+  source: DataSourceMode;
+  syncedAt: string;
+}
+
+/**
+ * Dépôt centralisé Supabase-first pour éviter les appels localStorage dispersés.
+ * Toute lecture/écriture tente Supabase en priorité et signale honnêtement le mode local.
+ */
+export async function loadCollection<T>(
+  table: string,
+  localKey: string,
+  fallbackData: T[],
+  filterQuery = ''
+): Promise<RepositoryResult<T[]>> {
+  const remote = await fetchFromSupabaseTable<T>(table, filterQuery);
+  if (remote !== null) {
+    return {
+      data: remote,
+      source: 'supabase',
+      syncedAt: new Date().toISOString(),
+    };
+  }
+  try {
+    const raw = localStorage.getItem(localKey);
+    if (raw) {
+      const parsed = JSON.parse(raw) as T[];
+      if (Array.isArray(parsed)) {
+        return { data: parsed, source: 'local-fallback', syncedAt: new Date().toISOString() };
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { data: fallbackData, source: 'local-fallback', syncedAt: new Date().toISOString() };
+}
+
+export async function saveRecord<T extends Record<string, unknown>>(
+  table: string,
+  localKey: string,
+  record: T
+): Promise<{ savedRemote: boolean; source: DataSourceMode }> {
+  let savedRemote = false;
+  try {
+    const res = await persistToSupabaseTable(table, record);
+    savedRemote = Boolean(res);
+  } catch {
+    savedRemote = false;
+  }
+  if (!savedRemote) {
+    try {
+      const raw = localStorage.getItem(localKey);
+      const existing = raw ? (JSON.parse(raw) as T[]) : [];
+      localStorage.setItem(localKey, JSON.stringify([record, ...(Array.isArray(existing) ? existing : [])]));
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return { savedRemote, source: savedRemote ? 'supabase' : 'local-fallback' };
+}

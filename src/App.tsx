@@ -741,7 +741,7 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 19.0 · Écosystème territorial fédéré
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 20.0 · Écosystème territorial fédéré
           </div>
         </div>
       </footer>

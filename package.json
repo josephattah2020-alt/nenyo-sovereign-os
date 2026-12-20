@@ -1,15 +1,16 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "19.0.1",
+  "version": "20.1.0",
   "type": "module",
-  "description": "NENYO V17.1 — Infrastructure Numérique Territoriale Souveraine Africaine (Propriété d’HorizonXpert). Pilote Préfecture de Danyi (Togo), sécurité RLS durcie, 5 langues internationales FR/EN/PT/ES/AR.",
+  "description": "NENYO V20.0 — Infrastructure Numérique Territoriale Souveraine Africaine (Propriété d’HorizonXpert). 12 modules marketplaces indépendants avec sous-domaines et boutiques fournisseurs, portails autonomes, dépôt Supabase-first, RLS durcie, tests node --test, 5 langues FR/EN/PT/ES/AR.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:fast": "vite build",
     "preview": "vite preview",
-    "audit": "node scripts/audit_nenyo.mjs"
+    "audit": "node scripts/audit_nenyo.mjs",
+    "test": "node --test tests/nenyo.test.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
