@@ -7350,3 +7350,98 @@ button.v6-subcard:hover {
   }
 }
 
+/* === V19.0: Lanceur d'applications indépendantes (menu 9 points façon Google/Meta) === */
+.v19-launcher-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(91, 45, 142, 0.2);
+  background: rgba(91, 45, 142, 0.08);
+  color: #5B2D8E;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.dark .v19-launcher-btn, [data-theme="dark"] .v19-launcher-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.v19-launcher-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(13, 13, 43, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 58px 14px 20px;
+}
+.v19-launcher-panel {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  color: #0D0D2B;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 24px 60px rgba(13, 13, 43, 0.34);
+  border: 1px solid #E8E4F3;
+}
+.v19-launcher-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.v19-launcher-sub {
+  margin: 6px 0 14px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #5D5775;
+}
+.v19-launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.v19-app-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #EAE4F5;
+  background: #FAF8FE;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.v19-app-tile:hover {
+  transform: translateY(-1px);
+  border-color: #5B2D8E;
+  background: #fff;
+}
+.v19-app-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+.v19-app-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0D0D2B;
+}
+.v19-app-sub {
+  font-size: 10.5px;
+  color: #6B6680;
+}
+

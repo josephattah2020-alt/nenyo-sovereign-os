@@ -763,6 +763,18 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
 
   const [activeMarketId, setActiveMarketId] = useState<MarketplaceId | null>(initialMarketId);
   const [hubSearch, setHubSearch] = useState('');
+
+  React.useEffect(() => {
+    const handler = (ev: Event) => {
+      const ce = ev as CustomEvent<{ marketId?: string }>;
+      const id = ce.detail?.marketId;
+      if (id && MARKET_DEFINITIONS.some((m) => m.id === id)) {
+        selectMarket(id as MarketplaceId);
+      }
+    };
+    window.addEventListener('nenyo:open-market', handler);
+    return () => window.removeEventListener('nenyo:open-market', handler);
+  });
   const [items, setItems] = useState<MarketItemRecord[]>(() => {
     try {
       const raw = localStorage.getItem(ITEMS_KEY);
@@ -1129,7 +1141,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
                       <div className="v18-offer-cat">{it.category}</div>
                       <h3>{it.title}</h3>
                       <div className="v18-offer-price">{it.priceLabel}</div>
-                      <div className="v18-offer-moq">MOQ : {it.moq}</div>
+                      <div className="v18-offer-moq">{it.moq.toLowerCase().startsWith('moq') ? it.moq : `MOQ : ${it.moq}`}</div>
                       <div className="v18-offer-meta">
                         <MapPin size={12} /> {it.territory}
                       </div>

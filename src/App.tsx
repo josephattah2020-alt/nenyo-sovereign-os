@@ -5,6 +5,7 @@ import {
   FolderKanban,
   Globe,
   Home,
+  LayoutGrid,
   MapPin,
   Moon,
   ShoppingBag,
@@ -54,12 +55,15 @@ import { CommunityAccountView } from './components/v6/CommunityAccountView';
 import { EconomyAndProjectsView } from './components/v6/EconomyAndProjectsView';
 import { MarketplaceId } from './components/v6/TwelveMarketplacesHub';
 import { GovernanceObservatoryView } from './components/v6/GovernanceObservatoryView';
+import { EcosystemAppLauncher } from './components/v6/EcosystemAppLauncher';
 import { HomePortalView } from './components/v6/HomePortalView';
 import { NenyoBrand } from './components/v6/NenyoBrand';
 import { TerritoryExplorerView } from './components/v6/TerritoryExplorerView';
 
 export function App() {
   const [section, setSection] = useState<AppSection>('home');
+  const [launcherOpen, setLauncherOpen] = useState(false);
+  const [standaloneMarket, setStandaloneMarket] = useState<string | null>(null);
   const [territorySubTab, setTerritorySubTab] = useState<string>('overview');
   const [accountSubTab, setAccountSubTab] = useState<string>('account');
   const [economyCategory, setEconomyCategory] = useState<ListingCategory | 'all'>('all');
@@ -527,6 +531,15 @@ export function App() {
             </button>
             <button
               type="button"
+              className="v19-launcher-btn"
+              onClick={() => setLauncherOpen(true)}
+              title="Ouvrir le lanceur d’applications NENYO"
+              aria-label="Lanceur d’applications NENYO"
+            >
+              <LayoutGrid size={17} />
+            </button>
+            <button
+              type="button"
               className="v6-account-btn"
               onClick={() => handleNavigate('account')}
               title={session.authenticated ? session.fullName : 'Mon compte & NENYO Family'}
@@ -728,12 +741,13 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 17.0 · Écosystème territorial fédéré
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 19.0 · Écosystème territorial fédéré
           </div>
         </div>
       </footer>
 
-      {/* BARRE DE NAVIGATION MOBILE */}
+      {/* BARRE DE NAVIGATION MOBILE (masquée dans les coques autonomes /site/... et /markets/<id>) */}
+      {section !== 'territories' && !standaloneMarket && (
       <nav className="v6-bottom-nav" aria-label="Navigation mobile">
         {[
           { id: 'home', label: copy.navHome, Icon: Home },
@@ -753,6 +767,33 @@ export function App() {
           </button>
         ))}
       </nav>
+      )}
+
+      <EcosystemAppLauncher
+        open={launcherOpen}
+        onClose={() => setLauncherOpen(false)}
+        onNavigateSection={(sec) => {
+          setStandaloneMarket(null);
+          handleNavigate(sec);
+        }}
+        onOpenTerritory={(unitId) => {
+          setStandaloneMarket(null);
+          setActiveUnitId(unitId);
+          handleNavigate('territories');
+        }}
+        onLaunchMarket={(marketId) => {
+          setStandaloneMarket(marketId);
+          handleNavigate('economy');
+          try {
+            window.history.pushState({}, '', `/markets/${marketId}`);
+          } catch {
+            // ignore
+          }
+          setTimeout(() => {
+            window.dispatchEvent(new CustomEvent('nenyo:open-market', { detail: { marketId } }));
+          }, 50);
+        }}
+      />
 
       {/* MODALE DE SÉLECTION TERRITORIALE HIÉRARCHIQUE (4 NIVEAUX DANYI + PAYS) */}
       {pickerOpen && (

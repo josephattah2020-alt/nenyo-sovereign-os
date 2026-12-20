@@ -1,7 +1,7 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "18.0.0",
+  "version": "19.0.1",
   "type": "module",
   "description": "NENYO V17.1 — Infrastructure Numérique Territoriale Souveraine Africaine (Propriété d’HorizonXpert). Pilote Préfecture de Danyi (Togo), sécurité RLS durcie, 5 langues internationales FR/EN/PT/ES/AR.",
   "scripts": {
