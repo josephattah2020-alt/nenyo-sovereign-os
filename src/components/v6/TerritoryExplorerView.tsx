@@ -573,6 +573,7 @@ export const TerritoryExplorerView: React.FC<TerritoryExplorerViewProps> = ({
           directChildren={directChildren}
           onSelectUnit={onSelectUnit}
           onOpenEconomy={onOpenEconomySection}
+          canEdit={Boolean(session.authenticated && ['admin_nenyo', 'superviseur', 'collectivite'].includes(session.role))}
         />
       )}
 

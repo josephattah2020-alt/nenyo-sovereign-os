@@ -55,6 +55,7 @@ import { CommunityAccountView } from './components/v6/CommunityAccountView';
 import { EconomyAndProjectsView } from './components/v6/EconomyAndProjectsView';
 import { MarketplaceId } from './components/v6/TwelveMarketplacesHub';
 import { GovernanceObservatoryView } from './components/v6/GovernanceObservatoryView';
+import { ReferentielLayoutExplorer } from './components/v6/ReferentielLayoutExplorer';
 import { EcosystemAppLauncher } from './components/v6/EcosystemAppLauncher';
 import { resolveTenantFromLocation } from './services/tenantRouter';
 import { HomePortalView } from './components/v6/HomePortalView';
@@ -712,15 +713,18 @@ export function App() {
           )}
 
           {section === 'governance' && (
-            <GovernanceObservatoryView
-              activeUnit={activeUnit}
-              session={session}
-              reports={reports}
-              projects={projects}
-              listings={listings}
-              auditDecisions={auditDecisions}
-              onSupervisorDecision={handleSupervisorDecision}
-            />
+            <>
+              <GovernanceObservatoryView
+                activeUnit={activeUnit}
+                session={session}
+                reports={reports}
+                projects={projects}
+                listings={listings}
+                auditDecisions={auditDecisions}
+                onSupervisorDecision={handleSupervisorDecision}
+              />
+              <ReferentielLayoutExplorer />
+            </>
           )}
         </div>
       </main>
@@ -749,7 +753,7 @@ export function App() {
             </button>
           </div>
           <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 24.0 · Écosystème territorial fédéré
+            © {new Date().getFullYear()} HorizonXpert · NENYO Sovereign OS · Version 25.0 · Écosystème territorial fédéré
           </div>
         </div>
       </footer>

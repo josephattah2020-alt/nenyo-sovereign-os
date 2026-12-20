@@ -1,9 +1,9 @@
 {
   "name": "nenyo-sovereign-os",
   "private": true,
-  "version": "24.0.0",
+  "version": "25.0.0",
   "type": "module",
-  "description": "NENYO V24.0 — Infrastructure Numérique Territoriale Souveraine (HorizonXpert). 3 gabarits de vitrines différenciés (macro/hub/local) pilotables sur public.contents + Assistant Vendeur IA style Alibaba intégré dans NENYO Products & NENYO Agri + PWA installable + Supabase live.",
+  "description": "NENYO V25.0 — Référentiel Maître V2.0 (LAY-01..18, TER-001..020, MK-00..14, V01..V22, ContentTrustBadge, séparation public/admin, tokens WCAG) + Infrastructure Numérique Territoriale Souveraine (HorizonXpert). 3 gabarits de vitrines différenciés (macro/hub/local) pilotables sur public.contents + Assistant Vendeur IA style Alibaba intégré dans NENYO Products & NENYO Agri + PWA installable + Supabase live.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

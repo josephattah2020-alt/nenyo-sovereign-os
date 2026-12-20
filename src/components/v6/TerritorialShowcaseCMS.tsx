@@ -89,6 +89,7 @@ interface TerritorialShowcaseCMSProps {
   directChildren?: AdministrativeUnit[];
   onSelectUnit?: (unitId: string) => void;
   onOpenEconomy?: () => void;
+  canEdit?: boolean;
 }
 
 type PublicPortalSection =
@@ -217,6 +218,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
   directChildren = [],
   onSelectUnit,
   onOpenEconomy,
+  canEdit = false,
 }) => {
   const [showcase, setShowcase] = useState<TerritorialShowcaseData>(() =>
     loadShowcaseForUnit(unit, childrenCount)
@@ -560,7 +562,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
         </div>
       </div>
 
-      <TerritorialLevelLayout unit={unit} childrenCount={childrenCount} />
+      <TerritorialLevelLayout unit={unit} childrenCount={childrenCount} canEdit={canEdit} />
 
       <PromoSpotlightStrip
         territoryName={unit.name}

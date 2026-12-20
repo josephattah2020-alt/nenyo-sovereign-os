@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `24.0.0`
+> **Version** : `25.0.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -63,3 +63,9 @@ npm run build
 ## Nouveautés V24.0.0 — Gabarits différenciés & NENYO Market AI
 - `src/components/v6/TerritorialLevelLayout.tsx` : 3 gabarits pré-configurés selon le niveau (`macro` continent/pays, `hub` région/préfecture/DAGL, `local` commune/canton/village), blocs activables/masquables sans code et sauvegardés dans `public.contents`.
 - `src/apps/markets/SellerAiAssistant.tsx` : Assistant Vendeur IA (titre FR/EN export, 3 paliers MOQ détail/demi-gros/gros, texte WhatsApp, sauvegarde Supabase) intégré dans `ProductsWorkspace` et `AgriWorkspace`.
+
+## Nouveautés V25.0.0 — Référentiel Maître Layouts V2.0
+- Ajout de `src/architecture/referentielV2.ts` (`LAY-01..18`, `TER-001..020`, `MK-00..14`, `V01..V22`, 12 états UI obligatoires, tokens sémantiques WCAG 2.2 AA).
+- Ajout de `src/components/v6/ContentTrustBadge.tsx` et `src/components/v6/ReferentielLayoutExplorer.tsx` (monté dans l'Observatoire / Gouvernance).
+- Séparation stricte public / admin dans `TerritorialLevelLayout.tsx` : le bouton `Piloter les blocs` est masqué tant que `canEdit` n'est pas vrai (`admin_nenyo`, `superviseur` ou `collectivite` authentifié).
+- Matrice d'exécution Vague 1 : `NENYO_VAGUE1_EXECUTION_MATRIX_V25.md`.

@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { AdministrativeUnit } from '../../types/nenyo';
 import { loadCollection, saveRecord } from '../../services/dataRepository';
+import { resolveLayoutForUnit } from '../../architecture/referentielV2';
+import { ContentTrustBadge } from './ContentTrustBadge';
 
 interface PortalBlockPreset {
   id: string;
@@ -28,16 +30,10 @@ interface PortalBlockPreset {
 interface TerritorialLevelLayoutProps {
   unit: AdministrativeUnit;
   childrenCount: number;
+  canEdit?: boolean;
 }
 
-type LayoutTier = 'macro' | 'hub' | 'local';
-
-function resolveTier(levelCode: string): LayoutTier {
-  const code = (levelCode || '').toLowerCase();
-  if (code === 'continent' || code === 'subregion' || code === 'country') return 'macro';
-  if (code === 'region' || code === 'prefecture' || code === 'district' || code === 'metropolitan') return 'hub';
-  return 'local';
-}
+import type { PortalTier as LayoutTier } from '../../architecture/referentielV2';
 
 function buildPresets(unit: AdministrativeUnit, tier: LayoutTier, childrenCount: number): PortalBlockPreset[] {
   if (tier === 'macro') {
@@ -124,8 +120,9 @@ function buildPresets(unit: AdministrativeUnit, tier: LayoutTier, childrenCount:
   ];
 }
 
-export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({ unit, childrenCount }) => {
-  const tier = resolveTier(unit.levelCode);
+export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({ unit, childrenCount, canEdit = false }) => {
+  const layoutMeta = resolveLayoutForUnit(unit.levelCode);
+  const tier = layoutMeta.tier;
   const initialPresets = buildPresets(unit, tier, childrenCount);
   const [blocks, setBlocks] = useState<PortalBlockPreset[]>(initialPresets);
   const [source, setSource] = useState<'supabase' | 'local-fallback'>('local-fallback');
@@ -185,24 +182,27 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({ 
       : 'Vitrine Communautaire & Locale';
 
   const TierIcon = tier === 'macro' ? Globe2 : tier === 'hub' ? Building2 : MapPin;
-  const visibleBlocks = adminEdit ? blocks : blocks.filter((b) => b.enabled);
+  const visibleBlocks = canEdit && adminEdit ? blocks : blocks.filter((b) => b.enabled);
 
   return (
     <section className={`v24-level-shell tier-${tier}`} aria-label={`${tierLabel} ${unit.name}`}>
       <div className="v24-level-head">
         <div>
           <span className="v24-tier-pill">
-            <TierIcon size={12} /> {tierLabel} · {unit.levelLabel}
+            <TierIcon size={12} /> {layoutMeta.layoutId} · {layoutMeta.templateCode} · {tierLabel}
           </span>
           <h2>Structure pré-configurée prête pour {unit.name}</h2>
         </div>
         <div className="v24-level-actions">
+          <ContentTrustBadge kind={source === 'supabase' ? 'verifie' : 'modele'} compact />
           <span className="v23-source-badge" data-source={source}>
             <Database size={12} /> {source === 'supabase' ? 'Supabase live' : 'Preset actif'}
           </span>
-          <button type="button" className="v24-ghost-btn" onClick={() => setAdminEdit((v) => !v)}>
-            {adminEdit ? 'Terminer' : 'Piloter les blocs'}
-          </button>
+          {canEdit && (
+            <button type="button" className="v24-ghost-btn" onClick={() => setAdminEdit((v) => !v)}>
+              {adminEdit ? 'Terminer' : 'Piloter les blocs'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -213,7 +213,7 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({ 
             <article key={b.id} className={`v24-block-card ${b.enabled ? '' : 'is-hidden'}`}>
               <div className="v24-block-top">
                 <span className="v24-block-icon"><Icon size={16} /></span>
-                {adminEdit && (
+                {canEdit && adminEdit && (
                   <button type="button" className="v24-toggle-btn" onClick={() => toggleBlock(b.id)}>
                     {b.enabled ? 'Masquer' : 'Afficher'}
                   </button>
@@ -235,7 +235,7 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({ 
         <span><Sparkles size={13} /> Blocs modifiables sans code</span>
       </div>
 
-      {adminEdit && (
+      {canEdit && adminEdit && (
         <div className="v24-save-bar">
           <button type="button" className="v22-submit-btn" onClick={saveLayoutPreset}>
             <Save size={14} /> Sauvegarder la configuration ({unit.name})
