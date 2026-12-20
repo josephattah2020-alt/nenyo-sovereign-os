@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (26.2.0)', () => {
+test('package.json and README.md versions are synchronized (27.0.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '26.2.0');
-  assert.ok(readme.includes('26.2.0'));
+  assert.equal(pkg.version, '27.0.0');
+  assert.ok(readme.includes('27.0.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -347,4 +347,14 @@ test('V26.2 TerritorialLevelLayout consumes getVerifiedPackForUnit with safe onE
   assert.ok(tll.includes('onError='));
   assert.ok(tll.includes('v262-stats-row'));
   assert.ok(tll.includes('v262-sectors-bar'));
+});
+
+test('V27.0 EcosystemLivingHub provides directory, gamification, radio/culture, and SHA-256 invoice generator', () => {
+  const seed = fs.readFileSync(path.join(root, 'src', 'data', 'nenyoEcosystemSeedData.ts'), 'utf8');
+  assert.ok(seed.includes('DIRECTORY_SEED') && seed.includes('VILLAGE_CHALLENGES_SEED') && seed.includes('RADIO_SCHEDULE_SEED'));
+  const hub = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'EcosystemLivingHub.tsx'), 'utf8');
+  assert.ok(hub.includes("crypto.subtle.digest('SHA-256'"));
+  assert.ok(hub.includes('window.print()'));
+  const app = fs.readFileSync(path.join(root, 'src', 'App.tsx'), 'utf8');
+  assert.ok(app.includes('<EcosystemLivingHub '));
 });

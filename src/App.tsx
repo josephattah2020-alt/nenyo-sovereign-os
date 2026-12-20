@@ -57,6 +57,7 @@ import { MarketplaceId } from './components/v6/TwelveMarketplacesHub';
 import { GovernanceObservatoryView } from './components/v6/GovernanceObservatoryView';
 import { ReferentielLayoutExplorer } from './components/v6/ReferentielLayoutExplorer';
 import { SocialShareFeedbackBar } from './components/v6/SocialShareFeedbackBar';
+import { EcosystemLivingHub } from './components/v6/EcosystemLivingHub';
 import { EcosystemAppLauncher } from './components/v6/EcosystemAppLauncher';
 import { resolveTenantFromLocation } from './services/tenantRouter';
 import { HomePortalView } from './components/v6/HomePortalView';
@@ -564,19 +565,22 @@ export function App() {
       <main className="v6-main">
         <div className="v6-container">
           {section === 'home' && (
-            <HomePortalView
-              lang={lang}
-              units={units}
-              activeUnit={activeUnit}
-              liteMode={liteMode}
-              searchQuery={searchQuery}
-              projects={projects}
-              listings={listings}
-              onSearchChange={setSearchQuery}
-              onNavigate={handleNavigate}
-              onSelectUnit={handleSelectUnitAndOpenPortal}
-              onOpenTerritoryPicker={handleOpenPicker}
-            />
+            <>
+              <HomePortalView
+                lang={lang}
+                units={units}
+                activeUnit={activeUnit}
+                liteMode={liteMode}
+                searchQuery={searchQuery}
+                projects={projects}
+                listings={listings}
+                onSearchChange={setSearchQuery}
+                onNavigate={handleNavigate}
+                onSelectUnit={handleSelectUnitAndOpenPortal}
+                onOpenTerritoryPicker={handleOpenPicker}
+              />
+              <EcosystemLivingHub activeUnit={activeUnit} />
+            </>
           )}
 
           {section === 'territories' && (

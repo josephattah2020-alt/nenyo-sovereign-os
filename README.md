@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `26.2.0`
+> **Version** : `27.0.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -87,3 +87,11 @@ npm run build
 ## Nouveautés V26.2.0 — Pack de Pré-Configuration RGPH-5 & Galeries Territoriales
 - Ajout de `src/data/verifiedTerritorialMediaPack.ts` regroupant les chiffres officiels **RGPH-5 INSEED 2022** (Togo `8 095 498`, DAGL `2 188 376`, Danyi `40 240`, Danyi 1 `25 820`, Danyi 2 `14 420`), la campagne café-cacao `2026–2027` et les photographies réelles créditées (Port Autonome de Lomé, Grand Marché Assigamé, Abbaye de Danyi-Dzogbégan, Café Togo, Koutammakou UNESCO, Monument de l'Indépendance, Cascade de Womé).
 - Intégré dans `TerritorialLevelLayout.tsx` avec `onError` fallback local automatique et bandeau d'atouts/filières.
+
+## Nouveautés V27.0.0 — Hub Vivant Complet (sans API externe requise)
+- Ajout de `src/data/nenyoEcosystemSeedData.ts` et `src/components/v6/EcosystemLivingHub.tsx` monté sur l'accueil (`src/App.tsx`).
+- 4 modules interactifs complets prêts dès maintenant :
+  1. **Annuaires & Diaspora** (recherche + filtres par catégorie/ville/territoire).
+  2. **Classement & Défis inter-villages** (gamification, barres de transparence et badges).
+  3. **Radio & Culture** (grille WebRadio communautaire + mémoire, artisanat et proverbes locaux).
+  4. **Facture Proforma & Preuve SHA-256** (calcul dynamique, impression PDF et véritable empreinte SHA-256 via `crypto.subtle.digest`).
