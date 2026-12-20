@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
   CheckCircle2,
@@ -14,7 +14,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { persistToSupabaseTable } from '../../services/supabaseClient';
+import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 
 export interface DevelopmentProjectDossier {
   id: string;
@@ -230,6 +230,64 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
     contact: '',
   });
   const [toast, setToast] = useState<string | null>(null);
+  const [cloudStatus, setCloudStatus] = useState<'checking' | 'connected' | 'local'>('checking');
+
+  useEffect(() => {
+    let active = true;
+    fetchFromSupabaseTable<{
+      id: number;
+      territory_id: string;
+      territory_name: string;
+      actor_name: string;
+      sector: string;
+      title: string;
+      budget_target_fcfa: number;
+      content_state?: string;
+      created_at?: string;
+    }>('territorial_projects', '&order=created_at.desc&limit=50')
+      .then((rows) => {
+        if (!active) return;
+        if (rows === null) {
+          setCloudStatus('local');
+          return;
+        }
+        setCloudStatus('connected');
+        if (rows.length > 0) {
+          const mapped: DevelopmentProjectDossier[] = rows.map((r) => ({
+            id: `sb-proj-${r.id}`,
+            territoryName: r.territory_name || activeTerritoryName,
+            territoryUnitId: r.territory_id || activeTerritoryId,
+            actorType: 'Village / Communauté',
+            actorName: r.actor_name || 'Porteur local',
+            sector: (['Eau & Assainissement', 'Éducation', 'Santé', 'Énergie Solaire', 'Agro-industrie', 'Infrastructures'].includes(r.sector)
+              ? r.sector
+              : 'Infrastructures') as DevelopmentProjectDossier['sector'],
+            title: r.title,
+            summary: 'Dossier synchronisé depuis la base Supabase NENYO.',
+            beneficiaries: 'À préciser lors du diagnostic',
+            budgetTargetFcfa: Number(r.budget_target_fcfa) || 0,
+            verifiedMobilizedFcfa: 0,
+            currentStage: r.content_state === 'verifie' ? 5 : 1,
+            fundingType: 'Cofinancement Collectivité + Diaspora',
+            fundingSources: ['Diaspora', 'Habitants', 'ONG & Fondations'],
+            tranches: [{ label: 'Tranche 1 · Étude & devis vérifié', percent: 100, status: 'En attente de preuve' }],
+            verifiedHuman: r.content_state === 'verifie',
+            createdAt: (r.created_at || new Date().toISOString()).slice(0, 10),
+          }));
+          setDossiers((prev) => {
+            const existingTitles = new Set(prev.map((d) => d.title.toLowerCase()));
+            const fresh = mapped.filter((m) => !existingTitles.has(m.title.toLowerCase()));
+            return fresh.length > 0 ? [...fresh, ...prev] : prev;
+          });
+        }
+      })
+      .catch(() => {
+        if (active) setCloudStatus('local');
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeTerritoryId, activeTerritoryName]);
 
   const [newProj, setNewProj] = useState({
     actorType: 'Village / Communauté' as DevelopmentProjectDossier['actorType'],
@@ -354,6 +412,15 @@ export const DevelopmentAndFundingHub: React.FC<DevelopmentAndFundingHubProps> =
           Transformez un besoin local (forage, école, dispensaire, unité agricole, énergie solaire) en dossier vérifié, finançable par tranches auprès de la diaspora, des ONG, des fondations, des entreprises (RSE) et des institutions — sans attendre passivement.
         </p>
 
+        <div className="v171-sync-row">
+          <span className={`v171-sync-pill ${cloudStatus === 'connected' ? 'is-live' : 'is-local'}`}>
+            {cloudStatus === 'connected'
+              ? 'Supabase connecté · Projets synchronisés'
+              : cloudStatus === 'checking'
+              ? 'Vérification Supabase…'
+              : 'Mode local (non synchronisé) · Aucun paiement réel actif'}
+          </span>
+        </div>
         <div className="v15-dev-nav">
           <button
             type="button"

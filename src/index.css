@@ -6892,3 +6892,55 @@ button.v6-subcard:hover {
   background: #FEF3C7;
   color: #92400E;
 }
+
+/* === V17.1: Correction barre mobile paysage & badge de synchronisation honnête === */
+.v171-sync-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v171-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.v171-sync-pill.is-live {
+  background: rgba(0, 150, 110, 0.12);
+  color: #007A59;
+  border: 1px solid rgba(0, 150, 110, 0.28);
+}
+.v171-sync-pill.is-local {
+  background: rgba(255, 107, 53, 0.12);
+  color: #C2410C;
+  border: 1px solid rgba(255, 107, 53, 0.28);
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .v6-bottom-nav, .v6-mobile-nav {
+    height: 46px !important;
+    min-height: 46px !important;
+    bottom: 6px !important;
+    padding: 2px 8px !important;
+  }
+  .v6-bottom-nav button, .v6-mobile-nav button, .v6-bottom-item {
+    padding: 2px 4px !important;
+    gap: 1px !important;
+  }
+  .v6-bottom-nav button span, .v6-mobile-nav button span, .v6-bottom-item span {
+    font-size: 9px !important;
+    line-height: 1 !important;
+  }
+  .v6-bottom-nav button svg, .v6-mobile-nav button svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  main, .v6-main, .v6-shell {
+    padding-bottom: 68px !important;
+  }
+}
+

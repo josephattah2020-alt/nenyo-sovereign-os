@@ -3,6 +3,46 @@
 
 import { AdministrativeUnit } from '../types/nenyo';
 
+
+export function formatDeTerritory(rawName: string): string {
+  const n = rawName.trim();
+  const lower = n.toLowerCase();
+  if (lower.startsWith('préfecture ') || lower.startsWith('prefecture ') || lower.startsWith('commune ') || lower.startsWith('région ') || lower.startsWith('region ') || lower.startsWith('sous-région ') || lower.startsWith('sous-region ') || lower.startsWith('république ') || lower.startsWith('republique ')) {
+    return `de la ${n}`;
+  }
+  if (lower.startsWith('canton ') || lower.startsWith('district ') || lower.startsWith('village ') || lower.startsWith('quartier ')) {
+    return `du ${n}`;
+  }
+  if (lower.startsWith('afrique')) {
+    return `d’${n}`;
+  }
+  if (lower === 'togo') {
+    return `du ${n}`;
+  }
+  if (/^[aeiouéèêàâîïôùû]/i.test(n)) {
+    return `d’${n}`;
+  }
+  return `de ${n}`;
+}
+
+export function formatDepuisTerritory(rawName: string): string {
+  const n = rawName.trim();
+  const lower = n.toLowerCase();
+  if (lower.startsWith('préfecture ') || lower.startsWith('prefecture ') || lower.startsWith('commune ') || lower.startsWith('région ') || lower.startsWith('region ') || lower.startsWith('sous-région ') || lower.startsWith('sous-region ') || lower.startsWith('république ') || lower.startsWith('republique ')) {
+    return `depuis la ${n}`;
+  }
+  if (lower.startsWith('canton ') || lower.startsWith('district ') || lower.startsWith('village ') || lower.startsWith('quartier ')) {
+    return `depuis le ${n}`;
+  }
+  if (lower.startsWith('afrique')) {
+    return `depuis l’${n}`;
+  }
+  if (lower === 'togo') {
+    return `depuis le ${n}`;
+  }
+  return `depuis ${n}`;
+}
+
 export interface ShowcaseKpi {
   id: string;
   label: string;
@@ -284,7 +324,7 @@ export function buildDefaultShowcase(unit: AdministrativeUnit, childrenCount: nu
         {
           id: 'n3',
           category: 'Tourisme & Terroir',
-          title: `Promotion des circuits écotouristiques et du patrimoine culturel de ${n}`,
+          title: `Promotion des circuits écotouristiques et du patrimoine culturel ${formatDeTerritory(n)}`,
           date: 'Novembre 2026',
           summary: 'Réservation directe des guides locaux, hébergements et découvertes gastronomiques.',
         },
@@ -295,13 +335,13 @@ export function buildDefaultShowcase(unit: AdministrativeUnit, childrenCount: nu
         { id: 's3', title: 'Alertes Météo, Routes & Sécurité', schedule: '24h/24', channel: 'Diffusion locale', description: 'Informations terrain sur l’état des pistes, pluies et avis publics.' },
       ],
       actors: [
-        { id: 'a1', type: 'Coopératives', name: `Union des Producteurs de ${n}`, specialty: 'Café, cacao, vivriers & transformation locale', verified: true },
+        { id: 'a1', type: 'Coopératives', name: `Union des Producteurs ${formatDeTerritory(n)}`, specialty: 'Café, cacao, vivriers & transformation locale', verified: true },
         { id: 'a2', type: 'Tourisme', name: `Office & Guides de ${chef}`, specialty: 'Circuits nature, patrimoine et accueil visiteurs', verified: true },
         { id: 'a3', type: 'Transport', name: `Corridor Fret ${chef} ↔ Lomé`, specialty: 'Navettes colis et évacuation des récoltes', verified: true },
       ],
       agendaAndProjects: [
-        { id: 'e1', date: 'En cours', title: `Programme d’équipement solaire et hydraulique de ${n}`, location: n, kind: 'Projet prioritaire' },
-        { id: 'e2', date: 'Janvier 2027', title: `Forum Économique & Diaspora de ${n}`, location: chef, kind: 'Événement' },
+        { id: 'e1', date: 'En cours', title: `Programme d’équipement solaire et hydraulique ${formatDeTerritory(n)}`, location: n, kind: 'Projet prioritaire' },
+        { id: 'e2', date: 'Janvier 2027', title: `Forum Économique & Diaspora ${formatDeTerritory(n)}`, location: chef, kind: 'Événement' },
       ],
     };
   }

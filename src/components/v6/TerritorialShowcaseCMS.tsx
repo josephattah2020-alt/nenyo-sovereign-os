@@ -49,6 +49,7 @@ import {
   ShowcaseNewsItem,
   ShowcaseServiceItem,
   TerritorialShowcaseData,
+  formatDepuisTerritory,
 } from '../../data/territorialShowcaseEngine';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 import { DanyiConnectMediaHub } from './DanyiConnectMediaHub';
@@ -1385,7 +1386,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
               ))}
             </div>
             <div className="v14-graph-card" style={{ marginTop: 10 }}>
-              <div className="v14-obs-kicker">INVESTIR & COMMERCER DEPUIS {unit.name.toUpperCase()}</div>
+              <div className="v14-obs-kicker">INVESTIR & COMMERCER {formatDepuisTerritory(unit.name).toUpperCase()}</div>
               <div className="v14-graph-links" style={{ marginTop: 8 }}>
                 {[
                   { label: 'NENYO Trade', sub: 'B2C · C2C · B2B · B2G' },
