@@ -16,6 +16,7 @@ import { AdministrativeUnit } from '../../types/nenyo';
 import { loadCollection, saveRecord } from '../../services/dataRepository';
 import { resolveLayoutForUnit } from '../../architecture/referentielV2';
 import type { PortalTier as LayoutTier } from '../../architecture/referentielV2';
+import { getVerifiedPackForUnit } from '../../data/verifiedTerritorialMediaPack';
 import { ContentTrustBadge } from './ContentTrustBadge';
 
 interface PortalBlockPreset {
@@ -26,6 +27,8 @@ interface PortalBlockPreset {
   ctaLabel: string;
   targetPath: string;
   image: string;
+  fallbackImage: string;
+  credit: string;
   eyebrow: string;
   enabled: boolean;
 }
@@ -36,113 +39,92 @@ interface TerritorialLevelLayoutProps {
   canEdit?: boolean;
 }
 
-function buildPresets(unit: AdministrativeUnit, tier: LayoutTier, childrenCount: number): PortalBlockPreset[] {
+function buildPresets(unit: AdministrativeUnit, tier: LayoutTier): PortalBlockPreset[] {
+  const pack = getVerifiedPackForUnit(unit);
+  const [s0, s1, s2] = pack.slides;
+
   if (tier === 'macro') {
     return [
       {
-        id: 'macro-observatory',
-        eyebrow: 'Économie & échanges',
-        title: `${unit.name} connecté aux grands marchés africains`,
-        subtitle: 'Catalogue fédéré & sourcing direct',
-        body: `Un écosystème unifié qui relie ${childrenCount} territoires et met en relation producteurs, commerçants et acheteurs professionnels.`,
+        id: 'macro-lead',
+        eyebrow: pack.badge,
+        title: s0.title,
+        subtitle: s0.subtitle,
+        body: s0.subtitle,
         ctaLabel: 'Explorer Products',
         targetPath: '/markets/products',
-        image: '/images/og-nenyo.jpg',
+        image: s0.url,
+        fallbackImage: s0.fallbackUrl,
+        credit: s0.credit,
         enabled: true,
       },
       {
-        id: 'macro-corridors',
-        eyebrow: 'Filières agricoles',
-        title: 'Valoriser les récoltes et les coopératives',
-        subtitle: 'Lots de terroir prêts pour l’export',
-        body: 'Café, cacao, céréales et transformations locales présentés avec prix par palier et mise en relation directe.',
-        ctaLabel: 'Ouvrir Agri',
-        targetPath: '/markets/agri',
-        image: '/images/promo-agri.jpg',
-        enabled: true,
-      },
-      {
-        id: 'macro-tourism',
-        eyebrow: 'Attractivité & patrimoine',
-        title: 'Découvrir les destinations et savoir-faire',
-        subtitle: 'Circuits, accueil & culture',
-        body: 'Mettez en lumière les paysages, artisans et initiatives locales pour attirer visiteurs et diaspora.',
+        id: 'macro-second',
+        eyebrow: 'Patrimoine & rayonnement',
+        title: s1.title,
+        subtitle: s1.subtitle,
+        body: s1.subtitle,
         ctaLabel: 'Voir Tourism',
         targetPath: '/markets/tourism',
-        image: '/images/promo-tourism.jpg',
-        enabled: true,
-      },
-    ];
-  }
-  if (tier === 'hub') {
-    return [
-      {
-        id: 'hub-market',
-        eyebrow: 'Place de marché locale',
-        title: `Le dynamisme économique de ${unit.name}`,
-        subtitle: 'Producteurs, artisans & commerçants réunis',
-        body: 'Achetez directement auprès des acteurs du territoire ou publiez vos produits en quelques minutes grâce à l’assistant vendeur.',
-        ctaLabel: 'Découvrir le marché',
-        targetPath: '/markets/products',
-        image: '/images/danyi-marche.jpg',
+        image: s1.url,
+        fallbackImage: s1.fallbackUrl,
+        credit: s1.credit,
         enabled: true,
       },
       {
-        id: 'hub-agri',
-        eyebrow: 'Terroir & récoltes',
-        title: 'Filières agricoles & coopératives',
-        subtitle: `Réseau de ${childrenCount} sous-territoires`,
-        body: 'Consultez les récoltes disponibles, les commandes groupées et les débouchés pour mieux rémunérer les producteurs.',
-        ctaLabel: 'Voir les lots Agri',
+        id: 'macro-third',
+        eyebrow: 'Filières agricoles',
+        title: s2.title,
+        subtitle: s2.subtitle,
+        body: s2.subtitle,
+        ctaLabel: 'Ouvrir Agri',
         targetPath: '/markets/agri',
-        image: '/images/promo-agri.jpg',
-        enabled: true,
-      },
-      {
-        id: 'hub-tourism',
-        eyebrow: 'Tourisme & découverte',
-        title: 'Patrimoine vivant et initiatives locales',
-        subtitle: 'Sites naturels, accueil & projets',
-        body: 'Explorez les lieux emblématiques, hébergements et acteurs qui font rayonner la région.',
-        ctaLabel: 'Explorer Tourism',
-        targetPath: '/markets/tourism',
-        image: '/images/promo-tourism.jpg',
+        image: s2.url,
+        fallbackImage: s2.fallbackUrl,
+        credit: s2.credit,
         enabled: true,
       },
     ];
   }
+
   return [
     {
-      id: 'local-village',
-      eyebrow: 'Vie du territoire',
-      title: `Bienvenue à ${unit.name}`,
-      subtitle: 'Produits locaux, services & entraide',
-      body: 'Tout ce qui fait vivre la localité réuni en un seul endroit : commerces de proximité, projets communautaires et actualités utiles.',
-      ctaLabel: 'Voir les produits locaux',
+      id: `${tier}-lead`,
+      eyebrow: pack.badge,
+      title: s0.title,
+      subtitle: s0.subtitle,
+      body: s0.subtitle,
+      ctaLabel: tier === 'hub' ? 'Découvrir le marché' : 'Voir les produits locaux',
       targetPath: '/markets/products',
-      image: '/images/danyi-village.jpg',
+      image: s0.url,
+      fallbackImage: s0.fallbackUrl,
+      credit: s0.credit,
       enabled: true,
     },
     {
-      id: 'local-agri',
-      eyebrow: 'Récoltes & savoir-faire',
-      title: 'Vendre directement depuis le village',
-      subtitle: 'Sans intermédiaires inutiles',
-      body: 'Les habitants, agriculteurs et artisans présentent leurs offres et touchent des clients au-delà de leur commune.',
-      ctaLabel: 'Ouvrir Agri',
+      id: `${tier}-second`,
+      eyebrow: 'Terroir & économie',
+      title: s1.title,
+      subtitle: s1.subtitle,
+      body: s1.subtitle,
+      ctaLabel: 'Voir les lots Agri',
       targetPath: '/markets/agri',
-      image: '/images/promo-agri.jpg',
+      image: s1.url,
+      fallbackImage: s1.fallbackUrl,
+      credit: s1.credit,
       enabled: true,
     },
     {
-      id: 'local-services',
-      eyebrow: 'Services de proximité',
-      title: 'Marché hebdomadaire & métiers locaux',
-      subtitle: 'Contacts rapides et prestations',
-      body: 'Retrouvez les artisans, transporteurs, techniciens et services disponibles autour de vous.',
-      ctaLabel: 'Voir Services',
-      targetPath: '/markets/services',
-      image: '/images/danyi-marche.jpg',
+      id: `${tier}-third`,
+      eyebrow: 'Découverte & services',
+      title: s2.title,
+      subtitle: s2.subtitle,
+      body: s2.subtitle,
+      ctaLabel: tier === 'hub' ? 'Explorer Tourism' : 'Voir Services',
+      targetPath: tier === 'hub' ? '/markets/tourism' : '/markets/services',
+      image: s2.url,
+      fallbackImage: s2.fallbackUrl,
+      credit: s2.credit,
       enabled: true,
     },
   ];
@@ -155,24 +137,28 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
 }) => {
   const layoutMeta = resolveLayoutForUnit(unit.levelCode);
   const tier = layoutMeta.tier;
-  const initialPresets = buildPresets(unit, tier, childrenCount);
+  const pack = getVerifiedPackForUnit(unit);
+  const initialPresets = buildPresets(unit, tier);
   const [blocks, setBlocks] = useState<PortalBlockPreset[]>(initialPresets);
   const [source, setSource] = useState<'supabase' | 'local-fallback'>('local-fallback');
   const [adminEdit, setAdminEdit] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    setBlocks(buildPresets(unit, tier, childrenCount));
+    const fresh = buildPresets(unit, tier);
+    setBlocks(fresh);
     let active = true;
-    loadCollection<PortalBlockPreset>('contents', `nenyo_v24_layout_${unit.id}`, initialPresets).then((res) => {
+    loadCollection<PortalBlockPreset>('contents', `nenyo_v24_layout_${unit.id}`, fresh).then((res) => {
       if (!active) return;
       if (Array.isArray(res.data) && res.data.length > 0 && 'ctaLabel' in res.data[0]) {
         const merged = res.data.map((item, idx) => ({
-          ...initialPresets[idx % initialPresets.length],
+          ...fresh[idx % fresh.length],
           ...item,
-          image: item.image || initialPresets[idx % initialPresets.length].image,
-          eyebrow: item.eyebrow || initialPresets[idx % initialPresets.length].eyebrow,
-          subtitle: item.subtitle || initialPresets[idx % initialPresets.length].subtitle,
+          image: item.image || fresh[idx % fresh.length].image,
+          fallbackImage: item.fallbackImage || fresh[idx % fresh.length].fallbackImage,
+          credit: item.credit || fresh[idx % fresh.length].credit,
+          eyebrow: item.eyebrow || fresh[idx % fresh.length].eyebrow,
+          subtitle: item.subtitle || fresh[idx % fresh.length].subtitle,
         }));
         setBlocks(merged);
       }
@@ -215,23 +201,16 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
 
   const TierIcon = tier === 'macro' ? Globe2 : tier === 'hub' ? Building2 : MapPin;
   const visibleBlocks = canEdit && adminEdit ? blocks : blocks.filter((b) => b.enabled);
-  const sectionTitle =
-    tier === 'macro'
-      ? `Un écosystème vivant à l’échelle de ${unit.name}`
-      : tier === 'hub'
-      ? `Découvrir, produire et entreprendre — ${unit.name}`
-      : `Au cœur de la vie locale à ${unit.name}`;
-
   const [leadBlock, ...secondaryBlocks] = visibleBlocks;
 
   return (
-    <section className={`v26-editorial-shell tier-${tier}`} aria-label={sectionTitle}>
+    <section className={`v26-editorial-shell tier-${tier}`} aria-label={pack.headline}>
       <div className="v26-editorial-head">
         <div>
           <span className="v26-editorial-kicker">
-            <TierIcon size={13} /> {unit.levelLabel} · {unit.name}
+            <TierIcon size={13} /> {pack.badge}
           </span>
-          <h2>{sectionTitle}</h2>
+          <h2>{pack.headline}</h2>
         </div>
 
         {canEdit && (
@@ -247,10 +226,32 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
         )}
       </div>
 
+      {/* Chiffres & repères officiels vérifiés */}
+      <div className="v262-stats-row">
+        {pack.stats.map((st) => (
+          <div key={st.label} className="v262-stat-card">
+            <span className="v262-stat-label">{st.label}</span>
+            <strong className="v262-stat-val">{st.value}</strong>
+            {st.source && <small className="v262-stat-src">{st.source}</small>}
+          </div>
+        ))}
+      </div>
+
+      {/* Bento éditorial photo plein cadre avec repli local hors-ligne */}
       {leadBlock && (
         <div className={`v26-bento-grid layout-${tier}`}>
           <article className={`v26-story-card is-lead ${leadBlock.enabled ? '' : 'is-muted'}`}>
-            <img src={leadBlock.image} alt={leadBlock.title} loading="eager" />
+            <img
+              src={leadBlock.image}
+              alt={leadBlock.title}
+              loading="eager"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (img.src.indexOf(leadBlock.fallbackImage) === -1) {
+                  img.src = leadBlock.fallbackImage;
+                }
+              }}
+            />
             <div className="v26-story-scrim" />
             <div className="v26-story-content">
               <div className="v26-story-top">
@@ -263,16 +264,29 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
               </div>
               <h3>{leadBlock.title}</h3>
               <p className="v26-story-sub">{leadBlock.body}</p>
-              <button type="button" className="v26-story-cta" onClick={() => navigate(leadBlock.targetPath)}>
-                {leadBlock.ctaLabel} <ArrowRight size={15} />
-              </button>
+              <div className="v262-card-foot">
+                <button type="button" className="v26-story-cta" onClick={() => navigate(leadBlock.targetPath)}>
+                  {leadBlock.ctaLabel} <ArrowRight size={15} />
+                </button>
+                <span className="v262-credit">Photo : {leadBlock.credit}</span>
+              </div>
             </div>
           </article>
 
           <div className="v26-bento-side">
             {secondaryBlocks.map((b) => (
               <article key={b.id} className={`v26-story-card is-compact ${b.enabled ? '' : 'is-muted'}`}>
-                <img src={b.image} alt={b.title} loading="lazy" />
+                <img
+                  src={b.image}
+                  alt={b.title}
+                  loading="lazy"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.src.indexOf(b.fallbackImage) === -1) {
+                      img.src = b.fallbackImage;
+                    }
+                  }}
+                />
                 <div className="v26-story-scrim" />
                 <div className="v26-story-content">
                   <div className="v26-story-top">
@@ -285,15 +299,26 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
                   </div>
                   <h3>{b.title}</h3>
                   <p className="v26-story-sub">{b.subtitle}</p>
-                  <button type="button" className="v26-story-cta secondary" onClick={() => navigate(b.targetPath)}>
-                    {b.ctaLabel} <ArrowRight size={14} />
-                  </button>
+                  <div className="v262-card-foot">
+                    <button type="button" className="v26-story-cta secondary" onClick={() => navigate(b.targetPath)}>
+                      {b.ctaLabel} <ArrowRight size={14} />
+                    </button>
+                    <span className="v262-credit">{b.credit}</span>
+                  </div>
                 </div>
               </article>
             ))}
           </div>
         </div>
       )}
+
+      {/* Filières & atouts phares */}
+      <div className="v262-sectors-bar">
+        <span className="v262-sectors-title">Atouts &amp; filières :</span>
+        {pack.flagshipSectors.map((sector) => (
+          <span key={sector} className="v262-sector-chip">{sector}</span>
+        ))}
+      </div>
 
       <div className="v26-quick-stats">
         <div>

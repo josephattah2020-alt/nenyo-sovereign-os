@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (26.1.0)', () => {
+test('package.json and README.md versions are synchronized (26.2.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '26.1.0');
-  assert.ok(readme.includes('26.1.0'));
+  assert.equal(pkg.version, '26.2.0');
+  assert.ok(readme.includes('26.2.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -305,11 +305,12 @@ test('V26.0 public facade hides internal studio button, role names, and referent
 
 test('V26.0 TerritorialLevelLayout renders visual bento editorial showcase with images', () => {
   const tll = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritorialLevelLayout.tsx'), 'utf8');
+  const pack = fs.readFileSync(path.join(root, 'src', 'data', 'verifiedTerritorialMediaPack.ts'), 'utf8');
   assert.ok(tll.includes('v26-bento-grid'));
-  assert.ok(tll.includes('/images/danyi-marche.jpg'));
-  assert.ok(tll.includes('/images/danyi-village.jpg'));
-  assert.ok(tll.includes('/images/promo-agri.jpg'));
-  assert.ok(tll.includes('/images/promo-tourism.jpg'));
+  assert.ok(pack.includes('/images/danyi-marche.jpg'));
+  assert.ok(pack.includes('/images/danyi-village.jpg'));
+  assert.ok(pack.includes('/images/promo-agri.jpg'));
+  assert.ok(pack.includes('/images/promo-tourism.jpg'));
 });
 
 test('V26.1 mobile back-office tab is gated behind canManageTerritory and self-parent bug is fixed', () => {
@@ -326,4 +327,24 @@ test('V26.1 CSS enforces single-row scrollable mobile .v9-subtabs', () => {
   const css = fs.readFileSync(path.join(root, 'src', 'index.css'), 'utf8');
   assert.ok(css.includes('/* V26.1 mobile subtabs fix */'));
   assert.ok(css.includes('flex-wrap: nowrap !important'));
+});
+
+test('V26.2 verifiedTerritorialMediaPack embeds RGPH-5 2022 figures and credit-safe photos', () => {
+  const p = path.join(root, 'src', 'data', 'verifiedTerritorialMediaPack.ts');
+  assert.equal(fs.existsSync(p), true);
+  const code = fs.readFileSync(p, 'utf8');
+  assert.ok(code.includes('8 095 498'));
+  assert.ok(code.includes('2 188 376'));
+  assert.ok(code.includes('40 240'));
+  assert.ok(code.includes('Koutammakou'));
+  assert.ok(code.includes('port-autonome-lome.jpg'));
+  assert.ok(code.includes('getVerifiedPackForUnit'));
+});
+
+test('V26.2 TerritorialLevelLayout consumes getVerifiedPackForUnit with safe onError fallback', () => {
+  const tll = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'TerritorialLevelLayout.tsx'), 'utf8');
+  assert.ok(tll.includes('getVerifiedPackForUnit(unit)'));
+  assert.ok(tll.includes('onError='));
+  assert.ok(tll.includes('v262-stats-row'));
+  assert.ok(tll.includes('v262-sectors-bar'));
 });

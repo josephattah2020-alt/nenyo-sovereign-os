@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `26.1.0`
+> **Version** : `26.2.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -83,3 +83,7 @@ npm run build
 - Onglet `Back-Office Délégué (22 Modules)` masqué aux visiteurs publics dans `TerritoryExplorerView.tsx` (réservé aux rôles habilités sous le nom `Administration`).
 - Correction du bug d'auto-tutelle dans `TerritorialBackOfficePanel.tsx` (`parentUnit.id !== unit.id`) et nettoyage complet des titres/sous-titres techniques.
 - Onglets admin `.v9-subtabs` convertis en barre horizontale tactile sur mobile + grille KPI 3 colonnes compacte.
+
+## Nouveautés V26.2.0 — Pack de Pré-Configuration RGPH-5 & Galeries Territoriales
+- Ajout de `src/data/verifiedTerritorialMediaPack.ts` regroupant les chiffres officiels **RGPH-5 INSEED 2022** (Togo `8 095 498`, DAGL `2 188 376`, Danyi `40 240`, Danyi 1 `25 820`, Danyi 2 `14 420`), la campagne café-cacao `2026–2027` et les photographies réelles créditées (Port Autonome de Lomé, Grand Marché Assigamé, Abbaye de Danyi-Dzogbégan, Café Togo, Koutammakou UNESCO, Monument de l'Indépendance, Cascade de Womé).
+- Intégré dans `TerritorialLevelLayout.tsx` avec `onError` fallback local automatique et bandeau d'atouts/filières.
