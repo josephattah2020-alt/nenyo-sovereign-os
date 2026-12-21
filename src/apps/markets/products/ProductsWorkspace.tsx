@@ -1,154 +1,122 @@
+import React, { useState } from 'react';
+import { Package, ShoppingCart, Tag } from 'lucide-react';
 import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import { SellerAiAssistant } from '../SellerAiAssistant';
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Database, Send } from 'lucide-react';
-import { loadCollection, saveRecord } from '../../../services/dataRepository';
+import { saveRecord } from '../../../services/dataRepository';
+import { DataOriginBadge } from '../../../components/v6/DataOriginBadge';
 
 interface ProductsWorkspaceProps {
   territoryName: string;
   onNotify?: (msg: string) => void;
 }
 
-interface VerticalOffer {
-  id: string;
-  title: string;
-  group: string;
-  meta1: string;
-  meta2: string;
-  price: string;
-}
-
-const DEFAULT_OFFERS: VerticalOffer[] = [
-  { id: 'prd-beurre-karite', title: 'Beurre de karité brut certifié', group: 'Agro-industrie', meta1: 'MOQ : 100 kg', meta2: 'Incoterm : EXW / FOB Lomé', price: '3 200 FCFA / kg' },
-  { id: 'prd-kente-plateaux', title: 'Pagnes tissés artisanaux Plateaux', group: 'Artisanat', meta1: 'MOQ : 25 pièces', meta2: 'Origine : Danyi & Kpalimé', price: '18 500 FCFA / u' },
-  { id: 'prd-briques-btc', title: 'Briques en terre compressée (BTC)', group: 'Matériaux', meta1: 'MOQ : 1 000 unités', meta2: 'Livraison : chantier régional', price: '195 FCFA / u' }
+const CATALOG = [
+  { sku: 'NYO-SKU-CAFE01', name: 'Café Robusta des Plateaux (Sac 25 kg)', stock: 140, b2cPrice: 68000, b2bPrice: 58500, origin: 'Danyi 1' },
+  { sku: 'NYO-SKU-GARI02', name: 'Gari fin supérieur (Carton 10 kg)', stock: 310, b2cPrice: 8500, b2bPrice: 7100, origin: 'Atigba' },
+  { sku: 'NYO-SKU-BEUR03', name: 'Beurre de karité brut bio (Seau 20 kg)', stock: 65, b2cPrice: 44000, b2bPrice: 38000, origin: 'Kara' },
 ];
-const FILTERS = ['Tous', 'Agro-industrie', 'Artisanat', 'Matériaux'];
 
 export const ProductsWorkspace: React.FC<ProductsWorkspaceProps> = ({ territoryName, onNotify }) => {
-  const [offers, setOffers] = useState<VerticalOffer[]>(DEFAULT_OFFERS);
-  const [dataSource, setDataSource] = useState<'supabase' | 'local-fallback'>('local-fallback');
-  const [activeFilter, setActiveFilter] = useState('Tous');
-  const [selected, setSelected] = useState<VerticalOffer>(DEFAULT_OFFERS[0]);
-  const [requester, setRequester] = useState('');
-  const [extra1, setExtra1] = useState('');
-  const [extra2, setExtra2] = useState('');
+  const [tradeMode, setTradeMode] = useState<'b2b' | 'b2c'>('b2b');
+  const [selected, setSelected] = useState(CATALOG[0]);
+  const [qty, setQty] = useState('5');
+  const [buyerName, setBuyerName] = useState('');
+  const [saveState, setSaveState] = useState<'server_live' | 'local_saved' | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
 
-  useEffect(() => {
-    let active = true;
-    loadCollection<VerticalOffer>('product_orders', 'nenyo_v23_product_orders_catalog', DEFAULT_OFFERS).then((res) => {
-      if (!active) return;
-      if (Array.isArray(res.data) && res.data.length > 0 && 'title' in res.data[0]) {
-        setOffers(res.data);
-        setSelected(res.data[0]);
-      }
-      setDataSource(res.source);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const unitPrice = tradeMode === 'b2b' ? selected.b2bPrice : selected.b2cPrice;
+  const parsedQty = Math.max(1, Math.min(selected.stock, Number(qty) || 1));
+  const totalXof = unitPrice * parsedQty;
 
-  const visibleOffers = activeFilter === 'Tous' ? offers : offers.filter((o) => o.group === activeFilter);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!requester.trim()) return;
+    if (!buyerName.trim()) return;
+    const orderCode = `ORD-NYO-${Math.floor(10000 + Math.random() * 89999)}`;
     const res = await saveRecord('product_orders', 'nenyo_v23_product_orders', {
-      type: 'product_order',
-      item_ref: selected.id,
-      item_title: selected.title,
-      requester_name: requester.trim(),
-      detail_primary: extra1.trim() || undefined,
-      detail_secondary: extra2.trim() || undefined,
-      territory_name: territoryName,
+      market_id: 'products',
+      order_code: orderCode,
+      sku: selected.sku,
+      product_name: selected.name,
+      mode: tradeMode,
+      quantity: parsedQty,
+      unit_price_fcfa: unitPrice,
+      total_fcfa: totalXof,
+      buyer_name: buyerName.trim(),
+      territory: territoryName,
       created_at: new Date().toISOString(),
     });
-    setDataSource(res.source);
+    setSaveState(res.savedRemote ? 'server_live' : 'local_saved');
     const msg = res.savedRemote
-      ? `Enregistré sur Supabase (${selected.title})`
-      : `Enregistré en file locale synchronisable (${selected.title})`;
+      ? `Commande ${orderCode} (${tradeMode.toUpperCase()}) enregistrée sur le serveur.`
+      : `Commande ${orderCode} sauvegardée localement en attente de sync.`;
     setStatusMsg(msg);
-    setRequester('');
-    setExtra1('');
-    setExtra2('');
-    if (onNotify) onNotify(msg);
+    onNotify?.(msg);
+    setBuyerName('');
+    setRefreshTick((n) => n + 1);
   };
 
   return (
-    <section className="v22-pilot-box">
+    <section className="v22-pilot-box" style={{ borderColor: '#EA580C33' }}>
       <div className="v22-pilot-head">
         <div>
-          <span className="v22-pilot-kicker">NENYO Products · Ventes B2B & Export</span>
-          <h3>Commandes gros, MOQ & incoterms — {territoryName}</h3>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span className="v23-source-badge" data-source={dataSource}>
-            <Database size={12} /> {dataSource === 'supabase' ? 'Catalogue actif' : 'Catalogue disponible'}
+          <span className="v22-pilot-kicker" style={{ color: '#EA580C' }}>
+            <Package size={12} /> NENYO TRADE &amp; PRODUITS · SKU, STOCK &amp; TARIFS B2B/B2C
           </span>
-          <div className="v22-filter-pills">
-            {FILTERS.map((f) => (
-              <button key={f} type="button" className={activeFilter === f ? 'active' : ''} onClick={() => setActiveFilter(f)}>
-                {f}
-              </button>
-            ))}
-          </div>
+          <h3>Catalogue structuré, disponibilité stock &amp; commande directe</h3>
+        </div>
+        <div className="v22-filter-pills">
+          <button type="button" className={tradeMode === 'b2b' ? 'active' : ''} onClick={() => setTradeMode('b2b')}>Mode B2B (Gros)</button>
+          <button type="button" className={tradeMode === 'b2c' ? 'active' : ''} onClick={() => setTradeMode('b2c')}>Mode B2C (Détail)</button>
         </div>
       </div>
 
-      <div className="v22-pilot-grid">
-        {visibleOffers.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`v22-spec-card ${item.id === selected.id ? 'active' : ''}`}
-            onClick={() => setSelected(item)}
-          >
-            <strong>{item.title}</strong>
-            <span>{item.group}</span>
-            <span>{item.meta1}</span>
-            <span>{item.meta2}</span>
-            <span className="v22-spec-price">{item.price}</span>
-          </button>
-        ))}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))', gap: 8, marginBottom: 12 }}>
+        {CATALOG.map((item) => {
+          const p = tradeMode === 'b2b' ? item.b2bPrice : item.b2cPrice;
+          return (
+            <button
+              key={item.sku}
+              type="button"
+              onClick={() => setSelected(item)}
+              style={{
+                textAlign: 'left',
+                padding: 10,
+                borderRadius: 10,
+                cursor: 'pointer',
+                border: selected.sku === item.sku ? '2px solid #EA580C' : '1px solid #e2e8f0',
+                background: selected.sku === item.sku ? '#fff7ed' : '#fff',
+              }}
+            >
+              <div style={{ fontSize: '0.67rem', color: '#9a3412', fontWeight: 700 }}><Tag size={10} style={{ verticalAlign: 'middle' }} /> {item.sku} · {item.origin}</div>
+              <strong style={{ fontSize: '0.82rem', display: 'block', marginTop: 2 }}>{item.name}</strong>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#EA580C', marginTop: 4 }}>{p.toLocaleString('fr-FR')} FCFA</div>
+              <div style={{ fontSize: '0.68rem', color: '#166534' }}>En stock : {item.stock} unités</div>
+            </button>
+          );
+        })}
       </div>
 
-      <form className="v22-pilot-form" onSubmit={handleSubmit}>
-        <div className="v22-form-title">
-          <Send size={15} /> Passer une commande / demande B2B : {selected.title}
+      <form className="v22-pilot-form" onSubmit={handleOrder}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+          <div className="v22-form-title">Commander — {selected.name} ({tradeMode.toUpperCase()})</div>
+          {saveState && <DataOriginBadge state={saveState} />}
         </div>
         <div className="v22-form-row">
-          <input
-            type="text"
-            value={requester}
-            onChange={(e) => setRequester(e.target.value)}
-            placeholder="Entreprise ou acheteur"
-            required
-          />
-          <input
-            type="text"
-            value={extra1}
-            onChange={(e) => setExtra1(e.target.value)}
-            placeholder="Quantité (ex. 100)"
-          />
-          <input
-            type="text"
-            value={extra2}
-            onChange={(e) => setExtra2(e.target.value)}
-            placeholder="Incoterm / livraison (ex. FOB Lomé / Retrait Danyi)"
-          />
+          <input type="text" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} placeholder="Acheteur / Entreprise *" required />
+          <input type="number" min={1} max={selected.stock} value={qty} onChange={(e) => setQty(e.target.value)} placeholder="Quantité" />
         </div>
-        <button type="submit" className="v22-submit-btn">Enregistrer la commande B2B</button>
-        {statusMsg && (
-          <p className="v22-status-note">
-            <CheckCircle2 size={14} /> {statusMsg}
-          </p>
-        )}
+        <div className="v22-estimate-line">
+          Total ({parsedQty} × {unitPrice.toLocaleString('fr-FR')}) : <strong>{totalXof.toLocaleString('fr-FR')} FCFA</strong>
+        </div>
+        <button type="submit" className="v22-submit-btn" style={{ background: '#EA580C' }}>
+          <ShoppingCart size={13} /> Passer la commande
+        </button>
+        {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
       </form>
+
+      <MarketPipelinePanel marketId="products" tableName="product_orders" localCacheKey="nenyo_v23_product_orders" title="Commandes produits suivies" accentColor="#EA580C" refreshTrigger={refreshTick} />
       <SellerAiAssistant territoryName={territoryName} tableName="product_orders" localKey="nenyo_v24_products" onNotify={onNotify} />
-    
-      <MarketPipelinePanel marketId="products" tableName="product_orders" localCacheKey="nenyo_v23_product_orders" title="Commandes produits suivies" accentColor="#EA580C" />
     </section>
   );
 };

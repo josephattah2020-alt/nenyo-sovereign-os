@@ -1,3 +1,4 @@
+import { DataOriginBadge } from '../../../components/v6/DataOriginBadge';
 import React, { useState } from 'react';
 import { CheckCircle2, FileText, ShieldCheck, Wrench } from 'lucide-react';
 import { MarketPipelinePanel } from '../MarketPipelinePanel';
@@ -38,6 +39,7 @@ export const EquipmentWorkspace: React.FC<EquipmentWorkspaceProps> = ({ territor
   const [buyerOrg, setBuyerOrg] = useState('');
   const [nifRccm, setNifRccm] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<'server_live' | 'local_saved' | null>(null);
   const [pipeRefresh, setPipeRefresh] = useState(0);
 
   const active = EQUIPMENT_SPECS.find((e) => e.id === selectedId) || EQUIPMENT_SPECS[0];
@@ -55,6 +57,7 @@ export const EquipmentWorkspace: React.FC<EquipmentWorkspaceProps> = ({ territor
       include_spares: includeSpares,
       created_at: new Date().toISOString(),
     });
+    setSaveState(res.savedRemote ? 'server_live' : 'local_saved');
     const msg = res.savedRemote
       ? `Demande de proforma enregistrée sur Supabase pour ${active.name}.`
       : `Demande sauvegardée localement (mode hors-ligne / non authentifié) pour ${active.name}.`;
@@ -117,7 +120,7 @@ export const EquipmentWorkspace: React.FC<EquipmentWorkspaceProps> = ({ territor
         <button type="submit" className="v22-submit-btn" style={{ background: '#6D28D9' }}>
           Générer la demande de proforma B2B
         </button>
-        {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
+        {statusMsg && <div className="v22-status-note" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span>{statusMsg}</span>{saveState && <DataOriginBadge state={saveState} />}</div>}
       </form>
       <MarketPipelinePanel marketId="equipment" localCacheKey="nenyo_eq_proforma_queue" title="Demandes de proforma équipements" accentColor="#6D28D9" refreshTrigger={pipeRefresh} />
     </section>

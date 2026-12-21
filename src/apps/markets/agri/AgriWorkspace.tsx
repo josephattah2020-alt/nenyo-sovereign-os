@@ -1,3 +1,4 @@
+import { DataOriginBadge } from '../../../components/v6/DataOriginBadge';
 import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import { SellerAiAssistant } from '../SellerAiAssistant';
 import React, { useState } from 'react';
@@ -21,6 +22,7 @@ export const AgriWorkspace: React.FC<AgriWorkspaceProps> = ({ territoryName, onN
   const [qtyKg, setQtyKg] = useState('500');
   const [buyerName, setBuyerName] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<'server_live' | 'local_saved' | null>(null);
   const [pipeRefresh, setPipeRefresh] = useState(0);
 
   const visibleLots = gradeFilter === 'Tous' ? HARVEST_LOTS : HARVEST_LOTS.filter((l) => l.grade === gradeFilter);
@@ -41,6 +43,7 @@ export const AgriWorkspace: React.FC<AgriWorkspaceProps> = ({ territoryName, onN
       territory: territoryName,
       created_at: new Date().toISOString(),
     });
+    setSaveState(res.savedRemote ? 'server_live' : 'local_saved');
     const msg = res.savedRemote
       ? `Offre de contrat d’achat (${parsedQty} kg) envoyée sur Supabase.`
       : `Offre de contrat sauvegardée localement (mode hors-ligne / non authentifié).`;
@@ -97,7 +100,7 @@ export const AgriWorkspace: React.FC<AgriWorkspaceProps> = ({ territoryName, onN
         <button type="submit" className="v22-submit-btn" style={{ background: '#15803D' }}>
           Soumettre une intention d’achat par lot
         </button>
-        {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
+        {statusMsg && <div className="v22-status-note" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span>{statusMsg}</span>{saveState && <DataOriginBadge state={saveState} />}</div>}
       </form>
       <MarketPipelinePanel marketId="agri" localCacheKey="nenyo_agri_contract_queue" title="Contrats & pré-commandes agricoles" accentColor="#15803D" refreshTrigger={pipeRefresh} />
       <SellerAiAssistant territoryName={territoryName} tableName="agri_lot_contracts" localKey="nenyo_v24_agri" onNotify={onNotify} />

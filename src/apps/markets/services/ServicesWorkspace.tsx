@@ -1,3 +1,4 @@
+import { DataOriginBadge } from '../../../components/v6/DataOriginBadge';
 import React, { useState } from 'react';
 import { Briefcase, CheckCircle2, ClipboardCheck } from 'lucide-react';
 import { MarketPipelinePanel } from '../MarketPipelinePanel';
@@ -26,6 +27,7 @@ export const ServicesWorkspace: React.FC<ServicesWorkspaceProps> = ({ territoryN
   const [clientName, setClientName] = useState('');
   const [scope, setScope] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<'server_live' | 'local_saved' | null>(null);
   const [pipeRefresh, setPipeRefresh] = useState(0);
 
   const handleSubmitMission = async (e: React.FormEvent) => {
@@ -40,6 +42,7 @@ export const ServicesWorkspace: React.FC<ServicesWorkspaceProps> = ({ territoryN
       territory: territoryName,
       created_at: new Date().toISOString(),
     });
+    setSaveState(res.savedRemote ? 'server_live' : 'local_saved');
     const msg = res.savedRemote
       ? `Mission transmise à ${selected.name} (enregistrée sur Supabase).`
       : `Mission sauvegardée localement (mode hors-ligne / non authentifié).`;
@@ -92,7 +95,7 @@ export const ServicesWorkspace: React.FC<ServicesWorkspaceProps> = ({ territoryN
         <button type="submit" className="v22-submit-btn" style={{ background: '#2563EB' }}>
           Envoyer la demande de mission
         </button>
-        {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
+        {statusMsg && <div className="v22-status-note" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span>{statusMsg}</span>{saveState && <DataOriginBadge state={saveState} />}</div>}
       </form>
       <MarketPipelinePanel marketId="services" localCacheKey="nenyo_services_mission_queue" title="Missions & interventions suivies" accentColor="#2563EB" refreshTrigger={pipeRefresh} />
     </section>
