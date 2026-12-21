@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (28.2.0)', () => {
+test('package.json and README.md versions are synchronized (28.3.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '28.2.0');
-  assert.ok(readme.includes('28.2.0'));
+  assert.equal(pkg.version, '28.3.0');
+  assert.ok(readme.includes('28.3.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -393,7 +393,7 @@ test('V27.2 zero direct localStorage calls remain in src/components/ or src/apps
   scan(path.join(root, 'src', 'apps'));
 });
 
-test('V28.2.0 strictly separates Marchés (TwelveMarketplacesHub) from Projets (DevelopmentAndFundingHub)', () => {
+test('V28.3.0 strictly separates Marchés (TwelveMarketplacesHub) from Projets (DevelopmentAndFundingHub)', () => {
   const econ = fs.readFileSync(path.join(root, 'src/components/v6/EconomyAndProjectsView.tsx'), 'utf8');
   const projectsIdx = econ.indexOf("if (mode === 'projects')");
   const devHubIdx = econ.indexOf('<DevelopmentAndFundingHub');
@@ -404,4 +404,15 @@ test('V28.2.0 strictly separates Marchés (TwelveMarketplacesHub) from Projets (
   const mktSrc = fs.readFileSync(path.join(root, 'src/components/v6/TwelveMarketplacesHub.tsx'), 'utf8');
   assert.ok(mktSrc.includes('getMarketSubdomain'), 'Each marketplace must expose its canonical subdomain');
   assert.ok(mktSrc.includes('Copier le lien direct'), 'Each standalone marketplace must expose a direct share link action');
+});
+
+test('V28.3.0 isolates EcosystemLivingHub into directory section and tab-separates Projets', () => {
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes("section === 'directory'"));
+  assert.ok(app.includes("(section === 'home' || section === 'territories') && !standaloneMarket"));
+  const econ = fs.readFileSync(path.join(root, 'src/components/v6/EconomyAndProjectsView.tsx'), 'utf8');
+  assert.ok(econ.includes("projectsViewTab === 'dossiers'"));
+  assert.ok(econ.includes("projectsViewTab === 'proposer'"));
+  const v4 = fs.readFileSync(path.join(root, 'src/components/v6/V4RoleWorkspacesPanel.tsx'), 'utf8');
+  assert.ok(v4.includes("('diaspora_map')"));
 });

@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `28.2.0`
+> **Version** : `28.3.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -111,3 +111,10 @@ npm run build
 ## Nouveautés V28.2.0 — Séparation stricte Marchés autonomes vs Projets & sous-domaines dédiés
 - `EconomyAndProjectsView.tsx` : déplacement de `DevelopmentAndFundingHub` (crowdfunding, transparence financière, projets communaux) exclusivement dans l'onglet **`Projets`** (`mode === 'projects'`). L'onglet **`Marchés`** (`mode === 'economy'`) affiche désormais **uniquement** `TwelveMarketplacesHub`.
 - `TwelveMarketplacesHub.tsx` : affichage du sous-domaine canonique (`trade.nenyo.africa`, `agro.nenyo.africa`, `industry.nenyo.africa`, etc.) issu de `src/apps/markets/registry.ts` sur chacune des 12 plateformes et bouton **« Copier le lien direct → »** en mode plateforme autonome.
+
+
+## Nouveautés V28.3.0 — Dé-mélange Accueil, Projets, Partage & Généalogie
+- `src/types/nenyo.ts` & `src/App.tsx` : ajout de la section dédiée **`directory`** pour isoler `EcosystemLivingHub` hors de l’**`Accueil`** (l’Accueil redevient un portail d’entrée épuré).
+- `src/App.tsx` : `SocialShareFeedbackBar` affiché uniquement sur `home` et `territories` (hors apps autonomes, `Marchés`, `Projets`, `Compte`, `Gouvernance`).
+- `src/components/v6/EconomyAndProjectsView.tsx` : séparation en deux onglets distincts dans `Projets` (`Dossiers & Transparence` vs `Réseau & Proposer un projet`) — zéro double pile verticale.
+- `src/components/v6/V4RoleWorkspacesPanel.tsx` : onglet par défaut basculé sur `diaspora_map` avec indication claire que la généalogie canonique réside dans `Compte → NENYO Family`.

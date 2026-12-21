@@ -104,6 +104,7 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
 }) => {
   const [category, setCategory] = useState<ListingCategory | 'all'>(initialCategory);
   const [geoScope, setGeoScope] = useState<'territory' | 'country' | 'africa'>('territory');
+  const [projectsViewTab, setProjectsViewTab] = useState<'dossiers' | 'proposer'>('dossiers');
 
   // Modale de contribution (7 types + anonymat + message)
   const [contribProject, setContribProject] = useState<ProjectRecord | null>(null);
@@ -374,11 +375,31 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
   if (mode === 'projects') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <DevelopmentAndFundingHub
-          activeTerritoryName={activeUnit.name}
-          activeTerritoryId={activeUnit.id}
-          onOpenTerritory={(uid) => onSelectUnit(uid)}
-        />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={`v6-pill-btn ${projectsViewTab === 'dossiers' ? 'active' : ''}`}
+            onClick={() => setProjectsViewTab('dossiers')}
+          >
+            Dossiers &amp; Transparence
+          </button>
+          <button
+            type="button"
+            className={`v6-pill-btn ${projectsViewTab === 'proposer' ? 'active' : ''}`}
+            onClick={() => setProjectsViewTab('proposer')}
+          >
+            Réseau &amp; Proposer un projet ({projects.length})
+          </button>
+        </div>
+        {projectsViewTab === 'dossiers' && (
+          <DevelopmentAndFundingHub
+            activeTerritoryName={activeUnit.name}
+            activeTerritoryId={activeUnit.id}
+            onOpenTerritory={(uid) => onSelectUnit(uid)}
+          />
+        )}
+        {projectsViewTab === 'proposer' && (
+        <>
         <div className="v6-card">
           <div className="v6-row-between">
             <div>
@@ -836,6 +857,8 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
               )}
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
     );

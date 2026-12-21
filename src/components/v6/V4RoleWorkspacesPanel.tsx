@@ -84,7 +84,7 @@ export const V4RoleWorkspacesPanel: React.FC<V4RoleWorkspacesPanelProps> = ({
   territoryName,
   directoryItems,
 }) => {
-  const [roleTab, setRoleTab] = useState<'genealogie' | 'diaspora_map' | 'transporteur' | 'investisseur' | 'chercheur'>('genealogie');
+  const [roleTab, setRoleTab] = useState<'genealogie' | 'diaspora_map' | 'transporteur' | 'investisseur' | 'chercheur'>('diaspora_map');
 
   // Genealogy state (persisted via dataRepository cache)
   const [nodes, setNodes] = useState<TreeNodeItem[]>(
@@ -201,7 +201,7 @@ export const V4RoleWorkspacesPanel: React.FC<V4RoleWorkspacesPanelProps> = ({
     <div className="v27-panel">
       <div className="v27-chip-row" style={{ marginBottom: 12 }}>
         <button type="button" className={`v27-chip ${roleTab === 'genealogie' ? 'active' : ''}`} onClick={() => setRoleTab('genealogie')}>
-          <UserPlus size={12} /> Arbre généalogique
+          <UserPlus size={12} /> Aperçu généalogie (voir Compte)
         </button>
         <button type="button" className={`v27-chip ${roleTab === 'diaspora_map' ? 'active' : ''}`} onClick={() => setRoleTab('diaspora_map')}>
           <Globe2 size={12} /> Carte Diaspora

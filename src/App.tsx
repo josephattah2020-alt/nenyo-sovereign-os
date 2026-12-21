@@ -579,8 +579,20 @@ export function App() {
                 onSelectUnit={handleSelectUnitAndOpenPortal}
                 onOpenTerritoryPicker={handleOpenPicker}
               />
-              <EcosystemLivingHub activeUnit={activeUnit} />
+              <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  className="v6-btn v6-btn-ghost"
+                  onClick={() => handleNavigate('directory')}
+                >
+                  Ouvrir l’Annuaire, Radio &amp; Outils Pro →
+                </button>
+              </div>
             </>
+          )}
+
+          {section === 'directory' && (
+            <EcosystemLivingHub activeUnit={activeUnit} />
           )}
 
           {section === 'territories' && (
@@ -736,7 +748,9 @@ export function App() {
         </div>
       </main>
 
-      <SocialShareFeedbackBar activeTerritoryName={activeUnit?.name || 'NENYO'} activeTerritoryId={activeUnit?.id || 'africa'} />
+      {(section === 'home' || section === 'territories') && !standaloneMarket && (
+        <SocialShareFeedbackBar activeTerritoryName={activeUnit?.name || 'NENYO'} activeTerritoryId={activeUnit?.id || 'africa'} />
+      )}
 
       {/* PIED DE PAGE INSTITUTIONNEL */}
       <footer className="v6-footer">
