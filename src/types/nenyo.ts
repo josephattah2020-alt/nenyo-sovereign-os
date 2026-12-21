@@ -8,7 +8,7 @@ export type DataVerificationStatus =
   | 'estimated'
   | 'demo';
 
-export type AppSection = 'home' | 'territories' | 'economy' | 'projects' | 'account' | 'governance' | 'directory';
+export type AppSection = 'home' | 'territories' | 'economy' | 'projects' | 'account' | 'governance' | 'directory' | 'media' | 'admin';
 
 export type UserRole =
   | 'visitor'

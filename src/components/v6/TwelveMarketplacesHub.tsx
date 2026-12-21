@@ -51,6 +51,7 @@ import {
 import { AppLang } from '../../services/i18n';
 import { SupplierStorefrontModal } from '../../apps/markets/SupplierStorefrontModal';
 import { B2BProductDetailModal } from '../../apps/markets/B2BProductDetailModal';
+import { B2BSellerRfqDashboard } from '../../apps/markets/B2BSellerRfqDashboard';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
 import { getMarketAppConfig } from '../../apps/markets/registry';
@@ -895,6 +896,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
   // Modals: Detail & RFQ
   const [detailItem, setDetailItem] = useState<MarketItemRecord | null>(null);
   const [b2bModalItem, setB2bModalItem] = useState<MarketItemRecord | null>(null);
+  const [sellerRfqOpen, setSellerRfqOpen] = useState<boolean>(false);
   const [rfqItem, setRfqItem] = useState<MarketItemRecord | null>(null);
   const [rfqForm, setRfqForm] = useState({
     buyerName: '',
@@ -1210,9 +1212,9 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
               <strong>12</strong>
               <span>Catégories</span>
             </button>
-            <button type="button" onClick={() => setAliFilter('b2b')}>
+            <button type="button" onClick={() => setSellerRfqOpen(true)}>
               <strong>RFQ</strong>
-              <span>Devis B2B/B2G</span>
+              <span>Vendeur / Devis</span>
             </button>
             <button type="button" onClick={() => { setChatSupplier(featuredOffers[0]?.supplier || 'Coopérative NENYO'); setChatOpen(true); }}>
               <strong>Chat ({Object.values(chatMessages).reduce((a, l) => a + l.length, 0)})</strong>
@@ -1461,6 +1463,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
             setChatOpen(true);
           }}
         />
+        <B2BSellerRfqDashboard open={sellerRfqOpen} onClose={() => setSellerRfqOpen(false)} />
         <SupplierStorefrontModal
           open={Boolean(storefrontSupplier)}
           supplierName={storefrontSupplier || ''}

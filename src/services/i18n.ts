@@ -1,7 +1,7 @@
 // NENYO V10.1 — Moteur Multilingue International (5 Langues Officielles + RTL Arabe)
 // Propriété : HorizonXpert
 
-export type AppLang = 'fr' | 'en' | 'pt' | 'es' | 'ar';
+export type AppLang = 'fr' | 'en' | 'pt' | 'es' | 'ar' | 'ee' | 'kb';
 
 export interface LanguageMeta {
   code: AppLang;
@@ -16,6 +16,8 @@ export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
   { code: 'pt', short: 'PT', nativeName: 'Português', dir: 'ltr' },
   { code: 'es', short: 'ES', nativeName: 'Español', dir: 'ltr' },
   { code: 'ar', short: 'AR', nativeName: 'العربية', dir: 'rtl' },
+  { code: 'ee', short: 'EE', nativeName: 'Eʋegbe (Éwé)', dir: 'ltr' },
+  { code: 'kb', short: 'KB', nativeName: 'Kabɩyɛ (Kabyè)', dir: 'ltr' },
 ];
 
 export interface UiDictionary {
@@ -400,12 +402,28 @@ const AR_BASE: UiDictionary = {
   urlCopied: 'تم النسخ',
 };
 
+const EE_BASE: UiDictionary = {
+  ...FR_BASE,
+  submitAction: 'Ɖo kpe edzi / Dzra ɖo',
+  copyUrlBtn: 'Kɔpi mɔfiamea',
+  urlCopied: 'Wokɔpii',
+};
+
+const KB_BASE: UiDictionary = {
+  ...FR_BASE,
+  submitAction: 'Ɖɩzɩ / Sɛzɩ',
+  copyUrlBtn: 'Kpɛlɩ nɔmɔʊ',
+  urlCopied: 'Pɩkpɛlɩwa',
+};
+
 export const UI_COPY: Record<AppLang, UiDictionary> = {
   fr: FR_BASE,
   en: EN_BASE,
   pt: PT_BASE,
   es: ES_BASE,
   ar: AR_BASE,
+  ee: EE_BASE,
+  kb: KB_BASE,
 };
 
 export function getLangCopy(lang: AppLang): UiDictionary {

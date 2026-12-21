@@ -58,6 +58,9 @@ import { GovernanceObservatoryView } from './components/v6/GovernanceObservatory
 import { ReferentielLayoutExplorer } from './components/v6/ReferentielLayoutExplorer';
 import { SocialShareFeedbackBar } from './components/v6/SocialShareFeedbackBar';
 import { EcosystemLivingHub } from './components/v6/EcosystemLivingHub';
+import { CommunityCivicFintechHub } from './components/v6/CommunityCivicFintechHub';
+import { NenyoMediaHub } from './components/v6/NenyoMediaHub';
+import { RoleDashboardsAndAdminHub } from './components/v6/RoleDashboardsAndAdminHub';
 import { EcosystemAppLauncher } from './components/v6/EcosystemAppLauncher';
 import { resolveTenantFromLocation } from './services/tenantRouter';
 import { HomePortalView } from './components/v6/HomePortalView';
@@ -579,20 +582,57 @@ export function App() {
                 onSelectUnit={handleSelectUnitAndOpenPortal}
                 onOpenTerritoryPicker={handleOpenPicker}
               />
-              <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center' }}>
+              <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="v6-btn v6-btn-ghost"
                   onClick={() => handleNavigate('directory')}
                 >
-                  Ouvrir l’Annuaire, Radio &amp; Outils Pro →
+                  Annuaire, Tontine &amp; Outils Pro →
                 </button>
+                <button
+                  type="button"
+                  className="v6-btn v6-btn-ghost"
+                  onClick={() => handleNavigate('media')}
+                >
+                  Médias WebRadio / WebTV →
+                </button>
+                {session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur') && (
+                  <button
+                    type="button"
+                    className="v6-btn v6-btn-primary"
+                    onClick={() => handleNavigate('admin')}
+                  >
+                    Administration (/admin) →
+                  </button>
+                )}
               </div>
             </>
           )}
 
           {section === 'directory' && (
-            <EcosystemLivingHub activeUnit={activeUnit} />
+            <>
+              <EcosystemLivingHub activeUnit={activeUnit} />
+              <CommunityCivicFintechHub territoryId={activeUnit.id} territoryName={activeUnit.name} />
+            </>
+          )}
+
+          {section === 'media' && (
+            <NenyoMediaHub territoryId={activeUnit.id} territoryName={activeUnit.name} />
+          )}
+
+          {section === 'admin' && session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur') && (
+            <>
+              <RoleDashboardsAndAdminHub
+                units={units}
+                countries={countries}
+                projects={projects}
+                listings={listings}
+                alerts={alerts}
+                onSelectUnit={handleSelectUnitAndOpenPortal}
+              />
+              <ReferentielLayoutExplorer />
+            </>
           )}
 
           {section === 'territories' && (
