@@ -25,11 +25,11 @@ export const ContinentalEcosystemHeader: React.FC<ContinentalEcosystemHeaderProp
   onOpenLauncher,
 }) => {
   return (
-    <section className="v6-card" style={{ marginBottom: 14, background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', color: '#fff', border: '1px solid #334155' }}>
+    <section className="ns-ecosystem-hero" style={{ marginBottom: 14, padding: 16, borderRadius: 16, background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', color: '#fff', border: '1px solid #334155' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
         <div>
           <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', color: '#38bdf8', textTransform: 'uppercase' }}>
-            INFRASTRUCTURE NUMÉRIQUE PANAFRICAINE · NENYO V30
+            INFRASTRUCTURE NUMÉRIQUE PANAFRICAINE · NENYO V35
           </div>
           <h2 style={{ margin: '4px 0 2px', fontSize: '1.15rem', color: '#fff' }}>
             Découvrir · Connecter · Commercer · Financer · Piloter

@@ -404,9 +404,63 @@ body {
   background: rgba(15, 23, 42, 0.96) !important;
 }
 
+.v6-bottom-item {
+  color: #475569 !important;
+  background: transparent !important;
+  font-weight: 500 !important;
+}
+
+.v6-bottom-item svg {
+  color: #475569 !important;
+  stroke: #475569 !important;
+}
+
+.v6-bottom-item span {
+  color: #475569 !important;
+}
+
 .v6-bottom-item.active {
-  color: var(--ns-primary) !important;
+  color: #3730a3 !important;
+  background: #eef2ff !important;
+  border-radius: 12px !important;
   font-weight: 700 !important;
+}
+
+.v6-bottom-item.active svg {
+  color: #3730a3 !important;
+  stroke: #3730a3 !important;
+}
+
+.v6-bottom-item.active span {
+  color: #3730a3 !important;
+}
+
+[data-theme='dark'] .v6-bottom-item,
+[data-theme='dark'] .v6-bottom-item span,
+[data-theme='dark'] .v6-bottom-item svg {
+  color: #94a3b8 !important;
+  stroke: #94a3b8 !important;
+}
+
+[data-theme='dark'] .v6-bottom-item.active,
+[data-theme='dark'] .v6-bottom-item.active span,
+[data-theme='dark'] .v6-bottom-item.active svg {
+  color: #a5b4fc !important;
+  stroke: #a5b4fc !important;
+  background: rgba(99, 102, 241, 0.2) !important;
+}
+
+.ns-ecosystem-hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #334155 !important;
+  border-radius: 16px !important;
+  padding: 16px !important;
+}
+
+.ns-ecosystem-hero h2,
+.ns-ecosystem-hero strong {
+  color: #ffffff !important;
 }
 
 /* --- Onglets fluides sans barre de scroll disgracieuse --- */
