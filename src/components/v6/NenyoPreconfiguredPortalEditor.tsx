@@ -42,6 +42,25 @@ export const NenyoPreconfiguredPortalEditor: React.FC<NenyoPreconfiguredPortalEd
   const [version, setVersion] = useState(1);
   const [origin, setOrigin] = useState<DataOriginState>('demo_seed');
   const [msg, setMsg] = useState<string | null>(null);
+  const themeCacheKey = `nenyo_v36_theme_${territoryId}`;
+  const [themePreset, setThemePreset] = useState<'institutionnel' | 'nature' | 'moderne' | 'traditionnel' | 'festival'>(
+    () => readLocalCache<{ preset: 'institutionnel' | 'nature' | 'moderne' | 'traditionnel' | 'festival' }>(themeCacheKey)?.preset || 'institutionnel'
+  );
+  const [primaryColor, setPrimaryColor] = useState<string>(
+    () => readLocalCache<{ primary: string }>(themeCacheKey)?.primary || '#3730a3'
+  );
+  const [accentColor, setAccentColor] = useState<string>(
+    () => readLocalCache<{ accent: string }>(themeCacheKey)?.accent || '#059669'
+  );
+  const [fontFamily, setFontFamily] = useState<string>(
+    () => readLocalCache<{ font: string }>(themeCacheKey)?.font || 'Inter'
+  );
+  const [logoUrl, setLogoUrl] = useState<string>(
+    () => readLocalCache<{ logoUrl: string }>(themeCacheKey)?.logoUrl || ''
+  );
+  const [customCss, setCustomCss] = useState<string>(
+    () => readLocalCache<{ customCss: string }>(themeCacheKey)?.customCss || ''
+  );
 
   const commit = (next: PortalBlock[]) => {
     setBlocks(next);
@@ -67,11 +86,13 @@ export const NenyoPreconfiguredPortalEditor: React.FC<NenyoPreconfiguredPortalEd
 
   const saveBlueprint = async () => {
     const nextVer = version + 1;
+    writeLocalCache(themeCacheKey, { preset: themePreset, primary: primaryColor, accent: accentColor, font: fontFamily, logoUrl, customCss });
     const payload = {
       territory_id: territoryId,
       territory_level: territoryLevel,
       version: nextVer,
       blocks_json: blocks,
+      theme_json: { preset: themePreset, primary: primaryColor, accent: accentColor, font: fontFamily, logoUrl, customCss },
       workflow_status: 'published',
       updated_at: new Date().toISOString(),
     };
@@ -107,7 +128,62 @@ export const NenyoPreconfiguredPortalEditor: React.FC<NenyoPreconfiguredPortalEd
 
       {msg && <div style={{ marginBottom: 8, padding: '6px 10px', borderRadius: 8, background: '#f0fdf4', color: '#166534', fontSize: '0.75rem' }}>{msg}</div>}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      {/* V4.0 Module 22 — Personnalisation graphique no-code par niveau */}
+      <div style={{ marginTop: 14, padding: 12, borderRadius: 12, border: '1px solid #e2e8f0', background: '#f8fafc', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10 }}>
+        <div>
+          <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#475569', marginBottom: 4 }}>Thème prédéfini (5 V4.0)</label>
+          <select
+            value={themePreset}
+            onChange={(e) => {
+              const p = e.target.value as 'institutionnel' | 'nature' | 'moderne' | 'traditionnel' | 'festival';
+              setThemePreset(p);
+              const presets = {
+                institutionnel: ['#3730a3', '#059669'],
+                nature: ['#0f766e', '#16a34a'],
+                moderne: ['#0f172a', '#2563eb'],
+                traditionnel: ['#92400e', '#b45309'],
+                festival: ['#7c3aed', '#ea580c'],
+              };
+              setPrimaryColor(presets[p][0]);
+              setAccentColor(presets[p][1]);
+            }}
+            style={{ width: '100%', padding: '6px 8px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.76rem' }}
+          >
+            <option value="institutionnel">Institutionnel</option>
+            <option value="nature">Nature &amp; Terroir</option>
+            <option value="moderne">Moderne Souverain</option>
+            <option value="traditionnel">Traditionnel</option>
+            <option value="festival">Festival &amp; Culture</option>
+          </select>
+        </div>
+        <div>
+          <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#475569', marginBottom: 4 }}>Police Google Fonts</label>
+          <select value={fontFamily} onChange={(e) => setFontFamily(e.target.value)} style={{ width: '100%', padding: '6px 8px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.76rem' }}>
+            <option value="Inter">Inter (UI nette)</option>
+            <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+            <option value="DM Sans">DM Sans</option>
+            <option value="Merriweather">Merriweather (Éditorial)</option>
+          </select>
+        </div>
+        <div>
+          <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#475569', marginBottom: 4 }}>Couleurs (Primaire / Accent)</label>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <input type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} aria-label="Couleur primaire" style={{ width: 34, height: 30, border: 'none', background: 'none', cursor: 'pointer' }} />
+            <input type="color" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} aria-label="Couleur accent" style={{ width: 34, height: 30, border: 'none', background: 'none', cursor: 'pointer' }} />
+            <span style={{ fontSize: '0.68rem', color: '#475569', fontFamily: 'monospace' }}>{primaryColor}</span>
+          </div>
+        </div>
+        <div>
+          <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#475569', marginBottom: 4 }}>Logo / Favicon URL (niveau)</label>
+          <input type="url" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://.../logo.png" style={{ width: '100%', padding: '6px 8px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.74rem' }} />
+        </div>
+        <div style={{ gridColumn: '1 / -1' }}>
+          <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#475569', marginBottom: 4 }}>CSS personnalisé du niveau (avancé)</label>
+          <textarea value={customCss} onChange={(e) => setCustomCss(e.target.value)} rows={2} placeholder=".ns-portal-hero { border-radius: 18px; }" style={{ width: '100%', padding: '6px 8px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.72rem', fontFamily: 'monospace' }} />
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>
         {blocks.map((b, idx) => (
           <div key={b.id} style={{ padding: '8px 10px', borderRadius: 10, border: '1px solid #e2e8f0', background: b.archived ? '#f8fafc' : b.visible ? '#fff' : '#fefce8', opacity: b.archived ? 0.65 : 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <div>

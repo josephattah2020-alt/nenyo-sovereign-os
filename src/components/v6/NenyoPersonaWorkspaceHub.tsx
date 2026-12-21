@@ -33,7 +33,8 @@ type PersonaKey =
   | 'media'
   | 'advertiser'
   | 'researcher'
-  | 'admin_delegate';
+  | 'admin_delegate'
+  | 'visitor';
 
 interface PersonaConfig {
   key: PersonaKey;
@@ -231,6 +232,20 @@ const PERSONAS: PersonaConfig[] = [
     workflowQueue: ['2 publications locales en attente', 'Audit trimestriel de délégation'],
     permissionRule: 'Aucune escalade vers le niveau parent ni suppression hors mandat.',
   },
+  {
+    key: 'visitor',
+    label: 'Touriste / Visiteur',
+    planBadge: 'Gratuit',
+    summary: 'Découverte des territoires, circuits écotouristiques, événements culturels et achats locaux en invité.',
+    kpis: [
+      { label: 'Circuits suivis', value: '3' },
+      { label: 'Événements locaux', value: '5' },
+      { label: 'Favoris enregistrés', value: '4' },
+    ],
+    quickActions: ['Explorer un village', 'Réserver un circuit', 'Acheter un produit local'],
+    workflowQueue: ['Guide des sites de Danyi disponible hors-ligne', 'Agenda culturel régional mis à jour'],
+    permissionRule: 'Consultation publique complète et achat limité sans inscription obligatoire.',
+  },
 ];
 
 const PERSONA_ICONS: Record<PersonaKey, React.ReactNode> = {
@@ -247,6 +262,7 @@ const PERSONA_ICONS: Record<PersonaKey, React.ReactNode> = {
   advertiser: <Megaphone size={14} />,
   researcher: <GraduationCap size={14} />,
   admin_delegate: <Layers size={14} />,
+  visitor: <Globe2 size={14} />,
 };
 
 export const NenyoPersonaWorkspaceHub: React.FC<{ territoryId?: string; territoryName?: string }> = ({
