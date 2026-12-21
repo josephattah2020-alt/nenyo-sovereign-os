@@ -81,6 +81,15 @@ const NenyoAdEngineConsole = lazy(() =>
 const NenyoFamilyGraphHub = lazy(() =>
   import('./components/v6/NenyoFamilyGraphHub').then((m) => ({ default: m.NenyoFamilyGraphHub }))
 );
+const NenyoPersonaWorkspaceHub = lazy(() =>
+  import('./components/v6/NenyoPersonaWorkspaceHub').then((m) => ({ default: m.NenyoPersonaWorkspaceHub }))
+);
+const SupportTrustCenter = lazy(() =>
+  import('./components/v6/SupportTrustCenter').then((m) => ({ default: m.SupportTrustCenter }))
+);
+const DeveloperEcosystemHub = lazy(() =>
+  import('./components/v6/DeveloperEcosystemHub').then((m) => ({ default: m.DeveloperEcosystemHub }))
+);
 
 const ReferentielLayoutExplorer = lazy(() =>
   import('./components/v6/ReferentielLayoutExplorer').then((m) => ({ default: m.ReferentielLayoutExplorer }))
@@ -687,6 +696,7 @@ export function App() {
               <Suspense fallback={<div className="v6-card">Chargement de l’éditeur de portail préconfiguré…</div>}><NenyoPreconfiguredPortalEditor territoryId={activeUnit.id} territoryName={activeUnit.name} territoryLevel={activeUnit.levelCode} /></Suspense>
               <Suspense fallback={<div className="v6-card">Chargement des délégations administratives…</div>}><NenyoDelegationManager /></Suspense>
               <Suspense fallback={<div className="v6-card">Chargement du moteur publicitaire éthique…</div>}><NenyoAdEngineConsole /></Suspense>
+              <Suspense fallback={<div className="v6-card">Chargement de l’écosystème développeur…</div>}><DeveloperEcosystemHub /></Suspense>
               <Suspense fallback={<div className="v6-card">Chargement du référentiel…</div>}><ReferentielLayoutExplorer /></Suspense>
             </>
           )}
@@ -802,7 +812,8 @@ export function App() {
           )}
 
           {section === 'account' && (
-            <CommunityAccountView
+            <>
+              <CommunityAccountView
               session={session}
               onSessionChange={setSession}
               units={units}
@@ -823,7 +834,10 @@ export function App() {
               paymentIntents={paymentIntents}
               marketRequests={marketRequests}
               initialSubTab={accountSubTab}
-            />
+              />
+              <Suspense fallback={<div className="v6-card">Chargement des espaces par profil…</div>}><NenyoPersonaWorkspaceHub territoryId={activeUnit.id} territoryName={activeUnit.name} /></Suspense>
+              <Suspense fallback={<div className="v6-card">Chargement du Support &amp; Trust…</div>}><SupportTrustCenter territoryScope={activeUnit.id} /></Suspense>
+            </>
           )}
 
           {section === 'governance' && (

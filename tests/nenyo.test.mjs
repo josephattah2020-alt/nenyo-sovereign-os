@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (31.0.0)', () => {
+test('package.json and README.md versions are synchronized (32.0.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '31.0.0');
-  assert.ok(readme.includes('31.0.0'));
+  assert.equal(pkg.version, '32.0.0');
+  assert.ok(readme.includes('32.0.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -604,5 +604,26 @@ test('V31.0.0 Directive V2.0 delivers Lots B, C, E, F components, idempotent SQL
     assert.ok(app.includes(comp), `App.tsx must mount ${comp}`);
   }
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '31.0.0');
+  assert.ok(pkg.version >= '31.0.0');
+});
+
+test('V32.0.0 Directive V2.0 delivers Lot D (13 persona workspaces), Support & Trust, Developer Ecosystem, SQL migration, and lazy mounting', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261229_01_v32_workspaces_support_dev.sql'), 'utf8');
+  for (const tbl of ['nenyo_persona_preferences', 'nenyo_support_tickets', 'nenyo_api_keys']) {
+    assert.ok(sql.includes(tbl), `Missing table ${tbl} in V32 migration`);
+  }
+  const v32Components = [
+    'src/components/v6/NenyoPersonaWorkspaceHub.tsx',
+    'src/components/v6/SupportTrustCenter.tsx',
+    'src/components/v6/DeveloperEcosystemHub.tsx',
+  ];
+  for (const rel of v32Components) {
+    const content = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert.equal(content.includes('localStorage'), false, `${rel} must not use localStorage directly`);
+    assert.ok(content.includes('DataOriginBadge'), `${rel} must display DataOriginBadge`);
+  }
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  for (const comp of ['<NenyoPersonaWorkspaceHub', '<SupportTrustCenter', '<DeveloperEcosystemHub']) {
+    assert.ok(app.includes(comp), `App.tsx must mount ${comp}`);
+  }
 });
