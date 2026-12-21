@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (34.0.0)', () => {
+test('package.json and README.md versions are synchronized (35.0.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '34.0.0');
-  assert.ok(readme.includes('34.0.0'));
+  assert.equal(pkg.version, '35.0.0');
+  assert.ok(readme.includes('35.0.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -633,7 +633,7 @@ test('V33.0.0 ships modern mobile-first CSS override (2x2 grids, interactive chi
   assert.ok(css.includes('.v26-quick-stats') && css.includes('repeat(2, minmax(0, 1fr))'));
   assert.ok(css.includes('.v12-kpi-grid') && css.includes('.v262-sector-chip'));
   const mainTsx = fs.readFileSync(path.join(root, 'src/main.tsx'), 'utf8');
-  assert.ok(mainTsx.includes("import './styles/nenyo-modern-v33.css';"));
+  assert.ok(mainTsx.includes("import './styles/nenyo-sovereign-ds.css';"));
   const tll = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialLevelLayout.tsx'), 'utf8');
   assert.ok(tll.includes("navigate('/directory')") && tll.includes("navigate('/account')"));
   const cms = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialShowcaseCMS.tsx'), 'utf8');
@@ -670,4 +670,12 @@ test('V34.0.0 ships real PWA install prompt (beforeinstallprompt + iOS guide) an
   assert.ok(app.includes('<PwaInstallPrompt'));
   const tll = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialLevelLayout.tsx'), 'utf8');
   assert.ok(tll.includes('<TerritorialScaleHeaderBanner'));
+});
+
+test('V35.0.0 Lot 1 ships unified Sovereign Institutional Design System (Slate/Indigo/Emerald, 2x2 grids, tabular KPIs, dark mode)', () => {
+  const ds = fs.readFileSync(path.join(root, 'src/styles/nenyo-sovereign-ds.css'), 'utf8');
+  assert.ok(ds.includes('--ns-primary: #3730a3;') && ds.includes('--ns-emerald: #059669;'));
+  assert.ok(ds.includes('.v26-quick-stats') && ds.includes('.v12-kpi-grid') && ds.includes('tabular-nums'));
+  const mainTsx = fs.readFileSync(path.join(root, 'src/main.tsx'), 'utf8');
+  assert.ok(mainTsx.includes("import './styles/nenyo-sovereign-ds.css';"));
 });
