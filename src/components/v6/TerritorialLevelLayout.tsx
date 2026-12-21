@@ -19,6 +19,7 @@ import type { PortalTier as LayoutTier } from '../../architecture/referentielV2'
 import { getVerifiedPackForUnit } from '../../data/verifiedTerritorialMediaPack';
 import { ContentTrustBadge } from './ContentTrustBadge';
 import { SponsoredAdSlot } from './SponsoredAdSlot';
+import { TerritorialScaleHeaderBanner } from './TerritorialScaleProfiles';
 import { fetchFromSupabaseTable } from '../../services/supabaseClient';
 import { readLocalCache } from '../../services/dataRepository';
 
@@ -233,6 +234,7 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
 
   return (
     <section className={`v26-editorial-shell tier-${tier}`} aria-label={pack.headline}>
+      <TerritorialScaleHeaderBanner levelCode={unit.levelCode} territoryName={unit.name} onQuickNavigate={navigate} />
       <div className="v26-editorial-head">
         <div>
           <span className="v26-editorial-kicker">

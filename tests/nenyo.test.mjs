@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (33.1.0)', () => {
+test('package.json and README.md versions are synchronized (34.0.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '33.1.0');
-  assert.ok(readme.includes('33.1.0'));
+  assert.equal(pkg.version, '34.0.0');
+  assert.ok(readme.includes('34.0.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -656,4 +656,18 @@ test('V33.1.0 P0/P1 counter-audit fixes: strict owner_user_id RLS, live blueprin
   assert.ok(fm.includes('fetchFromSupabaseTable') && fm.includes('nenyo_family_invites'));
   const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
   assert.ok(app.includes("'admin_delegate'"));
+});
+
+test('V34.0.0 ships real PWA install prompt (beforeinstallprompt + iOS guide) and 8 distinct territorial scale blueprints (village to continent)', () => {
+  const pwa = fs.readFileSync(path.join(root, 'src/components/v6/PwaInstallPrompt.tsx'), 'utf8');
+  assert.ok(pwa.includes('beforeinstallprompt') && pwa.includes('appinstalled') && pwa.includes('Installer l’application NENYO'));
+  assert.equal(pwa.includes('localStorage'), false);
+  const scales = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialScaleProfiles.tsx'), 'utf8');
+  for (const level of ['continent', 'subregion', 'country', 'region', 'prefecture', 'commune', 'canton', 'village']) {
+    assert.ok(scales.includes(`${level}:`), `Missing scale blueprint for ${level}`);
+  }
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes('<PwaInstallPrompt'));
+  const tll = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialLevelLayout.tsx'), 'utf8');
+  assert.ok(tll.includes('<TerritorialScaleHeaderBanner'));
 });

@@ -58,6 +58,7 @@ import { GovernanceObservatoryView } from './components/v6/GovernanceObservatory
 import { SocialShareFeedbackBar } from './components/v6/SocialShareFeedbackBar';
 import { EcosystemLivingHub } from './components/v6/EcosystemLivingHub';
 import { ContinentalEcosystemHeader } from './components/v6/ContinentalEcosystemHeader';
+import { PwaInstallPrompt } from './components/v6/PwaInstallPrompt';
 import { ProjectLifecycleTracker } from './components/v6/ProjectLifecycleTracker';
 
 const NenyoIntelligenceHub = lazy(() =>
@@ -916,6 +917,7 @@ export function App() {
       </nav>
       )}
 
+      <PwaInstallPrompt />
       <EcosystemAppLauncher
         open={launcherOpen}
         onClose={() => setLauncherOpen(false)}
