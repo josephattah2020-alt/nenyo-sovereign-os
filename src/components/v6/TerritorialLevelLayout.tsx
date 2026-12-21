@@ -312,31 +312,85 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
         </div>
       )}
 
-      {/* Filières & atouts phares */}
+      {/* Filières & atouts phares (interactifs : ouvrent la verticale correspondante) */}
       <div className="v262-sectors-bar">
         <span className="v262-sectors-title">Atouts &amp; filières :</span>
-        {pack.flagshipSectors.map((sector) => (
-          <span key={sector} className="v262-sector-chip">{sector}</span>
-        ))}
+        {pack.flagshipSectors.map((sector) => {
+          const s = sector.toLowerCase();
+          const target =
+            s.includes('café') || s.includes('cacao') || s.includes('agri')
+              ? '/markets/agri'
+              : s.includes('logist') || s.includes('port')
+              ? '/markets/logistics'
+              : s.includes('touris') || s.includes('éco')
+              ? '/markets/tourism'
+              : s.includes('service')
+              ? '/markets/services'
+              : '/markets/products';
+          return (
+            <button
+              key={sector}
+              type="button"
+              className="v262-sector-chip"
+              style={{ cursor: 'pointer', border: '1px solid #d8b4fe', background: '#faf5ff', color: '#5b21b6' }}
+              onClick={() => navigate(target)}
+            >
+              {sector} →
+            </button>
+          );
+        })}
       </div>
 
+      {/* Cartes interactives (remplacent les blocs statiques) */}
       <div className="v26-quick-stats">
-        <div>
-          <Layers size={16} />
-          <span><strong>{childrenCount}</strong> {childrenCount > 1 ? 'territoires reliés' : 'territoire relié'}</span>
-        </div>
-        <div>
-          <Store size={16} />
-          <span><strong>12</strong> marchés connectés</span>
-        </div>
-        <div>
-          <Users size={16} />
-          <span>Accès direct habitants &amp; diaspora</span>
-        </div>
-        <div>
-          <Sparkles size={16} />
-          <span>Assistant vendeur intégré</span>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const el = document.getElementById('statistiques-observatoire');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            else navigate('/observatory');
+          }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Layers size={16} />
+            <span><strong>{childrenCount}</strong> {childrenCount > 1 ? 'territoires reliés' : 'territoire relié'}</span>
+          </span>
+          <ArrowRight size={14} />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/markets')}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Store size={16} />
+            <span><strong>12</strong> marchés connectés</span>
+          </span>
+          <ArrowRight size={14} />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/directory')}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Users size={16} />
+            <span>Habitants, Généalogie &amp; Diaspora</span>
+          </span>
+          <ArrowRight size={14} />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/account')}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Sparkles size={16} />
+            <span>Espaces par profil (13) &amp; Support</span>
+          </span>
+          <ArrowRight size={14} />
+        </button>
       </div>
 
       {canEdit && adminEdit && (

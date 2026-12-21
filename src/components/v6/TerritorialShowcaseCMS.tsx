@@ -1336,7 +1336,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
 
         {/* 7. STATISTIQUES & OBSERVATOIRE (Remonté tôt pour la crédibilité) */}
         {isVisible('statistiques') && (
-          <div className="v16-section-block">
+          <div id="statistiques-observatoire" className="v16-section-block">
             <div className="v16-sec-head">
               <h2><BarChart3 size={17} /> Statistiques & Observatoire territorial</h2>
               <button type="button" className="v14-link-sm" onClick={handleDownloadOpenData}>
@@ -1346,17 +1346,26 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             {showcase.kpis.length > 0 && (
               <div className="v12-kpi-grid">
                 {showcase.kpis.map((kpi) => (
-                  <div key={kpi.id} className="v12-kpi-card">
+                  <button
+                    key={kpi.id}
+                    type="button"
+                    className="v12-kpi-card"
+                    style={{ textAlign: 'left', cursor: 'pointer', width: '100%' }}
+                    onClick={() => {
+                      window.history.pushState({}, '', '/observatory');
+                      window.dispatchEvent(new PopStateEvent('popstate'));
+                    }}
+                  >
                     <div className="v12-kpi-label">{kpi.label}</div>
                     <div className="v12-kpi-value">{kpi.value}</div>
-                    <div className="v12-kpi-note">{kpi.note}</div>
-                  </div>
+                    <div className="v12-kpi-note">{kpi.note} · Voir l’observatoire →</div>
+                  </button>
                 ))}
               </div>
             )}
             {directChildren.length > 0 && (
               <div className="v16-agg-box">
-                <div className="v15-sub-kicker">AGRÉGATION DES {directChildren.length} SOUS-TERRITOIRES RATTACHÉS</div>
+                <div className="v15-sub-kicker">{directChildren.length === 1 ? 'AGRÉGATION DU SOUS-TERRITOIRE RATTACHÉ' : `AGRÉGATION DES ${directChildren.length} SOUS-TERRITOIRES RATTACHÉS`}</div>
                 <div className="v12-subdivisions-grid">
                   {directChildren.slice(0, 12).map((child) => (
                     <button

@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (32.0.0)', () => {
+test('package.json and README.md versions are synchronized (32.1.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '32.0.0');
-  assert.ok(readme.includes('32.0.0'));
+  assert.equal(pkg.version, '32.1.0');
+  assert.ok(readme.includes('32.1.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
