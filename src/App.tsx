@@ -69,6 +69,18 @@ const NenyoConnectHub = lazy(() =>
 const NenyoStudioConsole = lazy(() =>
   import('./components/v6/NenyoStudioConsole').then((m) => ({ default: m.NenyoStudioConsole }))
 );
+const NenyoPreconfiguredPortalEditor = lazy(() =>
+  import('./components/v6/NenyoPreconfiguredPortalEditor').then((m) => ({ default: m.NenyoPreconfiguredPortalEditor }))
+);
+const NenyoDelegationManager = lazy(() =>
+  import('./components/v6/NenyoDelegationManager').then((m) => ({ default: m.NenyoDelegationManager }))
+);
+const NenyoAdEngineConsole = lazy(() =>
+  import('./components/v6/NenyoAdEngineConsole').then((m) => ({ default: m.NenyoAdEngineConsole }))
+);
+const NenyoFamilyGraphHub = lazy(() =>
+  import('./components/v6/NenyoFamilyGraphHub').then((m) => ({ default: m.NenyoFamilyGraphHub }))
+);
 
 const ReferentielLayoutExplorer = lazy(() =>
   import('./components/v6/ReferentielLayoutExplorer').then((m) => ({ default: m.ReferentielLayoutExplorer }))
@@ -653,6 +665,7 @@ export function App() {
               <EcosystemLivingHub activeUnit={activeUnit} />
               <Suspense fallback={<div className="v6-card">Chargement du module…</div>}><CommunityCivicFintechHub territoryId={activeUnit.id} territoryName={activeUnit.name} /></Suspense>
               <Suspense fallback={<div className="v6-card">Chargement de NENYO Connect…</div>}><NenyoConnectHub territoryId={activeUnit.id} territoryName={activeUnit.name} /></Suspense>
+              <Suspense fallback={<div className="v6-card">Chargement de NENYO Family…</div>}><NenyoFamilyGraphHub /></Suspense>
             </>
           )}
 
@@ -671,6 +684,9 @@ export function App() {
                 onSelectUnit={handleSelectUnitAndOpenPortal}
               /></Suspense>
               <Suspense fallback={<div className="v6-card">Chargement de NENYO Studio…</div>}><NenyoStudioConsole /></Suspense>
+              <Suspense fallback={<div className="v6-card">Chargement de l’éditeur de portail préconfiguré…</div>}><NenyoPreconfiguredPortalEditor territoryId={activeUnit.id} territoryName={activeUnit.name} territoryLevel={activeUnit.levelCode} /></Suspense>
+              <Suspense fallback={<div className="v6-card">Chargement des délégations administratives…</div>}><NenyoDelegationManager /></Suspense>
+              <Suspense fallback={<div className="v6-card">Chargement du moteur publicitaire éthique…</div>}><NenyoAdEngineConsole /></Suspense>
               <Suspense fallback={<div className="v6-card">Chargement du référentiel…</div>}><ReferentielLayoutExplorer /></Suspense>
             </>
           )}

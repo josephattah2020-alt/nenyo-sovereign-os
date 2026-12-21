@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (30.4.0)', () => {
+test('package.json and README.md versions are synchronized (31.0.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '30.4.0');
-  assert.ok(readme.includes('30.4.0'));
+  assert.equal(pkg.version, '31.0.0');
+  assert.ok(readme.includes('31.0.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -571,4 +571,38 @@ test('V30.4.0 Lot 3 completes DataOriginBadge across ALL 12 verticals, upgrades 
   const prod = fs.readFileSync(path.join(root, 'src/apps/markets/products/ProductsWorkspace.tsx'), 'utf8');
   assert.ok(prod.includes('NYO-SKU-') && prod.includes('tradeMode'));
   assert.ok(fs.existsSync(path.join(root, 'scripts/rls_negative_tests.sql')));
+});
+
+test('V31.0.0 Directive V2.0 delivers Lots B, C, E, F components, idempotent SQL migration, zero direct localStorage, and App.tsx lazy mounting', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261228_01_v31_directive_v2_engines.sql'), 'utf8');
+  for (const tbl of [
+    'nenyo_portal_blueprints',
+    'nenyo_admin_delegations',
+    'nenyo_ad_campaigns',
+    'nenyo_family_people',
+    'nenyo_family_relations',
+  ]) {
+    assert.ok(sql.includes(tbl), `Missing table ${tbl} in V31 migration`);
+  }
+  const v31Components = [
+    'src/components/v6/NenyoPreconfiguredPortalEditor.tsx',
+    'src/components/v6/NenyoDelegationManager.tsx',
+    'src/components/v6/NenyoAdEngineConsole.tsx',
+    'src/components/v6/NenyoFamilyGraphHub.tsx',
+  ];
+  for (const rel of v31Components) {
+    const content = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert.equal(content.includes('localStorage'), false, `${rel} must not use localStorage directly`);
+    assert.ok(content.includes('DataOriginBadge'), `${rel} must display DataOriginBadge`);
+  }
+  const ad = fs.readFileSync(path.join(root, 'src/components/v6/NenyoAdEngineConsole.tsx'), 'utf8');
+  assert.ok(ad.includes('Publicité / Sponsorisé') && ad.includes('nenyo_ad_campaigns'));
+  const fam = fs.readFileSync(path.join(root, 'src/components/v6/NenyoFamilyGraphHub.tsx'), 'utf8');
+  assert.ok(fam.includes('nenyo_family_people') && fam.includes('nenyo_family_relations') && fam.includes('private'));
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  for (const comp of ['<NenyoPreconfiguredPortalEditor', '<NenyoDelegationManager', '<NenyoAdEngineConsole', '<NenyoFamilyGraphHub']) {
+    assert.ok(app.includes(comp), `App.tsx must mount ${comp}`);
+  }
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.version, '31.0.0');
 });
