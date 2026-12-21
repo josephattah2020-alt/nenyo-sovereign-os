@@ -1,3 +1,4 @@
+import { SponsoredAdSlot } from './SponsoredAdSlot';
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { PromoSpotlightStrip } from './PromoSpotlightStrip';
 import { TerritorialLevelLayout } from './TerritorialLevelLayout';
@@ -1365,7 +1366,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             )}
             {directChildren.length > 0 && (
               <div className="v16-agg-box">
-                <div className="v15-sub-kicker">{directChildren.length === 1 ? 'AGRÉGATION DU SOUS-TERRITOIRE RATTACHÉ' : `AGRÉGATION DES ${directChildren.length} SOUS-TERRITOIRES RATTACHÉS`}</div>
+                <div className="v15-sub-kicker">{directChildren.length === 1 ? 'AGRÉGATION DU SOUS-TERRITOIRE RATTACHÉ' : `AGRÉGATION DES ${directChildren.length} SOUS-TERRITOIRES RATTACHÉS`}{directChildren.length > 1 && <span className="ns-inline-swipe-badge">← Glisser →</span>}</div>
                 <div className="v12-subdivisions-grid">
                   {directChildren.slice(0, 12).map((child) => (
                     <button
@@ -1383,6 +1384,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
                     </button>
                   ))}
                 </div>
+                <SponsoredAdSlot placement="sponsored_card" territoryScope={unit.name} />
               </div>
             )}
           </div>

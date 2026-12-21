@@ -804,3 +804,312 @@ main.v6-main {
   content-visibility: auto;
   contain-intrinsic-size: auto 260px;
 }
+
+
+/* ==========================================================================
+   V35.5.0 — SIGNALISATION VISUELLE ← GLISSER →, CORRECTION DÉBORDEMENT SLUG,
+             MODULES PREMIUM & SOUS-TERRITOIRES HORIZONTAUX
+   ========================================================================== */
+
+/* Espacement propre entre ContinentalEcosystemHeader et le Hero Home */
+.ns-ecosystem-hero {
+  margin-bottom: 16px !important;
+}
+
+/* Composant HorizontalSwipeRail */
+.ns-swipe-rail {
+  width: 100%;
+  min-width: 0;
+}
+
+.ns-swipe-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ns-swipe-rail-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.ns-swipe-rail-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.ns-swipe-hint {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #3730a3;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.ns-swipe-rail.is-dark .ns-swipe-hint {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.ns-swipe-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.ns-swipe-btn:hover:not(:disabled) {
+  border-color: #3730a3;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.ns-swipe-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.ns-swipe-rail.is-dark .ns-swipe-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.ns-swipe-rail.is-dark .ns-swipe-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ns-swipe-stage {
+  position: relative;
+  min-width: 0;
+}
+
+.ns-swipe-track {
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  gap: 10px;
+}
+
+.ns-swipe-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ns-swipe-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ns-swipe-fade.left {
+  left: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.ns-swipe-fade.right {
+  right: 0;
+  background: linear-gradient(270deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.ns-swipe-rail.is-dark .ns-swipe-fade.left {
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0) 100%);
+}
+
+.ns-swipe-rail.is-dark .ns-swipe-fade.right {
+  background: linear-gradient(270deg, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0) 100%);
+}
+
+.ns-swipe-progress {
+  margin-top: 6px;
+  height: 3px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.ns-swipe-progress-bar {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #3730a3 0%, #6366f1 100%);
+  transition: width 0.18s ease;
+}
+
+.ns-swipe-rail.is-dark .ns-swipe-progress {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ns-swipe-rail.is-dark .ns-swipe-progress-bar {
+  background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+}
+
+/* Cartes Modules Avancés & Premium */
+.ns-premium-track {
+  padding: 2px 2px 6px;
+}
+
+.ns-premium-card {
+  flex: 0 0 248px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 15px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ns-premium-card:hover {
+  transform: translateY(-2px);
+  border-color: #6366f1;
+  box-shadow: 0 6px 16px rgba(55, 48, 163, 0.08);
+}
+
+.ns-premium-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+
+@media (min-width: 1024px) {
+  .ns-premium-track {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+  .ns-premium-card {
+    flex: initial;
+  }
+}
+
+/* FIX DÉBORDEMENT SLUG (/site/tg/danyi/...) DANS LES CARTES TERRITORIALES */
+.v12-subdivision-btn {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+.v12-subdivision-btn > div {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+.v12-subdivision-slug,
+.v13-portal-slug {
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 0.68rem !important;
+  color: #64748b !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+
+/* Sous-territoires : rail horizontal fluide sur mobile, grille 3 cols desktop */
+.v12-subdivisions-grid {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  scroll-snap-type: x mandatory !important;
+  scrollbar-width: none !important;
+  padding: 2px 2px 8px !important;
+}
+
+.v12-subdivisions-grid::-webkit-scrollbar {
+  display: none !important;
+}
+
+.v12-subdivisions-grid > .v12-subdivision-btn {
+  flex: 0 0 220px !important;
+  scroll-snap-align: start !important;
+}
+
+@media (min-width: 768px) {
+  .v12-subdivisions-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    overflow-x: visible !important;
+    padding: 0 !important;
+  }
+  .v12-subdivisions-grid > .v12-subdivision-btn {
+    flex: initial !important;
+  }
+}
+
+/* Signalisation discrète de swipe au-dessus du pied de page mobile */
+.ns-footer-swipe-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 640px) {
+  .ns-footer-swipe-hint {
+    display: none;
+  }
+}
+
+/* Signalisation inline "← Glisser →" pour les têtes de section de portails */
+.ns-inline-swipe-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #3730a3;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+@media (min-width: 768px) {
+  .ns-inline-swipe-badge {
+    display: none;
+  }
+}

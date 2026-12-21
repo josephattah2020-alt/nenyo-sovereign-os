@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { AppLang, getLangCopy } from '../../services/i18n';
 import { AdministrativeUnit, AppSection, EconomyListing, ProjectRecord } from '../../types/nenyo';
+import { PremiumModulesRail } from './PremiumModulesRail';
 
 interface Props {
   lang: AppLang;
@@ -284,7 +285,7 @@ export const HomePortalView: React.FC<Props> = ({
 
             {(danyiFilter === 'all' || danyiFilter === 'prefecture' || danyiFilter === 'commune' || danyiFilter === 'city') && (
               <div className="v13-level-group">
-                <div className="v13-level-heading">Préfecture, Communes & Villes</div>
+                <div className="v13-level-heading">Préfecture, Communes & Villes <span className="ns-inline-swipe-badge">← Glisser →</span></div>
                 <div className="v13-portal-grid">
                   {(danyiFilter === 'all' || danyiFilter === 'prefecture') && danyiUnits.prefecture.map(renderPortalTile)}
                   {(danyiFilter === 'all' || danyiFilter === 'commune') && danyiUnits.communes.map(renderPortalTile)}
@@ -295,7 +296,7 @@ export const HomePortalView: React.FC<Props> = ({
 
             {(danyiFilter === 'all' || danyiFilter === 'canton') && danyiUnits.cantons.length > 0 && (
               <div className="v13-level-group">
-                <div className="v13-level-heading">Cantons de Danyi ({danyiUnits.cantons.length})</div>
+                <div className="v13-level-heading">Cantons de Danyi ({danyiUnits.cantons.length}) <span className="ns-inline-swipe-badge">← Glisser →</span></div>
                 <div className="v13-portal-grid">
                   {danyiUnits.cantons.map(renderPortalTile)}
                 </div>
@@ -305,7 +306,7 @@ export const HomePortalView: React.FC<Props> = ({
             {(danyiFilter === 'all' || danyiFilter === 'village') && danyiUnits.villages.length > 0 && (
               <div className="v13-level-group">
                 <div className="v13-level-heading-row">
-                  <span className="v13-level-heading">Villages de Danyi ({danyiUnits.villages.length})</span>
+                  <span className="v13-level-heading">Villages de Danyi ({danyiUnits.villages.length}) <span className="ns-inline-swipe-badge">← Glisser →</span></span>
                   {danyiUnits.villages.length > 12 && (
                     <button
                       type="button"
@@ -345,10 +346,12 @@ export const HomePortalView: React.FC<Props> = ({
         )}
       </section>
 
+      <PremiumModulesRail onNavigate={onNavigate} territoryScope={activeUnit?.name || 'continent'} />
+
       {/* ARCHITECTURE GLOBALE : LES 8 PILIERS DE NENYO */}
       <section className="v15-pillars-panel">
         <div className="v15-pillars-head">
-          <span className="v13-kicker">AFRICAN TERRITORIAL OPERATING SYSTEM · 8 PILIERS</span>
+          <span className="v13-kicker">AFRICAN TERRITORIAL OPERATING SYSTEM · 8 PILIERS <span className="ns-inline-swipe-badge">← Glisser →</span></span>
           <span className="v15-pillars-note">Autonomie locale · Économie multi-modèles · Politiques publiques</span>
         </div>
         <div className="v15-pillars-bar">

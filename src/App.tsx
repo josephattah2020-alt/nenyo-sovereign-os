@@ -887,6 +887,7 @@ export function App() {
       {/* PIED DE PAGE INSTITUTIONNEL MULTI-COLONNES */}
       <footer className="v6-footer" role="contentinfo">
         <div className="v6-container">
+          <div className="ns-footer-swipe-hint">← Glisser pour voir FAQ &amp; Politiques →</div>
           <div className="ns-footer-grid">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <NenyoBrand compact inverted />
@@ -935,7 +936,7 @@ export function App() {
 
           <div className="ns-footer-bottom">
             <span>© {new Date().getFullYear()} NENYO · Propriété d’HorizonXpert · Tous droits réservés</span>
-            <span>Version v35.4.2 · Indexation publique SEO &amp; OpenGraph</span>
+            <span>Version v35.5.0 · Indexation publique SEO &amp; OpenGraph</span>
           </div>
         </div>
       </footer>
