@@ -1600,7 +1600,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Rechercher sur ${activeMarket.brandName} (produit, fournisseur, MOQ, territoire...)`}
+              placeholder="Produit, fournisseur, MOQ…"
             />
             <button
               type="button"
@@ -1618,44 +1618,6 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
           <CheckCircle2 size={16} />
           <span>{toast}</span>
         </div>
-      )}
-
-      {/* ==================== ESPACE MÉTIER PILOTE V22.0 ==================== */}
-      {workspaceTab === 'catalog' && activeMarket.id === 'equipment' && (
-        <EquipmentWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'agri' && (
-        <AgriWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'services' && (
-        <ServicesWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'products' && (
-        <ProductsWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'logistics' && (
-        <LogisticsWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'real_estate' && (
-        <RealEstateWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'careers' && (
-        <CareersWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'tourism' && (
-        <TourismWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'opportunities' && (
-        <OpportunitiesWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'learning' && (
-        <LearningWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'rent' && (
-        <RentWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
-      )}
-      {workspaceTab === 'catalog' && activeMarket.id === 'events' && (
-        <EventsWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
       )}
 
       {/* ==================== ONGLET 1 : CATALOGUE B2B PRO ==================== */}
@@ -1904,6 +1866,45 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
           </div>
         </>
       )}
+
+      {/* ==================== ESPACE MÉTIER PILOTE V22.0 ==================== */}
+      {workspaceTab === 'catalog' && activeMarket.id === 'equipment' && (
+        <EquipmentWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'agri' && (
+        <AgriWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'services' && (
+        <ServicesWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'products' && (
+        <ProductsWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'logistics' && (
+        <LogisticsWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'real_estate' && (
+        <RealEstateWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'careers' && (
+        <CareersWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'tourism' && (
+        <TourismWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'opportunities' && (
+        <OpportunitiesWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'learning' && (
+        <LearningWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'rent' && (
+        <RentWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+      {workspaceTab === 'catalog' && activeMarket.id === 'events' && (
+        <EventsWorkspace territoryName={activeTerritoryName} onNotify={showToast} />
+      )}
+
 
       {/* ==================== ONGLET 2 : ESPACE ACHETEUR (RFQ & SUIVI) ==================== */}
       {workspaceTab === 'buyer' && (
