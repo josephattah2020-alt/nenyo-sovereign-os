@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `28.3.0`
+> **Version** : `29.0.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -118,3 +118,8 @@ npm run build
 - `src/App.tsx` : `SocialShareFeedbackBar` affiché uniquement sur `home` et `territories` (hors apps autonomes, `Marchés`, `Projets`, `Compte`, `Gouvernance`).
 - `src/components/v6/EconomyAndProjectsView.tsx` : séparation en deux onglets distincts dans `Projets` (`Dossiers & Transparence` vs `Réseau & Proposer un projet`) — zéro double pile verticale.
 - `src/components/v6/V4RoleWorkspacesPanel.tsx` : onglet par défaut basculé sur `diaspora_map` avec indication claire que la généalogie canonique réside dans `Compte → NENYO Family`.
+
+
+## Nouveautés V29.0.0 — Moteur B2B Alibaba de profondeur (`B2BProductDetailModal` + SQL)
+- `supabase/migrations/20261224_01_b2b_alibaba_engine.sql` : 7 tables B2B complètes avec RLS strict (`b2b_supplier_kyc`, `b2b_products`, `b2b_product_price_tiers`, `b2b_product_variants`, `b2b_rfq_quotes`, `b2b_orders`, `b2b_order_milestones`).
+- `src/apps/markets/B2BProductDetailModal.tsx` : vraie fiche sourcing B2B style Alibaba (4 onglets : `Prix & Paliers`, `Fiche technique`, `Fournisseur & KYC`, `Escrow & Jalons`), grille dégressive MOQ, sélecteur de variantes SKU, calculateur instantané HT / TVA 18 % / Incoterm (`EXW/FOB/CIF/DDP`) / Total TTC, Trust Score 5 facteurs, échéancier Escrow 30/40/30 et générateur de **Proforma numérotée** (`PRO-YYYY-XXXXX`) persistée via `dataRepository`.

@@ -50,6 +50,7 @@ import {
 } from 'lucide-react';
 import { AppLang } from '../../services/i18n';
 import { SupplierStorefrontModal } from '../../apps/markets/SupplierStorefrontModal';
+import { B2BProductDetailModal } from '../../apps/markets/B2BProductDetailModal';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
 import { getMarketAppConfig } from '../../apps/markets/registry';
@@ -893,6 +894,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
 
   // Modals: Detail & RFQ
   const [detailItem, setDetailItem] = useState<MarketItemRecord | null>(null);
+  const [b2bModalItem, setB2bModalItem] = useState<MarketItemRecord | null>(null);
   const [rfqItem, setRfqItem] = useState<MarketItemRecord | null>(null);
   const [rfqForm, setRfqForm] = useState({
     buyerName: '',
@@ -1263,7 +1265,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
                 const parentMkt = MARKET_DEFINITIONS.find((md) => md.id === it.marketId);
                 const smartImg = pickSmartProductImage(it.title, it.category, it.imageUrl);
                 return (
-                  <article key={it.id} className="v28-ali-card" onClick={() => selectMarket(it.marketId)}>
+                  <article key={it.id} className="v28-ali-card" onClick={() => setB2bModalItem(it)}>
                     <div className="v28-ali-media">
                       <img src={smartImg} alt={it.title} loading="lazy" />
                       <span className="v28-ali-price-pill">{it.priceLabel}</span>
@@ -1436,6 +1438,29 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
             );
           })}
         </div>
+        <B2BProductDetailModal
+          open={Boolean(b2bModalItem)}
+          item={b2bModalItem}
+          resolvedImageUrl={b2bModalItem ? pickSmartProductImage(b2bModalItem.title, b2bModalItem.category, b2bModalItem.imageUrl) : ''}
+          subdomain={b2bModalItem ? getMarketSubdomain(b2bModalItem.marketId) : 'trade.nenyo.africa'}
+          trustScore={b2bModalItem ? computeTrustScore(Boolean(b2bModalItem.verified), b2bModalItem.supplier) : 70}
+          onClose={() => setB2bModalItem(null)}
+          onAddToCart={(selectedQty, unitPriceXof, variantLabel) => {
+            if (!b2bModalItem) return;
+            addToCart({
+              id: `${b2bModalItem.id}-${variantLabel}`,
+              title: `${b2bModalItem.title} (${variantLabel} × ${selectedQty})`,
+              priceLabel: `${Math.round(unitPriceXof).toLocaleString('fr-FR')} FCFA`,
+              supplier: b2bModalItem.supplier,
+            });
+            showToast(`Ajouté au panier : ${selectedQty} × ${variantLabel}`);
+          }}
+          onOpenChat={(supplier) => {
+            setB2bModalItem(null);
+            setChatSupplier(supplier);
+            setChatOpen(true);
+          }}
+        />
         <SupplierStorefrontModal
           open={Boolean(storefrontSupplier)}
           supplierName={storefrontSupplier || ''}
