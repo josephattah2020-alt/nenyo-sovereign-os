@@ -1,3 +1,5 @@
+import { DiasporaWorldMapPanel } from './DiasporaWorldMapPanel';
+import { VillageChallengesEngine } from './VillageChallengesEngine';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
@@ -487,6 +489,8 @@ export const EcosystemLivingHub: React.FC<EcosystemLivingHubProps> = ({ activeUn
           directoryItems={directoryItems}
         />
       )}
+      <DiasporaWorldMapPanel />
+      <VillageChallengesEngine />
     </section>
   );
 };

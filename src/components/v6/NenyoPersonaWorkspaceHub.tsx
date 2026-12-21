@@ -1,3 +1,4 @@
+import { EntitlementsGatePanel } from './EntitlementsGatePanel';
 import React, { useMemo, useState } from 'react';
 import {
   Briefcase,
@@ -389,6 +390,7 @@ export const NenyoPersonaWorkspaceHub: React.FC<{ territoryId?: string; territor
           <span><strong>Isolation des permissions :</strong> {activePersona.permissionRule}</span>
         </div>
       </div>
+      <EntitlementsGatePanel personaKey={selectedKey} />
     </div>
   );
 };

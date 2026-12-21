@@ -1,3 +1,6 @@
+import { DonorReportExporter } from './DonorReportExporter';
+import { OfficialEgovLinksPanel } from './OfficialEgovLinksPanel';
+import { WhiteLabelProvisioner } from './WhiteLabelProvisioner';
 import React, { Suspense, lazy, useState } from 'react';
 import { AlertTriangle, BarChart3, CheckCircle2, Download, FileJson, FileText, Lightbulb, Lock, ShieldCheck, Sliders, TrendingUp, XCircle } from 'lucide-react';
 import {
@@ -495,6 +498,9 @@ ${projects.map((p) => `<tr><td>${p.title}</td><td>${p.locality}</td><td>${p.sect
           </ul>
         </div>
       </div>
+      <DonorReportExporter projects={projects} />
+      <OfficialEgovLinksPanel />
+      <WhiteLabelProvisioner />
     </div>
   );
 };
