@@ -935,7 +935,7 @@ export function App() {
 
           <div className="ns-footer-bottom">
             <span>© {new Date().getFullYear()} NENYO · Propriété d’HorizonXpert · Tous droits réservés</span>
-            <span>Version v35.4.1 · Indexation publique SEO &amp; OpenGraph</span>
+            <span>Version v35.4.2 · Indexation publique SEO &amp; OpenGraph</span>
           </div>
         </div>
       </footer>

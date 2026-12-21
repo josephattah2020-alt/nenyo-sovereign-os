@@ -701,15 +701,48 @@ main.v6-main {
   }
 }
 
+/* Mobile : rail horizontal swipeable compact (gain de ~65% de hauteur) */
 .ns-footer-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 28px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 6px;
+}
+
+.ns-footer-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.ns-footer-grid > div {
+  flex: 0 0 218px;
+  scroll-snap-align: start;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ns-footer-grid > div:first-child {
+  flex: 0 0 250px;
 }
 
 @media (min-width: 640px) {
   .ns-footer-grid {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+  .ns-footer-grid > div {
+    flex: initial;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
   }
 }
 
