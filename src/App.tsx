@@ -60,6 +60,7 @@ import { EcosystemLivingHub } from './components/v6/EcosystemLivingHub';
 import { ContinentalEcosystemHeader } from './components/v6/ContinentalEcosystemHeader';
 import { PwaInstallPrompt } from './components/v6/PwaInstallPrompt';
 import { LegalFaqModal, LegalModalTab } from './components/v6/LegalFaqModal';
+import { NenyoSplashScreen } from './components/v6/NenyoSplashScreen';
 import { ProjectLifecycleTracker } from './components/v6/ProjectLifecycleTracker';
 
 const NenyoIntelligenceHub = lazy(() =>
@@ -936,7 +937,7 @@ export function App() {
 
           <div className="ns-footer-bottom">
             <span>© {new Date().getFullYear()} NENYO · Propriété d’HorizonXpert · Tous droits réservés</span>
-            <span>Version v38.0.0 · Indexation publique SEO &amp; OpenGraph</span>
+            <span>Version v38.1.0 · Indexation publique SEO &amp; OpenGraph</span>
           </div>
         </div>
       </footer>
@@ -964,6 +965,7 @@ export function App() {
       </nav>
       )}
 
+      <NenyoSplashScreen />
       <PwaInstallPrompt />
       <LegalFaqModal openTab={legalTab} onSelectTab={setLegalTab} onClose={() => setLegalTab(null)} />
       <EcosystemAppLauncher

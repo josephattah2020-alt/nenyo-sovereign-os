@@ -1113,3 +1113,176 @@ main.v6-main {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   V38.1.0 — ÉCRAN DE DÉMARRAGE ANIMÉ (SPLASH SCREEN GPU, STYLE APPLE/ALIBABA)
+   ========================================================================== */
+
+.ns-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  color: #ffffff;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ns-splash-overlay.is-leaving {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.ns-splash-ambient {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, rgba(55, 48, 163, 0.12) 45%, rgba(15, 23, 42, 0) 72%);
+  animation: nsSplashBloom 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ns-splash-core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.ns-splash-mark-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ns-splash-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(168, 85, 247, 0.45);
+  opacity: 0;
+  animation: nsSplashRing 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+}
+
+.ns-splash-svg {
+  overflow: visible;
+  filter: drop-shadow(0 8px 24px rgba(142, 45, 226, 0.38));
+}
+
+.ns-splash-petal {
+  transform-origin: 50px 50px;
+  opacity: 0;
+  animation: nsSplashPetal 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ns-splash-petal.p1 { animation-delay: 0.04s; }
+.ns-splash-petal.p2 { animation-delay: 0.16s; }
+.ns-splash-petal.p3 { animation-delay: 0.28s; }
+
+.ns-splash-dot {
+  transform-origin: 51px 48px;
+  opacity: 0;
+  animation: nsSplashDot 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) 0.34s forwards;
+}
+
+.ns-splash-wordmark {
+  margin-top: 14px;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 2.35rem;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: nsSplashFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+}
+
+.ns-splash-wordmark .accent {
+  color: #ff6b35;
+}
+
+.ns-splash-tagline {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: nsSplashFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
+}
+
+.ns-splash-loader {
+  margin-top: 18px;
+  width: 120px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  opacity: 0;
+  animation: nsSplashFadeUp 0.35s ease 0.65s forwards;
+}
+
+.ns-splash-loader-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #8e2de2 0%, #ff6b35 100%);
+  animation: nsSplashLoad 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
+}
+
+.ns-splash-owner {
+  margin-top: 14px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #64748b;
+  opacity: 0;
+  animation: nsSplashFadeUp 0.45s ease 0.78s forwards;
+}
+
+@keyframes nsSplashBloom {
+  0% { transform: scale(0.45); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: scale(1.25); opacity: 0.9; }
+}
+
+@keyframes nsSplashRing {
+  0% { transform: scale(0.6); opacity: 0; }
+  45% { opacity: 0.75; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+@keyframes nsSplashPetal {
+  0% { opacity: 0; transform: scale(0.55) rotate(-18deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes nsSplashDot {
+  0% { opacity: 0; transform: scale(0.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes nsSplashFadeUp {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nsSplashLoad {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
