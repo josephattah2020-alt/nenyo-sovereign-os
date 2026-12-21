@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (28.1.0)', () => {
+test('package.json and README.md versions are synchronized (28.2.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '28.1.0');
-  assert.ok(readme.includes('28.1.0'));
+  assert.equal(pkg.version, '28.2.0');
+  assert.ok(readme.includes('28.2.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -138,7 +138,7 @@ test('EconomyAndProjectsView no longer renders duplicate AlibabaProductMarketpla
   const econ = fs.readFileSync(path.join(root, 'src', 'components', 'v6', 'EconomyAndProjectsView.tsx'), 'utf8');
   assert.equal(econ.includes('<AlibabaProductMarketplace'), false);
   assert.equal(econ.includes('showProformaModule'), false);
-  assert.ok(econ.includes('NENYO Equipment'));
+  assert.ok(econ.includes('<TwelveMarketplacesHub'));
 });
 
 test('all 12 vertical workspaces exist and use dataRepository', () => {
@@ -391,4 +391,17 @@ test('V27.2 zero direct localStorage calls remain in src/components/ or src/apps
   };
   scan(path.join(root, 'src', 'components'));
   scan(path.join(root, 'src', 'apps'));
+});
+
+test('V28.2.0 strictly separates Marchés (TwelveMarketplacesHub) from Projets (DevelopmentAndFundingHub)', () => {
+  const econ = fs.readFileSync(path.join(root, 'src/components/v6/EconomyAndProjectsView.tsx'), 'utf8');
+  const projectsIdx = econ.indexOf("if (mode === 'projects')");
+  const devHubIdx = econ.indexOf('<DevelopmentAndFundingHub');
+  const mktHubIdx = econ.indexOf('<TwelveMarketplacesHub');
+  assert.ok(projectsIdx > 0 && devHubIdx > projectsIdx, 'DevelopmentAndFundingHub must live inside mode === projects');
+  assert.ok(mktHubIdx > devHubIdx, 'TwelveMarketplacesHub must live separately in economy mode');
+  assert.equal(econ.split('<DevelopmentAndFundingHub').length - 1, 1, 'DevelopmentAndFundingHub must only be rendered once');
+  const mktSrc = fs.readFileSync(path.join(root, 'src/components/v6/TwelveMarketplacesHub.tsx'), 'utf8');
+  assert.ok(mktSrc.includes('getMarketSubdomain'), 'Each marketplace must expose its canonical subdomain');
+  assert.ok(mktSrc.includes('Copier le lien direct'), 'Each standalone marketplace must expose a direct share link action');
 });

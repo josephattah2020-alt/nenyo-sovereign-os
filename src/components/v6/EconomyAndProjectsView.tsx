@@ -374,6 +374,11 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
   if (mode === 'projects') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <DevelopmentAndFundingHub
+          activeTerritoryName={activeUnit.name}
+          activeTerritoryId={activeUnit.id}
+          onOpenTerritory={(uid) => onSelectUnit(uid)}
+        />
         <div className="v6-card">
           <div className="v6-row-between">
             <div>
@@ -840,12 +845,6 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
   // MODE ÉCONOMIE — V10.0 HUB UNIFIÉ DES 12 MARKETPLACES FONCTIONNELLES
   return (
     <div className="v6-stack">
-      <DevelopmentAndFundingHub
-        activeTerritoryName={activeUnit.name}
-        activeTerritoryId={activeUnit.id}
-        onOpenTerritory={(uid) => onSelectUnit(uid)}
-      />
-
       <TwelveMarketplacesHub
         lang={lang}
         activeTerritoryName={activeUnit.name}
@@ -853,22 +852,6 @@ export const EconomyAndProjectsView: React.FC<EconomyAndProjectsViewProps> = ({
         onMarketUrlChange={onMarketUrlChange}
         onOpenTerritory={(uid) => onSelectUnit(uid)}
       />
-
-      <div className="v10-panel-card v22-bridge-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <strong style={{ color: '#0D0D2B' }}>
-            {lang === 'en' ? 'Unified B2B Proforma & Pilot Marketplaces' : 'Proforma B2B & Marketplaces Pilotes Unifiées'}
-          </strong>
-          <p className="v10-page-sub" style={{ margin: '2px 0 0' }}>
-            {lang === 'en'
-              ? 'Proforma NIF/RCCM requests, harvest lots and service milestones now live inside NENYO Equipment, NENYO Agri and NENYO Services.'
-              : 'Les demandes proforma NIF/RCCM, lots agricoles et jalons de prestation sont désormais intégrés dans NENYO Equipment, NENYO Agri et NENYO Services (sans doublon).'}
-          </p>
-        </div>
-        <span className="v22-pilot-kicker">
-          {lang === 'en' ? 'Pilots: Equipment · Agri · Services' : 'Pilotes : Equipment · Agri · Services'}
-        </span>
-      </div>
     </div>
   );
 };

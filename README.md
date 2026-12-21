@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `28.1.0`
+> **Version** : `28.2.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -106,3 +106,8 @@ npm run build
 ## Nouveautés V28.1.0 — Centralisation 100 % dataRepository (0 `localStorage` UI)
 - Les **17 derniers appels directs à `localStorage`** dans `NenyoMediaHub.tsx`, `DevelopmentAndFundingHub.tsx`, `TwelveMarketplacesHub.tsx` et `TerritorialShowcaseCMS.tsx` ont été centralisés dans `src/services/dataRepository.ts` (`readLocalCache`, `writeLocalCache`, `clearLocalCache`).
 - Vérifié par un test unitaire automatique : **0 appel `localStorage` direct** dans `src/components/` et `src/apps/`.
+
+
+## Nouveautés V28.2.0 — Séparation stricte Marchés autonomes vs Projets & sous-domaines dédiés
+- `EconomyAndProjectsView.tsx` : déplacement de `DevelopmentAndFundingHub` (crowdfunding, transparence financière, projets communaux) exclusivement dans l'onglet **`Projets`** (`mode === 'projects'`). L'onglet **`Marchés`** (`mode === 'economy'`) affiche désormais **uniquement** `TwelveMarketplacesHub`.
+- `TwelveMarketplacesHub.tsx` : affichage du sous-domaine canonique (`trade.nenyo.africa`, `agro.nenyo.africa`, `industry.nenyo.africa`, etc.) issu de `src/apps/markets/registry.ts` sur chacune des 12 plateformes et bouton **« Copier le lien direct → »** en mode plateforme autonome.

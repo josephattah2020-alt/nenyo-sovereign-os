@@ -52,6 +52,12 @@ import { AppLang } from '../../services/i18n';
 import { SupplierStorefrontModal } from '../../apps/markets/SupplierStorefrontModal';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
+import { getMarketAppConfig } from '../../apps/markets/registry';
+
+function getMarketSubdomain(id: MarketplaceId): string {
+  const cfg = getMarketAppConfig(id === 'real_estate' ? 'realestate' : id);
+  return cfg ? cfg.subdomain : `${id}.nenyo.africa`;
+}
 
 export type MarketplaceId =
   | 'agri'
@@ -1421,9 +1427,9 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
                   ))}
                 </div>
                 <div className="v14-vertical-foot">
-                  <span>{count} offre{count > 1 ? 's' : ''} · /markets/{m.id}</span>
+                  <span>{count} offre{count > 1 ? 's' : ''} · {getMarketSubdomain(m.id)}</span>
                   <strong style={{ color: m.accent }}>
-                    Ouvrir la plateforme <ArrowRight size={14} />
+                    Ouvrir le site autonome <ArrowRight size={14} />
                   </strong>
                 </div>
               </button>
@@ -1509,8 +1515,24 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
               <MarketIcon size={22} />
             </span>
             <div>
-              <div className="v14-platform-kicker">{activeMarket.code} · /markets/{activeMarket.id}</div>
+              <div className="v14-platform-kicker">
+                {activeMarket.code} · {getMarketSubdomain(activeMarket.id)} · /markets/{activeMarket.id}
+              </div>
               <h1>{activeMarket.brandName}</h1>
+              <button
+                type="button"
+                className="v14-switcher-pill"
+                style={{ marginTop: 6, background: 'rgba(255,255,255,0.16)', color: '#fff', borderColor: 'rgba(255,255,255,0.32)', fontSize: '0.72rem' }}
+                onClick={() => {
+                  const shareUrl = `${window.location.origin}/markets/${activeMarket.id}`;
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(shareUrl).catch(() => {});
+                  }
+                  showToast(`Lien autonome copié : ${shareUrl}`);
+                }}
+              >
+                Copier le lien direct →
+              </button>
             </div>
           </div>
 
