@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Briefcase, CheckCircle2, ClipboardCheck } from 'lucide-react';
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import { saveRecord } from '../../../services/dataRepository';
 
 interface ServicesWorkspaceProps {
@@ -25,6 +26,7 @@ export const ServicesWorkspace: React.FC<ServicesWorkspaceProps> = ({ territoryN
   const [clientName, setClientName] = useState('');
   const [scope, setScope] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [pipeRefresh, setPipeRefresh] = useState(0);
 
   const handleSubmitMission = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,6 +47,7 @@ export const ServicesWorkspace: React.FC<ServicesWorkspaceProps> = ({ territoryN
     onNotify?.(msg);
     setClientName('');
     setScope('');
+    setPipeRefresh((n) => n + 1);
   };
 
   return (
@@ -91,6 +94,7 @@ export const ServicesWorkspace: React.FC<ServicesWorkspaceProps> = ({ territoryN
         </button>
         {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
       </form>
+      <MarketPipelinePanel marketId="services" localCacheKey="nenyo_services_mission_queue" title="Missions & interventions suivies" accentColor="#2563EB" refreshTrigger={pipeRefresh} />
     </section>
   );
 };

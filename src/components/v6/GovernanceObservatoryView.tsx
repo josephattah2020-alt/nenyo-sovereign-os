@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { AlertTriangle, BarChart3, CheckCircle2, Download, FileJson, FileText, Lightbulb, Lock, ShieldCheck, Sliders, TrendingUp, XCircle } from 'lucide-react';
 import {
   ADMINISTRATIVE_UNITS,
@@ -16,7 +16,7 @@ import {
   ProjectRecord,
 } from '../../types/nenyo';
 import { StatusBadge } from './StatusBadge';
-import { RoleDashboardsAndAdminHub } from './RoleDashboardsAndAdminHub';
+const RoleDashboardsAndAdminHub = lazy(() => import('./RoleDashboardsAndAdminHub').then((m) => ({ default: m.RoleDashboardsAndAdminHub })));
 
 interface Props {
   activeUnit: AdministrativeUnit;
@@ -132,13 +132,13 @@ ${projects.map((p) => `<tr><td>${p.title}</td><td>${p.locality}</td><td>${p.sect
 
   return (
     <div className="v6-stack">
-      <RoleDashboardsAndAdminHub
+      <Suspense fallback={<div className="v6-card">Chargement du panneau admin…</div>}><RoleDashboardsAndAdminHub
         units={ADMINISTRATIVE_UNITS}
         countries={COUNTRIES_CONFIG}
         projects={projects}
         listings={listings}
         alerts={TERRITORIAL_ALERTS_INITIAL}
-      />
+      /></Suspense>
       <div className="v6-page-header">
         <div>
           <span className="v6-eyebrow">Observatoire & Pilotage Territorial · {activeUnit.name}</span>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, FileText, ShieldCheck, Wrench } from 'lucide-react';
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import { saveRecord } from '../../../services/dataRepository';
 
 interface EquipmentWorkspaceProps {
@@ -37,6 +38,7 @@ export const EquipmentWorkspace: React.FC<EquipmentWorkspaceProps> = ({ territor
   const [buyerOrg, setBuyerOrg] = useState('');
   const [nifRccm, setNifRccm] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [pipeRefresh, setPipeRefresh] = useState(0);
 
   const active = EQUIPMENT_SPECS.find((e) => e.id === selectedId) || EQUIPMENT_SPECS[0];
 
@@ -60,6 +62,7 @@ export const EquipmentWorkspace: React.FC<EquipmentWorkspaceProps> = ({ territor
     onNotify?.(msg);
     setBuyerOrg('');
     setNifRccm('');
+    setPipeRefresh((n) => n + 1);
   };
 
   return (
@@ -116,6 +119,7 @@ export const EquipmentWorkspace: React.FC<EquipmentWorkspaceProps> = ({ territor
         </button>
         {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
       </form>
+      <MarketPipelinePanel marketId="equipment" localCacheKey="nenyo_eq_proforma_queue" title="Demandes de proforma équipements" accentColor="#6D28D9" refreshTrigger={pipeRefresh} />
     </section>
   );
 };

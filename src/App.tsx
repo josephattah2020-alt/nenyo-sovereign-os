@@ -28,7 +28,7 @@ import {
   TERRITORIAL_RESOURCES_INITIAL,
 } from './data/nenyoCanonicalData';
 import { AppLang, SUPPORTED_LANGUAGES, UI_COPY } from './services/i18n';
-import { fetchExtendedTerritorialState, fetchLiveTerritorialBundle, getCloudRuntime, loadSavedSession, persistToSupabaseTable } from './services/supabaseClient';
+import { fetchExtendedTerritorialState, fetchLiveTerritorialBundle, flushOfflineQueue, getCloudRuntime, loadSavedSession, persistToSupabaseTable } from './services/supabaseClient';
 import {
   AdministrativeUnit,
   AppSection,
@@ -78,6 +78,22 @@ import { TerritoryExplorerView } from './components/v6/TerritoryExplorerView';
 
 export function App() {
   const [section, setSection] = useState<AppSection>('home');
+
+  useEffect(() => {
+    const onOnline = () => {
+      void flushOfflineQueue().then((res) => {
+        if (res && typeof res.synced === 'number' && res.synced > 0) {
+          console.info(`[NENYO Sync] ${res.synced} mutation(s) hors-ligne synchronisée(s).`);
+        }
+      });
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', onOnline);
+      return () => window.removeEventListener('online', onOnline);
+    }
+    return undefined;
+  }, []);
+
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [standaloneMarket, setStandaloneMarket] = useState<string | null>(() => {
     try {

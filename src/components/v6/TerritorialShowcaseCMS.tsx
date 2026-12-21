@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { PromoSpotlightStrip } from './PromoSpotlightStrip';
 import { TerritorialLevelLayout } from './TerritorialLevelLayout';
 import { DanyiHeritageGallery } from './DanyiHeritageGallery';
@@ -57,7 +57,7 @@ import {
 } from '../../data/territorialShowcaseEngine';
 import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 import { clearLocalCache, readLocalCache, writeLocalCache } from '../../services/dataRepository';
-import { NenyoMediaHub } from './NenyoMediaHub';
+const NenyoMediaHub = lazy(() => import('./NenyoMediaHub').then((m) => ({ default: m.NenyoMediaHub })));
 
 export type ContentIntegrityState = 'modele' | 'brouillon' | 'verifie' | 'demo';
 
@@ -1599,7 +1599,7 @@ export const TerritorialShowcaseCMS: React.FC<TerritorialShowcaseCMSProps> = ({
             <div className="v16-sec-head">
               <h2><Radio size={17} /> Médias, WebTV / WebRadio & Actualités</h2>
             </div>
-            <NenyoMediaHub territoryId={unit.id} territoryName={unit.name} />
+            <Suspense fallback={<div className="v6-card">Chargement du Media Hub…</div>}><NenyoMediaHub territoryId={unit.id} territoryName={unit.name} /></Suspense>
             <div className="v12-cards-grid">
               {showcase.news.map((item, idx) => {
                 const newsImg = pickServiceImage(`${item.category} ${item.title}`, idx);

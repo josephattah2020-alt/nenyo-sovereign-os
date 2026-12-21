@@ -1,3 +1,4 @@
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import { SellerAiAssistant } from '../SellerAiAssistant';
 import React, { useState } from 'react';
 import { Calendar, Leaf, MapPin, Scale } from 'lucide-react';
@@ -20,6 +21,7 @@ export const AgriWorkspace: React.FC<AgriWorkspaceProps> = ({ territoryName, onN
   const [qtyKg, setQtyKg] = useState('500');
   const [buyerName, setBuyerName] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [pipeRefresh, setPipeRefresh] = useState(0);
 
   const visibleLots = gradeFilter === 'Tous' ? HARVEST_LOTS : HARVEST_LOTS.filter((l) => l.grade === gradeFilter);
   const parsedQty = Math.max(50, parseInt(qtyKg.replace(/\D/g, ''), 10) || 50);
@@ -45,6 +47,7 @@ export const AgriWorkspace: React.FC<AgriWorkspaceProps> = ({ territoryName, onN
     setStatusMsg(msg);
     onNotify?.(msg);
     setBuyerName('');
+    setPipeRefresh((n) => n + 1);
   };
 
   return (
@@ -96,6 +99,7 @@ export const AgriWorkspace: React.FC<AgriWorkspaceProps> = ({ territoryName, onN
         </button>
         {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
       </form>
+      <MarketPipelinePanel marketId="agri" localCacheKey="nenyo_agri_contract_queue" title="Contrats & pré-commandes agricoles" accentColor="#15803D" refreshTrigger={pipeRefresh} />
       <SellerAiAssistant territoryName={territoryName} tableName="agri_lot_contracts" localKey="nenyo_v24_agri" onNotify={onNotify} />
     </section>
   );
