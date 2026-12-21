@@ -656,7 +656,7 @@ export function App() {
                 >
                   Médias WebRadio / WebTV →
                 </button>
-                {session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur') && (
+                {session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur' || (session.role as string) === 'admin_local' || (session.role as string) === 'admin_delegate') && (
                   <button
                     type="button"
                     className="v6-btn v6-btn-primary"
@@ -682,7 +682,7 @@ export function App() {
             <Suspense fallback={<div className="v6-card">Chargement du Media Hub…</div>}><NenyoMediaHub territoryId={activeUnit.id} territoryName={activeUnit.name} /></Suspense>
           )}
 
-          {section === 'admin' && session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur') && (
+          {section === 'admin' && session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur' || (session.role as string) === 'admin_local' || (session.role as string) === 'admin_delegate') && (
             <>
               <Suspense fallback={<div className="v6-card">Chargement de l’administration…</div>}><RoleDashboardsAndAdminHub
                 units={units}
@@ -852,7 +852,7 @@ export function App() {
                 onSupervisorDecision={handleSupervisorDecision}
               />
               <Suspense fallback={<div className="v6-card">Chargement de NENYO Intelligence…</div>}><NenyoIntelligenceHub /></Suspense>
-              {session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur') && (
+              {session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur' || (session.role as string) === 'admin_local' || (session.role as string) === 'admin_delegate') && (
                 <Suspense fallback={<div className="v6-card">Chargement du référentiel…</div>}><ReferentielLayoutExplorer /></Suspense>
               )}
             </>

@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (33.0.0)', () => {
+test('package.json and README.md versions are synchronized (33.1.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '33.0.0');
-  assert.ok(readme.includes('33.0.0'));
+  assert.equal(pkg.version, '33.1.0');
+  assert.ok(readme.includes('33.1.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -638,4 +638,22 @@ test('V33.0.0 ships modern mobile-first CSS override (2x2 grids, interactive chi
   assert.ok(tll.includes("navigate('/directory')") && tll.includes("navigate('/account')"));
   const cms = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialShowcaseCMS.tsx'), 'utf8');
   assert.ok(cms.includes('id="statistiques-observatoire"') && cms.includes('AGRÉGATION DU SOUS-TERRITOIRE RATTACHÉ'));
+});
+
+test('V33.1.0 P0/P1 counter-audit fixes: strict owner_user_id RLS, live blueprint sync, SponsoredAdSlot, Supabase graph/delegation loaders, and persistent family invites', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261221_01_v33_1_p0_security_and_wiring.sql'), 'utf8');
+  for (const needle of ['owner_user_id', 'has_active_delegation', 'nenyo_family_invites', 'family_people_owner', 'admin_delegations_owner']) {
+    assert.ok(sql.includes(needle), `Missing ${needle} in P0 migration`);
+  }
+  const slot = fs.readFileSync(path.join(root, 'src/components/v6/SponsoredAdSlot.tsx'), 'utf8');
+  assert.ok(slot.includes('nenyo_ad_campaigns') && slot.includes('Publicité / Sponsorisé'));
+  assert.equal(slot.includes('localStorage'), false);
+  const tll = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialLevelLayout.tsx'), 'utf8');
+  assert.ok(tll.includes('<SponsoredAdSlot') && tll.includes('nenyo_portal_blueprints') && tll.includes('nenyo:blueprint-updated'));
+  const dl = fs.readFileSync(path.join(root, 'src/components/v6/NenyoDelegationManager.tsx'), 'utf8');
+  assert.ok(dl.includes('fetchFromSupabaseTable'));
+  const fm = fs.readFileSync(path.join(root, 'src/components/v6/NenyoFamilyGraphHub.tsx'), 'utf8');
+  assert.ok(fm.includes('fetchFromSupabaseTable') && fm.includes('nenyo_family_invites'));
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes("'admin_delegate'"));
 });

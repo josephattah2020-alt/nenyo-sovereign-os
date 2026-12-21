@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ShieldAlert, ShieldCheck, UserPlus } from 'lucide-react';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
 import { withDemoFallback } from '../../services/demoConfig';
 import { enqueueOfflineMutation } from '../../services/offlineSyncEngine';
-import { persistToSupabaseTable } from '../../services/supabaseClient';
+import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 import { DataOriginBadge, DataOriginState } from './DataOriginBadge';
 
 interface DelegationRecord {
@@ -40,6 +40,36 @@ export const NenyoDelegationManager: React.FC = () => {
   const [territoryScope, setTerritoryScope] = useState('');
   const [validUntil, setValidUntil] = useState('2027-06-30');
   const [reason, setReason] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    void fetchFromSupabaseTable<{
+      ref_code: string;
+      delegator_name: string;
+      delegate_name: string;
+      role_title: string;
+      territory_scope: string;
+      valid_until: string;
+      reason: string;
+      status: 'active' | 'revoked';
+    }>('nenyo_admin_delegations', '?select=ref_code,delegator_name,delegate_name,role_title,territory_scope,valid_until,reason,status&order=created_at.desc&limit=50').then((rows) => {
+      if (!alive || !Array.isArray(rows) || rows.length === 0) return;
+      const mapped: DelegationRecord[] = rows.map((r) => ({
+        refCode: r.ref_code,
+        delegatorName: r.delegator_name,
+        delegateName: r.delegate_name,
+        roleTitle: r.role_title,
+        territoryScope: r.territory_scope,
+        validUntil: r.valid_until,
+        reason: r.reason,
+        status: r.status === 'revoked' ? 'revoked' : 'active',
+      }));
+      setItems(mapped);
+      writeLocalCache(DEL_KEY, mapped);
+      setOrigin('server_live');
+    });
+    return () => { alive = false; };
+  }, []);
 
   const addDelegation = async (e: React.FormEvent) => {
     e.preventDefault();

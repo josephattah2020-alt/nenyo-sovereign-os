@@ -78,7 +78,8 @@ export const NenyoPreconfiguredPortalEditor: React.FC<NenyoPreconfiguredPortalEd
     const res = await persistToSupabaseTable('nenyo_portal_blueprints', payload, 'POST');
     if (res.ok) {
       setOrigin('server_live');
-      setMsg(`Kit éditorial v${nextVer} publié pour ${territoryName}.`);
+      window.dispatchEvent(new CustomEvent('nenyo:blueprint-updated', { detail: { territoryId } }));
+    setMsg(`Kit éditorial v${nextVer} publié pour ${territoryName}.`);
     } else {
       void enqueueOfflineMutation('nenyo_portal_blueprints', 'INSERT', payload);
       setOrigin('pending_sync');

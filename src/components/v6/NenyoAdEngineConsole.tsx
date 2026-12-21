@@ -134,6 +134,7 @@ export const NenyoAdEngineConsole: React.FC = () => {
     const next = [rec, ...campaigns];
     setCampaigns(next);
     writeLocalCache(AD_CACHE_KEY, next);
+    window.dispatchEvent(new CustomEvent('nenyo:ads-updated'));
     const payload = {
       ref_code: rec.refCode,
       advertiser_name: rec.advertiserName,
@@ -162,6 +163,7 @@ export const NenyoAdEngineConsole: React.FC = () => {
     const next = campaigns.map((c) => (c.refCode === refCode ? { ...c, status: nextStatus } : c));
     setCampaigns(next);
     writeLocalCache(AD_CACHE_KEY, next);
+    window.dispatchEvent(new CustomEvent('nenyo:ads-updated'));
     const payload = { status: nextStatus, updated_at: new Date().toISOString() };
     const res = await persistToSupabaseTable(
       'nenyo_ad_campaigns',

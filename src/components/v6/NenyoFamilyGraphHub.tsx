@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { GitBranch, Globe2, KeyRound, Lock, Plus, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
 import { withDemoFallback } from '../../services/demoConfig';
 import { enqueueOfflineMutation } from '../../services/offlineSyncEngine';
-import { persistToSupabaseTable } from '../../services/supabaseClient';
+import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 import { DataOriginBadge, DataOriginState } from './DataOriginBadge';
 
 type LifeStatus = 'living' | 'deceased' | 'unknown';
@@ -110,10 +110,61 @@ export const NenyoFamilyGraphHub: React.FC = () => {
     return map;
   }, [people]);
 
-  const generateInvite = () => {
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([
+      fetchFromSupabaseTable<{ person_code: string; display_name: string; generation: number; origin_territory: string; life_status: LifeStatus; privacy_level: PrivacyLevel; notes: string }>(
+        'nenyo_family_people',
+        '?select=person_code,display_name,generation,origin_territory,life_status,privacy_level,notes&limit=100'
+      ),
+      fetchFromSupabaseTable<{ id: string; from_person_code: string; to_person_code: string; relation_type: RelationType; certainty_status: CertaintyStatus; source_note: string; consent_granted: boolean }>(
+        'nenyo_family_relations',
+        '?select=id,from_person_code,to_person_code,relation_type,certainty_status,source_note,consent_granted&limit=200'
+      ),
+    ]).then(([pRows, rRows]) => {
+      if (!alive) return;
+      if (Array.isArray(pRows) && pRows.length > 0) {
+        const mappedP: FamilyPerson[] = pRows.map((p) => ({
+          personCode: p.person_code,
+          displayName: p.display_name,
+          generation: p.generation,
+          originTerritory: p.origin_territory || 'Non renseigné',
+          lifeStatus: p.life_status,
+          privacyLevel: p.privacy_level,
+          notes: p.notes || '',
+        }));
+        setPeople(mappedP);
+        writeLocalCache(PEOPLE_KEY, mappedP);
+        setOrigin('server_live');
+      }
+      if (Array.isArray(rRows) && rRows.length > 0) {
+        const mappedR: FamilyRelation[] = rRows.map((r) => ({
+          id: r.id,
+          fromPersonCode: r.from_person_code,
+          toPersonCode: r.to_person_code,
+          relationType: r.relation_type,
+          certaintyStatus: r.certainty_status,
+          sourceNote: r.source_note || '',
+          consentGranted: r.consent_granted,
+        }));
+        setRelations(mappedR);
+        writeLocalCache(REL_KEY, mappedR);
+        setOrigin('server_live');
+      }
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const generateInvite = async () => {
     const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
     const exp = new Date(Date.now() + 72 * 3600 * 1000).toLocaleDateString('fr-FR');
-    setInviteCode({ code: `NENYO-FAM-${rand}`, expiresAt: exp });
+    const code = `NENYO-FAM-${rand}`;
+    const expiresIso = new Date(Date.now() + 72 * 3600 * 1000).toISOString();
+    setInviteCode({ code, expiresAt: exp });
+    const invPayload = { invite_code: code, expires_at: expiresIso, status: 'active' };
+    const invRes = await persistToSupabaseTable('nenyo_family_invites', invPayload, 'POST');
+    if (invRes.ok) setOrigin('server_live');
+    else void enqueueOfflineMutation('nenyo_family_invites', 'INSERT', invPayload);
   };
 
   const addPerson = async (e: React.FormEvent) => {
@@ -201,7 +252,7 @@ export const NenyoFamilyGraphHub: React.FC = () => {
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <Lock size={13} /> Protection active : toute <strong>personne vivante</strong> est enregistrée en visibilité <strong>Privée</strong> par défaut. Aucun partage public sans consentement.
         </span>
-        <button type="button" className="v6-btn-secondary" style={{ fontSize: '0.7rem', padding: '4px 9px', display: 'flex', alignItems: 'center', gap: 4 }} onClick={generateInvite}>
+        <button type="button" className="v6-btn-secondary" style={{ fontSize: '0.7rem', padding: '4px 9px', display: 'flex', alignItems: 'center', gap: 4 }} onClick={() => void generateInvite()}>
           <KeyRound size={12} /> Code d’invitation temporaire
         </button>
       </div>

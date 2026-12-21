@@ -18,6 +18,9 @@ import { resolveLayoutForUnit } from '../../architecture/referentielV2';
 import type { PortalTier as LayoutTier } from '../../architecture/referentielV2';
 import { getVerifiedPackForUnit } from '../../data/verifiedTerritorialMediaPack';
 import { ContentTrustBadge } from './ContentTrustBadge';
+import { SponsoredAdSlot } from './SponsoredAdSlot';
+import { fetchFromSupabaseTable } from '../../services/supabaseClient';
+import { readLocalCache } from '../../services/dataRepository';
 
 interface PortalBlockPreset {
   id: string;
@@ -199,6 +202,31 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
     setTimeout(() => setNotice(null), 3500);
   };
 
+  const [blueprintActiveCount, setBlueprintActiveCount] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    let alive = true;
+    const syncBlueprint = async () => {
+      const localBp = readLocalCache<Array<{ visible?: boolean; archived?: boolean }>>(`nenyo_v31_blueprint_${unit.id}`);
+      if (Array.isArray(localBp) && alive) {
+        setBlueprintActiveCount(localBp.filter((b) => b.visible !== false && !b.archived).length);
+      }
+      const rows = await fetchFromSupabaseTable<{ blocks_json?: Array<{ visible?: boolean; archived?: boolean }>; workflow_status?: string }>(
+        'nenyo_portal_blueprints',
+        `?select=blocks_json,workflow_status&territory_id=eq.${encodeURIComponent(unit.id)}&order=updated_at.desc&limit=1`
+      );
+      if (alive && Array.isArray(rows) && rows[0] && Array.isArray(rows[0].blocks_json)) {
+        setBlueprintActiveCount(rows[0].blocks_json.filter((b) => b.visible !== false && !b.archived).length);
+      }
+    };
+    void syncBlueprint();
+    const onBp = () => void syncBlueprint();
+    window.addEventListener('nenyo:blueprint-updated', onBp);
+    return () => {
+      alive = false;
+      window.removeEventListener('nenyo:blueprint-updated', onBp);
+    };
+  }, [unit.id]);
+
   const TierIcon = tier === 'macro' ? Globe2 : tier === 'hub' ? Building2 : MapPin;
   const visibleBlocks = canEdit && adminEdit ? blocks : blocks.filter((b) => b.enabled);
   const [leadBlock, ...secondaryBlocks] = visibleBlocks;
@@ -311,6 +339,15 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
           </div>
         </div>
       )}
+
+      {blueprintActiveCount !== null && (
+        <div style={{ fontSize: '0.7rem', color: '#0f766e', fontWeight: 600, marginTop: 8 }}>
+          Blueprint éditorial synchronisé : {blueprintActiveCount} bloc(s) actif(s)
+        </div>
+      )}
+
+      {/* Moteur publicitaire éthique réel (campagnes actives depuis nenyo_ad_campaigns) */}
+      <SponsoredAdSlot placement="editorial_banner" territoryScope={unit.name} />
 
       {/* Filières & atouts phares (interactifs : ouvrent la verticale correspondante) */}
       <div className="v262-sectors-bar">
