@@ -63,15 +63,16 @@ CREATE POLICY "indicator_dict_write_auth" ON public.nenyo_indicator_dictionary
 GRANT SELECT ON public.nenyo_indicator_dictionary TO anon, authenticated;
 GRANT INSERT, UPDATE, DELETE ON public.nenyo_indicator_dictionary TO authenticated;
 
--- Vues canoniques documentant les 3 domaines précédemment redéfinis sans casser l'existant
-CREATE OR REPLACE VIEW public.v_canonical_civic_reports AS
-  SELECT *, 'civic_reports'::text AS canonical_source
-  FROM public.civic_reports;
-
-CREATE OR REPLACE VIEW public.v_canonical_logistics_shipments AS
-  SELECT *, 'logistics_shipments'::text AS canonical_source
-  FROM public.logistics_shipments;
-
-CREATE OR REPLACE VIEW public.v_canonical_territorial_workspaces AS
-  SELECT *, 'territorial_workspaces'::text AS canonical_source
-  FROM public.territorial_workspaces;
+-- Vues canoniques protégées (idempotentes même si une migration historique n'est pas encore appliquée)
+DO $$
+BEGIN
+  IF to_regclass('public.civic_reports') IS NOT NULL THEN
+    EXECUTE 'CREATE OR REPLACE VIEW public.v_canonical_civic_reports AS SELECT *, ''civic_reports''::text AS canonical_source FROM public.civic_reports';
+  END IF;
+  IF to_regclass('public.logistics_shipments') IS NOT NULL THEN
+    EXECUTE 'CREATE OR REPLACE VIEW public.v_canonical_logistics_shipments AS SELECT *, ''logistics_shipments''::text AS canonical_source FROM public.logistics_shipments';
+  END IF;
+  IF to_regclass('public.territorial_workspaces') IS NOT NULL THEN
+    EXECUTE 'CREATE OR REPLACE VIEW public.v_canonical_territorial_workspaces AS SELECT *, ''territorial_workspaces''::text AS canonical_source FROM public.territorial_workspaces';
+  END IF;
+END $$;

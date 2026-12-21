@@ -60,6 +60,12 @@ import { EcosystemLivingHub } from './components/v6/EcosystemLivingHub';
 import { ContinentalEcosystemHeader } from './components/v6/ContinentalEcosystemHeader';
 import { ProjectLifecycleTracker } from './components/v6/ProjectLifecycleTracker';
 
+const NenyoIntelligenceHub = lazy(() =>
+  import('./components/v6/NenyoIntelligenceHub').then((m) => ({ default: m.NenyoIntelligenceHub }))
+);
+const NenyoConnectHub = lazy(() =>
+  import('./components/v6/NenyoConnectHub').then((m) => ({ default: m.NenyoConnectHub }))
+);
 const NenyoStudioConsole = lazy(() =>
   import('./components/v6/NenyoStudioConsole').then((m) => ({ default: m.NenyoStudioConsole }))
 );
@@ -646,6 +652,7 @@ export function App() {
             <>
               <EcosystemLivingHub activeUnit={activeUnit} />
               <Suspense fallback={<div className="v6-card">Chargement du module…</div>}><CommunityCivicFintechHub territoryId={activeUnit.id} territoryName={activeUnit.name} /></Suspense>
+              <Suspense fallback={<div className="v6-card">Chargement de NENYO Connect…</div>}><NenyoConnectHub territoryId={activeUnit.id} territoryName={activeUnit.name} /></Suspense>
             </>
           )}
 
@@ -814,6 +821,7 @@ export function App() {
                 auditDecisions={auditDecisions}
                 onSupervisorDecision={handleSupervisorDecision}
               />
+              <Suspense fallback={<div className="v6-card">Chargement de NENYO Intelligence…</div>}><NenyoIntelligenceHub /></Suspense>
               {session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur') && (
                 <Suspense fallback={<div className="v6-card">Chargement du référentiel…</div>}><ReferentielLayoutExplorer /></Suspense>
               )}

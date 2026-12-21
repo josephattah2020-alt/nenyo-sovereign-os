@@ -2,7 +2,7 @@
 
 > **Connecter les territoires. Transformer les vies.**  
 > **Propriété intellectuelle** : HorizonXpert  
-> **Version** : `30.2.0`
+> **Version** : `30.3.0`
 
 NENYO est une infrastructure numérique territoriale fédérée conçue pour connecter les habitants, la diaspora, les entreprises, les associations et les collectivités autour d'un socle commun, déployable par configuration de la **Préfecture de Danyi (Togo)** au continent africain.
 
@@ -125,7 +125,7 @@ npm run build
 - `src/apps/markets/B2BProductDetailModal.tsx` : vraie fiche sourcing B2B style Alibaba (4 onglets : `Prix & Paliers`, `Fiche technique`, `Fournisseur & KYC`, `Escrow & Jalons`), grille dégressive MOQ, sélecteur de variantes SKU, calculateur instantané HT / TVA 18 % / Incoterm (`EXW/FOB/CIF/DDP`) / Total TTC, Trust Score 5 facteurs, échéancier Escrow 30/40/30 et générateur de **Proforma numérotée** (`PRO-YYYY-XXXXX`) persistée via `dataRepository`.
 
 
-## Nouveautés V30.2.0 — Cycle Vendeur RFQ, Grand Livre, Tontine, Budget Participatif, Éwé/Kabyè & Séparation `/media` / `/admin`
+## Nouveautés V30.3.0 — Cycle Vendeur RFQ, Grand Livre, Tontine, Budget Participatif, Éwé/Kabyè & Séparation `/media` / `/admin`
 - `supabase/migrations/20261225_01_ledger_governance_tontine_budget.sql` : 7 tables RLS (`financial_ledger_entries`, `governance_validation_log`, `digital_tontines`, `tontine_members`, `tontine_rounds`, `participatory_budget_proposals`, `participatory_budget_votes`).
 - `src/apps/markets/B2BSellerRfqDashboard.tsx` : espace Vendeur complet (devis chiffré, contre-offre, acceptation, expédition, livraison) branché dans `TwelveMarketplacesHub`.
 - `src/components/v6/CommunityCivicFintechHub.tsx` : Tontine digitale avec rotation & écriture double-entrée SHA-256, Budget participatif avec vote unique, et file de validation multi-niveaux (seuil Préfecture 5 M FCFA).
