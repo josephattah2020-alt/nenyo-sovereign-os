@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { CheckCircle2, FileText, Package, ShieldCheck, Truck, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, Download, FileText, Package, RefreshCw, ShieldCheck, Truck, X } from 'lucide-react';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
-import { persistToSupabaseTable } from '../../services/supabaseClient';
+import { exportRowsToCsv, exportRowsToJson } from '../../services/dataExport';
+import { enqueueOfflineMutation } from '../../services/offlineSyncEngine';
+import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 
 export type B2BQuoteStatus =
   | 'rfq_sent'
@@ -75,6 +77,36 @@ function fmtXof(n: number): string {
   return `${Math.round(n).toLocaleString('fr-FR')} FCFA`;
 }
 
+function mapRemoteRfq(row: Record<string, unknown>, idx: number): VendorRfqItem {
+  const qty = Number(row.quantity) || 1;
+  const unitPrice = Number(row.unit_price_xof) || 0;
+  const ht = Number(row.subtotal_ht_xof) || qty * unitPrice;
+  const tva = Number(row.tva_xof) || Math.round(ht * 0.18);
+  const ship = Number(row.shipping_estimate_xof) || 0;
+  const statusRaw = String(row.status || 'rfq_sent') as B2BQuoteStatus;
+  return {
+    id: String(row.id || `remote-rfq-${idx}`),
+    referenceCode: String(row.reference_code || `PRO-REMOTE-${idx}`),
+    productId: String(row.product_id || ''),
+    productTitle: String(row.product_title || 'Produit B2B'),
+    supplier: String(row.supplier_name || 'Fournisseur NENYO'),
+    variantLabel: String(row.variant_label || 'Standard'),
+    quantity: qty,
+    unitPriceXof: unitPrice,
+    subtotalHtXof: ht,
+    tvaXof: tva,
+    shippingXof: ship,
+    totalTtcXof: Number(row.total_ttc_xof) || ht + tva + ship,
+    incoterm: String(row.incoterm || 'FOB'),
+    destination: String(row.destination_city || 'Lomé, Togo'),
+    buyerName: String(row.buyer_name || 'Acheteur'),
+    buyerContact: String(row.buyer_contact || '—'),
+    status: STATUS_LABELS[statusRaw] ? statusRaw : 'rfq_sent',
+    sellerNote: row.notes ? String(row.notes) : undefined,
+    createdAt: String(row.created_at || new Date().toISOString()).slice(0, 10),
+  };
+}
+
 interface B2BSellerRfqDashboardProps {
   open: boolean;
   onClose: () => void;
@@ -85,11 +117,34 @@ export const B2BSellerRfqDashboard: React.FC<B2BSellerRfqDashboardProps> = ({ op
     const saved = readLocalCache<VendorRfqItem[]>(RFQ_CACHE_KEY);
     return saved && saved.length > 0 ? saved : SEED_RFQS;
   });
+  const [syncState, setSyncState] = useState<'idle' | 'syncing' | 'live' | 'local'>('idle');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftUnitPrice, setDraftUnitPrice] = useState<string>('');
   const [draftShipping, setDraftShipping] = useState<string>('');
   const [draftNote, setDraftNote] = useState<string>('');
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const hydrateFromSupabase = async () => {
+    setSyncState('syncing');
+    const rows = await fetchFromSupabaseTable<Record<string, unknown>>(
+      'b2b_rfq_quotes',
+      '?order=created_at.desc&limit=50'
+    );
+    if (rows && rows.length > 0) {
+      const mapped = rows.map(mapRemoteRfq);
+      setItems(mapped);
+      writeLocalCache(RFQ_CACHE_KEY, mapped);
+      setSyncState('live');
+    } else {
+      setSyncState('local');
+    }
+  };
+
+  useEffect(() => {
+    if (open) {
+      void hydrateFromSupabase();
+    }
+  }, [open]);
 
   if (!open) return null;
 
@@ -99,7 +154,7 @@ export const B2BSellerRfqDashboard: React.FC<B2BSellerRfqDashboardProps> = ({ op
       writeLocalCache(RFQ_CACHE_KEY, next);
       const updated = next.find((x) => x.id === id);
       if (updated) {
-        void persistToSupabaseTable('b2b_rfq_quotes', {
+        const dbPayload = {
           reference_code: updated.referenceCode,
           unit_price_xof: updated.unitPriceXof,
           subtotal_ht_xof: updated.subtotalHtXof,
@@ -108,6 +163,19 @@ export const B2BSellerRfqDashboard: React.FC<B2BSellerRfqDashboardProps> = ({ op
           total_ttc_xof: updated.totalTtcXof,
           notes: updated.sellerNote || '',
           status: updated.status,
+        };
+        void persistToSupabaseTable(
+          'b2b_rfq_quotes',
+          dbPayload,
+          'PATCH',
+          `?reference_code=eq.${encodeURIComponent(updated.referenceCode)}`
+        ).then((res) => {
+          if (!res.ok) {
+            void enqueueOfflineMutation('b2b_rfq_quotes', 'UPDATE', dbPayload);
+            setSyncState('local');
+          } else {
+            setSyncState('live');
+          }
         });
       }
       return next;
@@ -144,20 +212,54 @@ export const B2BSellerRfqDashboard: React.FC<B2BSellerRfqDashboardProps> = ({ op
     );
   };
 
+  const exportRows = () =>
+    items.map((it) => ({
+      reference_code: it.referenceCode,
+      product_title: it.productTitle,
+      supplier: it.supplier,
+      buyer_name: it.buyerName,
+      buyer_contact: it.buyerContact,
+      quantity: it.quantity,
+      unit_price_xof: it.unitPriceXof,
+      subtotal_ht_xof: it.subtotalHtXof,
+      tva_xof: it.tvaXof,
+      shipping_xof: it.shippingXof,
+      total_ttc_xof: it.totalTtcXof,
+      incoterm: it.incoterm,
+      destination: it.destination,
+      status: it.status,
+      seller_note: it.sellerNote || '',
+      created_at: it.createdAt,
+    }));
+
   return (
     <div className="v273-modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div
         className="v273-modal"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: 720, width: '96%', maxHeight: '90vh', overflowY: 'auto', padding: 18 }}
+        style={{ maxWidth: 740, width: '96%', maxHeight: '90vh', overflowY: 'auto', padding: 18 }}
       >
         <div className="v273-modal-head">
           <div>
-            <span className="v12-tag-purple">Espace Vendeur B2B · Cycle complet</span>
+            <span className="v12-tag-purple">
+              Espace Vendeur B2B · {syncState === 'live' ? 'Supabase LIVE' : syncState === 'syncing' ? 'Synchronisation…' : 'Cache local / Offline'}
+            </span>
             <h3 style={{ marginTop: 4 }}>Devis, Contre-offres &amp; Commandes ({items.length})</h3>
           </div>
           <button type="button" className="v273-modal-close" onClick={onClose} aria-label="Fermer">
             <X size={16} />
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+          <button type="button" className="v273-action-btn" onClick={() => void hydrateFromSupabase()}>
+            <RefreshCw size={13} /> Actualiser Supabase
+          </button>
+          <button type="button" className="v273-action-btn" onClick={() => exportRowsToCsv(exportRows(), 'nenyo_b2b_rfq_audit')}>
+            <Download size={13} /> Export CSV
+          </button>
+          <button type="button" className="v273-action-btn" onClick={() => exportRowsToJson(exportRows(), 'nenyo_b2b_rfq_audit')}>
+            <Download size={13} /> Export JSON
           </button>
         </div>
 

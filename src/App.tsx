@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Compass,
@@ -55,12 +55,21 @@ import { CommunityAccountView } from './components/v6/CommunityAccountView';
 import { EconomyAndProjectsView } from './components/v6/EconomyAndProjectsView';
 import { MarketplaceId } from './components/v6/TwelveMarketplacesHub';
 import { GovernanceObservatoryView } from './components/v6/GovernanceObservatoryView';
-import { ReferentielLayoutExplorer } from './components/v6/ReferentielLayoutExplorer';
 import { SocialShareFeedbackBar } from './components/v6/SocialShareFeedbackBar';
 import { EcosystemLivingHub } from './components/v6/EcosystemLivingHub';
-import { CommunityCivicFintechHub } from './components/v6/CommunityCivicFintechHub';
-import { NenyoMediaHub } from './components/v6/NenyoMediaHub';
-import { RoleDashboardsAndAdminHub } from './components/v6/RoleDashboardsAndAdminHub';
+
+const ReferentielLayoutExplorer = lazy(() =>
+  import('./components/v6/ReferentielLayoutExplorer').then((m) => ({ default: m.ReferentielLayoutExplorer }))
+);
+const CommunityCivicFintechHub = lazy(() =>
+  import('./components/v6/CommunityCivicFintechHub').then((m) => ({ default: m.CommunityCivicFintechHub }))
+);
+const NenyoMediaHub = lazy(() =>
+  import('./components/v6/NenyoMediaHub').then((m) => ({ default: m.NenyoMediaHub }))
+);
+const RoleDashboardsAndAdminHub = lazy(() =>
+  import('./components/v6/RoleDashboardsAndAdminHub').then((m) => ({ default: m.RoleDashboardsAndAdminHub }))
+);
 import { EcosystemAppLauncher } from './components/v6/EcosystemAppLauncher';
 import { resolveTenantFromLocation } from './services/tenantRouter';
 import { HomePortalView } from './components/v6/HomePortalView';
@@ -613,25 +622,25 @@ export function App() {
           {section === 'directory' && (
             <>
               <EcosystemLivingHub activeUnit={activeUnit} />
-              <CommunityCivicFintechHub territoryId={activeUnit.id} territoryName={activeUnit.name} />
+              <Suspense fallback={<div className="v6-card">Chargement du module…</div>}><CommunityCivicFintechHub territoryId={activeUnit.id} territoryName={activeUnit.name} /></Suspense>
             </>
           )}
 
           {section === 'media' && (
-            <NenyoMediaHub territoryId={activeUnit.id} territoryName={activeUnit.name} />
+            <Suspense fallback={<div className="v6-card">Chargement du Media Hub…</div>}><NenyoMediaHub territoryId={activeUnit.id} territoryName={activeUnit.name} /></Suspense>
           )}
 
           {section === 'admin' && session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur') && (
             <>
-              <RoleDashboardsAndAdminHub
+              <Suspense fallback={<div className="v6-card">Chargement de l’administration…</div>}><RoleDashboardsAndAdminHub
                 units={units}
                 countries={countries}
                 projects={projects}
                 listings={listings}
                 alerts={alerts}
                 onSelectUnit={handleSelectUnitAndOpenPortal}
-              />
-              <ReferentielLayoutExplorer />
+              /></Suspense>
+              <Suspense fallback={<div className="v6-card">Chargement du référentiel…</div>}><ReferentielLayoutExplorer /></Suspense>
             </>
           )}
 
@@ -781,7 +790,7 @@ export function App() {
                 onSupervisorDecision={handleSupervisorDecision}
               />
               {session.authenticated && (session.role === 'admin_nenyo' || session.role === 'superviseur') && (
-                <ReferentielLayoutExplorer />
+                <Suspense fallback={<div className="v6-card">Chargement du référentiel…</div>}><ReferentielLayoutExplorer /></Suspense>
               )}
             </>
           )}

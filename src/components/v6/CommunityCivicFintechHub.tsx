@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { BookOpen, CheckCircle2, Plus, ShieldCheck, Users, Vote } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { BookOpen, CheckCircle2, Download, Plus, RefreshCw, ShieldCheck, Users, Vote } from 'lucide-react';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
-import { persistToSupabaseTable } from '../../services/supabaseClient';
+import { exportRowsToCsv, exportRowsToJson } from '../../services/dataExport';
+import { enqueueOfflineMutation } from '../../services/offlineSyncEngine';
+import { fetchFromSupabaseTable, persistToSupabaseTable } from '../../services/supabaseClient';
 
 interface TontineGroup {
   id: string;
@@ -101,6 +103,76 @@ export const CommunityCivicFintechHub: React.FC<CommunityCivicFintechHubProps> =
 
   const [ledger, setLedger] = useState<LedgerPair[]>(() => readLocalCache<LedgerPair[]>(LEDGER_KEY) || []);
   const [govItems, setGovItems] = useState<GovWorkflowItem[]>(() => readLocalCache<GovWorkflowItem[]>(GOV_KEY) || SEED_GOV);
+  const [syncState, setSyncState] = useState<'idle' | 'syncing' | 'live' | 'local'>('idle');
+
+  const hydrateAll = async () => {
+    setSyncState('syncing');
+    const [remoteTontines, remoteBudget, remoteGov, remoteLedger] = await Promise.all([
+      fetchFromSupabaseTable<Record<string, unknown>>('digital_tontines', '?order=created_at.desc&limit=30'),
+      fetchFromSupabaseTable<Record<string, unknown>>('participatory_budget_proposals', '?order=created_at.desc&limit=30'),
+      fetchFromSupabaseTable<Record<string, unknown>>('governance_validation_log', '?order=created_at.desc&limit=30'),
+      fetchFromSupabaseTable<Record<string, unknown>>('financial_ledger_entries', '?order=created_at.desc&limit=50'),
+    ]);
+    let anyLive = false;
+    if (remoteTontines && remoteTontines.length > 0) {
+      anyLive = true;
+      const mapped = remoteTontines.map((r, i) => ({
+        id: String(r.id || `ton-r-${i}`),
+        title: String(r.title || 'Tontine'),
+        contributionXof: Number(r.contribution_xof) || 10000,
+        frequency: (String(r.frequency || 'monthly') as 'weekly' | 'biweekly' | 'monthly'),
+        currentRound: Number(r.current_round) || 1,
+        members: ['Membre fondateur', 'Membre 2', 'Membre 3'],
+      }));
+      setTontines(mapped);
+      writeLocalCache(TONTINE_KEY, mapped);
+    }
+    if (remoteBudget && remoteBudget.length > 0) {
+      anyLive = true;
+      const mapped = remoteBudget.map((r, i) => ({
+        id: String(r.id || `bp-r-${i}`),
+        title: String(r.title || 'Proposition'),
+        category: String(r.category || 'Communauté'),
+        estimatedCostXof: Number(r.estimated_cost_xof) || 0,
+        authorName: String(r.author_name || 'Citoyen'),
+        votes: Number(r.votes_count) || 0,
+      }));
+      setProposals(mapped);
+      writeLocalCache(BUDGET_KEY, mapped);
+    }
+    if (remoteGov && remoteGov.length > 0) {
+      anyLive = true;
+      const mapped = remoteGov.map((r, i) => ({
+        id: String(r.entity_id || r.id || `gov-r-${i}`),
+        title: String(r.entity_title || 'Décision territoriale'),
+        amountXof: Number(r.amount_xof) || 0,
+        stage: (String(r.stage || 'village') as GovWorkflowItem['stage']),
+        approved: String(r.decision || '') === 'approved',
+      }));
+      setGovItems(mapped);
+      writeLocalCache(GOV_KEY, mapped);
+    }
+    if (remoteLedger && remoteLedger.length > 0) {
+      anyLive = true;
+      const mapped = remoteLedger.map((r, i) => ({
+        txGroupId: String(r.tx_group_id || `TX-R-${i}`),
+        reference: String(r.reference_code || 'LEDGER'),
+        description: String(r.description || 'Écriture double-entrée'),
+        debitAccount: String(r.debit_account || 'debit'),
+        creditAccount: String(r.credit_account || 'credit'),
+        amountXof: Number(r.amount_xof) || 0,
+        sha256: String(r.sha256_hash || ''),
+        at: String(r.created_at || new Date().toISOString()).slice(0, 16).replace('T', ' '),
+      }));
+      setLedger(mapped);
+      writeLocalCache(LEDGER_KEY, mapped);
+    }
+    setSyncState(anyLive ? 'live' : 'local');
+  };
+
+  useEffect(() => {
+    void hydrateAll();
+  }, [territoryId]);
 
   const createTontine = (e: React.FormEvent) => {
     e.preventDefault();
@@ -149,6 +221,30 @@ export const CommunityCivicFintechHub: React.FC<CommunityCivicFintechHubProps> =
     const nextLedger = [entry, ...ledger];
     setLedger(nextLedger);
     writeLocalCache(LEDGER_KEY, nextLedger);
+    const roundPayload = {
+      tontine_id: t.id,
+      round_number: nextRound,
+      beneficiary_name: beneficiary,
+      pot_amount_xof: pot,
+      status: 'disbursed',
+      ledger_tx_group_id: txId,
+    };
+    const ledgerPayload = {
+      tx_group_id: txId,
+      reference_code: entry.reference,
+      description: entry.description,
+      debit_account: entry.debitAccount,
+      credit_account: entry.creditAccount,
+      amount_xof: entry.amountXof,
+      sha256_hash: entry.sha256,
+      territory_id: territoryId,
+    };
+    void persistToSupabaseTable('tontine_rounds', roundPayload).then((r) => {
+      if (!r.ok) void enqueueOfflineMutation('tontine_rounds', 'INSERT', roundPayload);
+    });
+    void persistToSupabaseTable('financial_ledger_entries', ledgerPayload).then((r) => {
+      if (!r.ok) void enqueueOfflineMutation('financial_ledger_entries', 'INSERT', ledgerPayload);
+    });
   };
 
   const addProposal = (e: React.FormEvent) => {
@@ -185,6 +281,23 @@ export const CommunityCivicFintechHub: React.FC<CommunityCivicFintechHubProps> =
     setProposals(nextProps);
     writeLocalCache(VOTES_KEY, nextVotes);
     writeLocalCache(BUDGET_KEY, nextProps);
+    const updatedProp = nextProps.find((p) => p.id === id);
+    const votePayload = {
+      proposal_id: id,
+      voter_key: `local-${territoryId}`,
+      territory_id: territoryId,
+    };
+    void persistToSupabaseTable('participatory_budget_votes', votePayload).then((r) => {
+      if (!r.ok) void enqueueOfflineMutation('participatory_budget_votes', 'INSERT', votePayload);
+    });
+    if (updatedProp) {
+      void persistToSupabaseTable(
+        'participatory_budget_proposals',
+        { votes_count: updatedProp.votes },
+        'PATCH',
+        `?id=eq.${encodeURIComponent(id)}`
+      );
+    }
   };
 
   const advanceGov = (gv: GovWorkflowItem) => {
@@ -215,8 +328,31 @@ export const CommunityCivicFintechHub: React.FC<CommunityCivicFintechHubProps> =
     <div className="v6-card" style={{ marginTop: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
         <div>
-          <div className="v6-kicker">FINTECH &amp; DÉMOCRATIE LOCALE · {territoryName.toUpperCase()}</div>
+          <div className="v6-kicker">
+            FINTECH &amp; DÉMOCRATIE LOCALE · {territoryName.toUpperCase()} · {syncState === 'live' ? 'SUPABASE LIVE' : syncState === 'syncing' ? 'SYNCHRO…' : 'OFFLINE'}
+          </div>
           <h3 className="v6-h3">Tontine digitale, Budget participatif &amp; Grand livre</h3>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+            <button type="button" className="v6-btn-ghost" onClick={() => void hydrateAll()} style={{ fontSize: '0.7rem', padding: '4px 8px' }}>
+              <RefreshCw size={12} /> Actualiser
+            </button>
+            <button
+              type="button"
+              className="v6-btn-ghost"
+              style={{ fontSize: '0.7rem', padding: '4px 8px' }}
+              onClick={() => exportRowsToCsv(ledger as unknown as Record<string, unknown>[], 'nenyo_ledger_double_entree')}
+            >
+              <Download size={12} /> Ledger CSV
+            </button>
+            <button
+              type="button"
+              className="v6-btn-ghost"
+              style={{ fontSize: '0.7rem', padding: '4px 8px' }}
+              onClick={() => exportRowsToJson(govItems as unknown as Record<string, unknown>[], 'nenyo_governance_audit')}
+            >
+              <Download size={12} /> Gouvernance JSON
+            </button>
+          </div>
         </div>
       </div>
 

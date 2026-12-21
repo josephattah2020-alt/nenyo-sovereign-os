@@ -16,8 +16,7 @@ export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
   { code: 'pt', short: 'PT', nativeName: 'Português', dir: 'ltr' },
   { code: 'es', short: 'ES', nativeName: 'Español', dir: 'ltr' },
   { code: 'ar', short: 'AR', nativeName: 'العربية', dir: 'rtl' },
-  { code: 'ee', short: 'EE', nativeName: 'Eʋegbe (Éwé)', dir: 'ltr' },
-  { code: 'kb', short: 'KB', nativeName: 'Kabɩyɛ (Kabyè)', dir: 'ltr' },
+  // Langues nationales (ee/kb) en pause dans le sélecteur principal jusqu'à l'intégration Google Translate
 ];
 
 export interface UiDictionary {
