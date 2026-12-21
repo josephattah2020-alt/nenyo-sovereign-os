@@ -332,7 +332,7 @@ export const TerritorialLevelLayout: React.FC<TerritorialLevelLayoutProps> = ({
               key={sector}
               type="button"
               className="v262-sector-chip"
-              style={{ cursor: 'pointer', border: '1px solid #d8b4fe', background: '#faf5ff', color: '#5b21b6' }}
+              style={{ cursor: 'pointer' }}
               onClick={() => navigate(target)}
             >
               {sector} →

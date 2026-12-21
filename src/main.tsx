@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import './styles/nenyo-modern-v33.css';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

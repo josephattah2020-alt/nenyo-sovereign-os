@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (32.1.0)', () => {
+test('package.json and README.md versions are synchronized (33.0.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '32.1.0');
-  assert.ok(readme.includes('32.1.0'));
+  assert.equal(pkg.version, '33.0.0');
+  assert.ok(readme.includes('33.0.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -626,4 +626,16 @@ test('V32.0.0 Directive V2.0 delivers Lot D (13 persona workspaces), Support & T
   for (const comp of ['<NenyoPersonaWorkspaceHub', '<SupportTrustCenter', '<DeveloperEcosystemHub']) {
     assert.ok(app.includes(comp), `App.tsx must mount ${comp}`);
   }
+});
+
+test('V33.0.0 ships modern mobile-first CSS override (2x2 grids, interactive chips, dark mode) and interactive portal buttons', () => {
+  const css = fs.readFileSync(path.join(root, 'src/styles/nenyo-modern-v33.css'), 'utf8');
+  assert.ok(css.includes('.v26-quick-stats') && css.includes('repeat(2, minmax(0, 1fr))'));
+  assert.ok(css.includes('.v12-kpi-grid') && css.includes('.v262-sector-chip'));
+  const mainTsx = fs.readFileSync(path.join(root, 'src/main.tsx'), 'utf8');
+  assert.ok(mainTsx.includes("import './styles/nenyo-modern-v33.css';"));
+  const tll = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialLevelLayout.tsx'), 'utf8');
+  assert.ok(tll.includes("navigate('/directory')") && tll.includes("navigate('/account')"));
+  const cms = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialShowcaseCMS.tsx'), 'utf8');
+  assert.ok(cms.includes('id="statistiques-observatoire"') && cms.includes('AGRÉGATION DU SOUS-TERRITOIRE RATTACHÉ'));
 });
