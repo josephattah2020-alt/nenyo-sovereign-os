@@ -22,5 +22,5 @@ jobs:
         run: |
           for fn in submit-feedback seal-document nenyo-api-gateway nenyo-ai-rag create-payment-intent mobile-money-webhook ussd-africas-talking; do
             echo "=== Deploying $fn ==="
-            supabase functions deploy "$fn" --project-ref jotstjqnqgycerlenlev --no-verify-jwt --use-api
+            supabase functions deploy "$fn" --remote=jotstjqnqgycerlenlev --no-verify-jwt --use-api --yes
           done
