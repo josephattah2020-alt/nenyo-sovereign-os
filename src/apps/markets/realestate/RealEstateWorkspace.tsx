@@ -1,152 +1,209 @@
+import React, { useState } from 'react';
+import { Building2, Calendar, CheckCircle2, FileCheck2, ShieldCheck } from 'lucide-react';
 import { MarketPipelinePanel } from '../MarketPipelinePanel';
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Database, Send } from 'lucide-react';
-import { loadCollection, saveRecord } from '../../../services/dataRepository';
+import { readLocalCache, saveRecord, writeLocalCache } from '../../../services/dataRepository';
+import { DataOriginBadge } from '../../../components/v6/DataOriginBadge';
 
 interface RealEstateWorkspaceProps {
   territoryName: string;
   onNotify?: (msg: string) => void;
 }
 
-interface VerticalOffer {
+type DealStage = 'annonce' | 'visite' | 'offre' | 'juridique' | 'signe';
+const DEAL_STAGES: { id: DealStage; label: string }[] = [
+  { id: 'annonce', label: 'Annonce' },
+  { id: 'visite', label: 'Visite' },
+  { id: 'offre', label: 'Offre' },
+  { id: 'juridique', label: 'Vérif. foncière' },
+  { id: 'signe', label: 'Signé' },
+];
+
+const PROPERTIES = [
+  {
+    id: 're-lot-atigba',
+    title: 'Terrain viabilisé 1 200 m² — axe Atigba',
+    priceXof: 8500000,
+    type: 'Terrain',
+    docs: { titreFoncier: true, planTopo: true, permis: false },
+  },
+  {
+    id: 're-villa-lome',
+    title: 'Villa moderne F4 — Golfe 2, Lomé',
+    priceXof: 62000000,
+    type: 'Habitation',
+    docs: { titreFoncier: true, planTopo: true, permis: true },
+  },
+  {
+    id: 're-entrepot-kpalime',
+    title: 'Entrepôt agro-industriel 400 m² — Kpalimé',
+    priceXof: 38000000,
+    type: 'Commercial',
+    docs: { titreFoncier: true, planTopo: true, permis: true },
+  },
+];
+
+interface VisitDossier {
   id: string;
-  title: string;
-  group: string;
-  meta1: string;
-  meta2: string;
-  price: string;
+  propertyTitle: string;
+  buyerName: string;
+  visitDate: string;
+  stage: DealStage;
+  isDemo?: boolean;
 }
 
-const DEFAULT_OFFERS: VerticalOffer[] = [
-  { id: 're-danyi-agro', title: 'Domaine agro-forestier 5 ha (Danyi 1)', group: 'Terrain', meta1: 'Titre : Dossier foncier vérifié', meta2: 'Accès piste & point d’eau', price: '12 500 000 FCFA' },
-  { id: 're-entrepot-atigba', title: 'Entrepôt de stockage 320 m² (Atigba)', group: 'Local pro', meta1: 'Bail commercial 3-6-9', meta2: 'Triphasé disponible', price: '420 000 FCFA / mois' },
-  { id: 're-villa-lome', title: 'Villa F4 moderne (Agoè-Nyivé)', group: 'Logement', meta1: 'Surface : 210 m²', meta2: 'Proche axes DAGL', price: '350 000 FCFA / mois' }
+const DOSSIER_KEY = 'nenyo_v301_re_dossiers';
+const SEED_DOSSIERS: VisitDossier[] = [
+  { id: 're-demo-1', propertyTitle: 'Terrain viabilisé 1 200 m² — axe Atigba', buyerName: 'SCI Plateaux', visitDate: '2026-12-28', stage: 'juridique', isDemo: true },
 ];
-const FILTERS = ['Tous', 'Terrain', 'Local pro', 'Logement'];
 
 export const RealEstateWorkspace: React.FC<RealEstateWorkspaceProps> = ({ territoryName, onNotify }) => {
-  const [offers, setOffers] = useState<VerticalOffer[]>(DEFAULT_OFFERS);
-  const [dataSource, setDataSource] = useState<'supabase' | 'local-fallback'>('local-fallback');
-  const [activeFilter, setActiveFilter] = useState('Tous');
-  const [selected, setSelected] = useState<VerticalOffer>(DEFAULT_OFFERS[0]);
-  const [requester, setRequester] = useState('');
-  const [extra1, setExtra1] = useState('');
-  const [extra2, setExtra2] = useState('');
+  const [selected, setSelected] = useState(PROPERTIES[0]);
+  const [buyerName, setBuyerName] = useState('');
+  const [visitDate, setVisitDate] = useState('2026-12-29');
+  const [saveState, setSaveState] = useState<'server_live' | 'local_saved' | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [dossiers, setDossiers] = useState<VisitDossier[]>(() => readLocalCache<VisitDossier[]>(DOSSIER_KEY) || SEED_DOSSIERS);
 
-  useEffect(() => {
-    let active = true;
-    loadCollection<VerticalOffer>('realestate_inquiries', 'nenyo_v23_realestate_inquiries_catalog', DEFAULT_OFFERS).then((res) => {
-      if (!active) return;
-      if (Array.isArray(res.data) && res.data.length > 0 && 'title' in res.data[0]) {
-        setOffers(res.data);
-        setSelected(res.data[0]);
-      }
-      setDataSource(res.source);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const visibleOffers = activeFilter === 'Tous' ? offers : offers.filter((o) => o.group === activeFilter);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSchedule = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!requester.trim()) return;
+    if (!buyerName.trim()) return;
+    const item: VisitDossier = {
+      id: `re-${Date.now()}`,
+      propertyTitle: selected.title,
+      buyerName: buyerName.trim(),
+      visitDate,
+      stage: 'visite',
+      isDemo: false,
+    };
+    const next = [item, ...dossiers];
+    setDossiers(next);
+    writeLocalCache(DOSSIER_KEY, next);
+
     const res = await saveRecord('realestate_inquiries', 'nenyo_v23_realestate_inquiries', {
-      type: 'realestate_inquiry',
-      item_ref: selected.id,
-      item_title: selected.title,
-      requester_name: requester.trim(),
-      detail_primary: extra1.trim() || undefined,
-      detail_secondary: extra2.trim() || undefined,
-      territory_name: territoryName,
+      market_id: 'realestate',
+      property_id: selected.id,
+      property_title: selected.title,
+      buyer_name: buyerName.trim(),
+      visit_date: visitDate,
+      price_fcfa: selected.priceXof,
+      territory: territoryName,
+      status: 'visite',
       created_at: new Date().toISOString(),
     });
-    setDataSource(res.source);
+    setSaveState(res.savedRemote ? 'server_live' : 'local_saved');
     const msg = res.savedRemote
-      ? `Enregistré sur Supabase (${selected.title})`
-      : `Enregistré en file locale synchronisable (${selected.title})`;
+      ? `Visite planifiée le ${visitDate} et enregistrée sur le serveur.`
+      : `Visite enregistrée localement en attente de sync (${visitDate}).`;
     setStatusMsg(msg);
-    setRequester('');
-    setExtra1('');
-    setExtra2('');
-    if (onNotify) onNotify(msg);
+    onNotify?.(msg);
+    setBuyerName('');
+    setRefreshTick((n) => n + 1);
+  };
+
+  const advanceStage = (id: string) => {
+    const order: DealStage[] = ['annonce', 'visite', 'offre', 'juridique', 'signe'];
+    const next = dossiers.map((d) =>
+      d.id === id ? { ...d, stage: order[Math.min(order.indexOf(d.stage) + 1, order.length - 1)] } : d
+    );
+    setDossiers(next);
+    writeLocalCache(DOSSIER_KEY, next);
   };
 
   return (
-    <section className="v22-pilot-box">
+    <section className="v22-pilot-box" style={{ borderColor: '#1D4ED833' }}>
       <div className="v22-pilot-head">
         <div>
-          <span className="v22-pilot-kicker">NENYO Real Estate · Foncier & Immobilier</span>
-          <h3>Parcelles titrées, baux & locaux pros — {territoryName}</h3>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span className="v23-source-badge" data-source={dataSource}>
-            <Database size={12} /> {dataSource === 'supabase' ? 'Catalogue actif' : 'Catalogue disponible'}
+          <span className="v22-pilot-kicker" style={{ color: '#1D4ED8' }}>
+            <Building2 size={12} /> NENYO REAL ESTATE · DOSSIER FONCIER, VISITES &amp; TRANSACTION
           </span>
-          <div className="v22-filter-pills">
-            {FILTERS.map((f) => (
-              <button key={f} type="button" className={activeFilter === f ? 'active' : ''} onClick={() => setActiveFilter(f)}>
-                {f}
-              </button>
-            ))}
-          </div>
+          <h3>Vérification documentaire, planification de visites &amp; suivi 5 étapes</h3>
         </div>
       </div>
 
-      <div className="v22-pilot-grid">
-        {visibleOffers.map((item) => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8, marginBottom: 12 }}>
+        {PROPERTIES.map((p) => (
           <button
-            key={item.id}
+            key={p.id}
             type="button"
-            className={`v22-spec-card ${item.id === selected.id ? 'active' : ''}`}
-            onClick={() => setSelected(item)}
+            onClick={() => setSelected(p)}
+            style={{
+              textAlign: 'left',
+              padding: 10,
+              borderRadius: 10,
+              cursor: 'pointer',
+              border: selected.id === p.id ? '2px solid #1D4ED8' : '1px solid #e2e8f0',
+              background: selected.id === p.id ? '#eff6ff' : '#fff',
+            }}
           >
-            <strong>{item.title}</strong>
-            <span>{item.group}</span>
-            <span>{item.meta1}</span>
-            <span>{item.meta2}</span>
-            <span className="v22-spec-price">{item.price}</span>
+            <strong style={{ fontSize: '0.82rem', display: 'block' }}>{p.title}</strong>
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1D4ED8', marginTop: 3 }}>
+              {p.priceXof.toLocaleString('fr-FR')} FCFA · {p.type}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 5, fontSize: '0.66rem' }}>
+              <span style={{ padding: '1px 6px', borderRadius: 99, background: p.docs.titreFoncier ? '#dcfce7' : '#fee2e2', color: p.docs.titreFoncier ? '#166534' : '#991b1b' }}>
+                <FileCheck2 size={10} style={{ verticalAlign: 'middle' }} /> Titre foncier
+              </span>
+              <span style={{ padding: '1px 6px', borderRadius: 99, background: p.docs.planTopo ? '#dcfce7' : '#fee2e2', color: p.docs.planTopo ? '#166534' : '#991b1b' }}>
+                Plan topo
+              </span>
+              <span style={{ padding: '1px 6px', borderRadius: 99, background: p.docs.permis ? '#dcfce7' : '#fef3c7', color: p.docs.permis ? '#166534' : '#92400e' }}>
+                {p.docs.permis ? 'Permis OK' : 'Permis à obtenir'}
+              </span>
+            </div>
           </button>
         ))}
       </div>
 
-      <form className="v22-pilot-form" onSubmit={handleSubmit}>
-        <div className="v22-form-title">
-          <Send size={15} /> Planifier une visite ou demande de dossier : {selected.title}
+      <form className="v22-pilot-form" onSubmit={handleSchedule}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+          <div className="v22-form-title">Planifier une visite &amp; ouvrir un dossier — {selected.title}</div>
+          {saveState && <DataOriginBadge state={saveState} />}
         </div>
         <div className="v22-form-row">
-          <input
-            type="text"
-            value={requester}
-            onChange={(e) => setRequester(e.target.value)}
-            placeholder="Nom complet / investisseur"
-            required
-          />
-          <input
-            type="text"
-            value={extra1}
-            onChange={(e) => setExtra1(e.target.value)}
-            placeholder="Objet (achat / location / visite) (ex. Visite & vérification titre)"
-          />
-          <input
-            type="text"
-            value={extra2}
-            onChange={(e) => setExtra2(e.target.value)}
-            placeholder="Téléphone de contact (ex. +228 90 00 00 00)"
-          />
+          <input type="text" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} placeholder="Acquéreur / Agence / Société *" required />
+          <input type="date" value={visitDate} onChange={(e) => setVisitDate(e.target.value)} />
         </div>
-        <button type="submit" className="v22-submit-btn">Envoyer la demande foncière</button>
-        {statusMsg && (
-          <p className="v22-status-note">
-            <CheckCircle2 size={14} /> {statusMsg}
-          </p>
-        )}
+        <button type="submit" className="v22-submit-btn" style={{ background: '#1D4ED8' }}>
+          <Calendar size={13} /> Confirmer la visite &amp; réserver un créneau
+        </button>
+        {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
       </form>
-    
-      <MarketPipelinePanel marketId="realestate" tableName="realestate_inquiries" localCacheKey="nenyo_v23_realestate_inquiries" title="Demandes & visites immobilières" accentColor="#1D4ED8" />
+
+      <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {dossiers.slice(0, 4).map((d) => {
+          const idx = DEAL_STAGES.findIndex((s) => s.id === d.stage);
+          return (
+            <div key={d.id} style={{ padding: 10, borderRadius: 10, border: '1px solid #cbd5e1', background: '#fff' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <strong style={{ fontSize: '0.8rem' }}>{d.propertyTitle}</strong>
+                  <span style={{ fontSize: '0.7rem', color: '#475569' }}>{d.buyerName} · Visite {d.visitDate}</span>
+                  <DataOriginBadge state={d.isDemo ? 'demo_seed' : 'local_saved'} />
+                </div>
+                {d.stage !== 'signe' ? (
+                  <button type="button" className="v6-btn-ghost" style={{ fontSize: '0.7rem', padding: '4px 8px' }} onClick={() => advanceStage(d.id)}>
+                    <ShieldCheck size={12} /> Étape suivante
+                  </button>
+                ) : (
+                  <span style={{ fontSize: '0.7rem', color: '#166534', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <CheckCircle2 size={12} /> Transaction signée
+                  </span>
+                )}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, marginTop: 7 }}>
+                {DEAL_STAGES.map((s, sIdx) => (
+                  <div key={s.id} style={{ fontSize: '0.64rem', padding: '3px 4px', borderRadius: 6, textAlign: 'center', fontWeight: 700, background: sIdx <= idx ? '#dbeafe' : '#f1f5f9', color: sIdx <= idx ? '#1e40af' : '#94a3b8' }}>
+                    {s.label}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <MarketPipelinePanel marketId="realestate" tableName="realestate_inquiries" localCacheKey="nenyo_v23_realestate_inquiries" title="Demandes & visites immobilières" accentColor="#1D4ED8" refreshTrigger={refreshTick} />
     </section>
   );
 };

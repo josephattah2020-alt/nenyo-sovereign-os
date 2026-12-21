@@ -57,6 +57,12 @@ import { MarketplaceId } from './components/v6/TwelveMarketplacesHub';
 import { GovernanceObservatoryView } from './components/v6/GovernanceObservatoryView';
 import { SocialShareFeedbackBar } from './components/v6/SocialShareFeedbackBar';
 import { EcosystemLivingHub } from './components/v6/EcosystemLivingHub';
+import { ContinentalEcosystemHeader } from './components/v6/ContinentalEcosystemHeader';
+import { ProjectLifecycleTracker } from './components/v6/ProjectLifecycleTracker';
+
+const NenyoStudioConsole = lazy(() =>
+  import('./components/v6/NenyoStudioConsole').then((m) => ({ default: m.NenyoStudioConsole }))
+);
 
 const ReferentielLayoutExplorer = lazy(() =>
   import('./components/v6/ReferentielLayoutExplorer').then((m) => ({ default: m.ReferentielLayoutExplorer }))
@@ -594,6 +600,7 @@ export function App() {
         <div className="v6-container">
           {section === 'home' && (
             <>
+              <ContinentalEcosystemHeader onNavigate={setSection} onOpenLauncher={() => setLauncherOpen(true)} />
               <HomePortalView
                 lang={lang}
                 units={units}
@@ -656,6 +663,7 @@ export function App() {
                 alerts={alerts}
                 onSelectUnit={handleSelectUnitAndOpenPortal}
               /></Suspense>
+              <Suspense fallback={<div className="v6-card">Chargement de NENYO Studio…</div>}><NenyoStudioConsole /></Suspense>
               <Suspense fallback={<div className="v6-card">Chargement du référentiel…</div>}><ReferentielLayoutExplorer /></Suspense>
             </>
           )}
@@ -736,6 +744,7 @@ export function App() {
             />
           )}
 
+          {section === 'projects' && <ProjectLifecycleTracker projectTitle={`Programme prioritaire — ${activeUnit.name}`} isDemo />}
           {(section === 'economy' || section === 'projects') && (
             <EconomyAndProjectsView
               mode={section}

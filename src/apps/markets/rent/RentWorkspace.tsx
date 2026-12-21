@@ -1,152 +1,161 @@
+import React, { useState } from 'react';
+import { CheckCircle2, KeyRound, ShieldCheck } from 'lucide-react';
 import { MarketPipelinePanel } from '../MarketPipelinePanel';
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Database, Send } from 'lucide-react';
-import { loadCollection, saveRecord } from '../../../services/dataRepository';
+import { readLocalCache, saveRecord, writeLocalCache } from '../../../services/dataRepository';
+import { DataOriginBadge } from '../../../components/v6/DataOriginBadge';
 
 interface RentWorkspaceProps {
   territoryName: string;
   onNotify?: (msg: string) => void;
 }
 
-interface VerticalOffer {
-  id: string;
-  title: string;
-  group: string;
-  meta1: string;
-  meta2: string;
-  price: string;
+const RENTALS = [
+  { id: 'rnt-tricycle', title: 'Tricycle utilitaire charge 1T', dailyRate: 18000, deposit: 50000 },
+  { id: 'rnt-group-elect', title: 'Groupe électrogène 25 kVA silencieux', dailyRate: 45000, deposit: 150000 },
+  { id: 'rnt-salle', title: 'Salle de conférence équipée (120 places)', dailyRate: 75000, deposit: 100000 },
+];
+
+type RentStage = 'reserve' | 'remis' | 'restitue';
+interface RentContract {
+  contractCode: string;
+  itemTitle: string;
+  renterName: string;
+  days: number;
+  totalXof: number;
+  depositXof: number;
+  stage: RentStage;
 }
 
-const DEFAULT_OFFERS: VerticalOffer[] = [
-  { id: 'rnt-tracteur', title: 'Tracteur agricole 75 CV + charrue', group: 'Engin BTP', meta1: 'Avec chauffeur qualifié', meta2: 'Carburant selon distance', price: '85 000 FCFA / jour' },
-  { id: 'rnt-pickup', title: 'Pick-up 4x4 double cabine', group: 'Véhicule', meta1: 'Kilométrage : 200 km/j', meta2: 'Assurance tous risques', price: '55 000 FCFA / jour' },
-  { id: 'rnt-salle', title: 'Salle de conférence 80 places (climatisée)', group: 'Espace', meta1: 'Sonorisation & projecteur', meta2: 'Pause-café en option', price: '120 000 FCFA / jour' }
-];
-const FILTERS = ['Tous', 'Engin BTP', 'Véhicule', 'Espace'];
+const RENT_KEY = 'nenyo_v301_rent_contracts';
 
 export const RentWorkspace: React.FC<RentWorkspaceProps> = ({ territoryName, onNotify }) => {
-  const [offers, setOffers] = useState<VerticalOffer[]>(DEFAULT_OFFERS);
-  const [dataSource, setDataSource] = useState<'supabase' | 'local-fallback'>('local-fallback');
-  const [activeFilter, setActiveFilter] = useState('Tous');
-  const [selected, setSelected] = useState<VerticalOffer>(DEFAULT_OFFERS[0]);
-  const [requester, setRequester] = useState('');
-  const [extra1, setExtra1] = useState('');
-  const [extra2, setExtra2] = useState('');
+  const [selected, setSelected] = useState(RENTALS[0]);
+  const [days, setDays] = useState('3');
+  const [renter, setRenter] = useState('');
+  const [saveState, setSaveState] = useState<'server_live' | 'local_saved' | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [contracts, setContracts] = useState<RentContract[]>(() => readLocalCache<RentContract[]>(RENT_KEY) || []);
 
-  useEffect(() => {
-    let active = true;
-    loadCollection<VerticalOffer>('rental_bookings', 'nenyo_v23_rental_bookings_catalog', DEFAULT_OFFERS).then((res) => {
-      if (!active) return;
-      if (Array.isArray(res.data) && res.data.length > 0 && 'title' in res.data[0]) {
-        setOffers(res.data);
-        setSelected(res.data[0]);
-      }
-      setDataSource(res.source);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const parsedDays = Math.max(1, Number(days) || 1);
+  const totalXof = parsedDays * selected.dailyRate;
 
-  const visibleOffers = activeFilter === 'Tous' ? offers : offers.filter((o) => o.group === activeFilter);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!requester.trim()) return;
+    if (!renter.trim()) return;
+    const code = `NYO-LOC-${Math.floor(10000 + Math.random() * 89999)}`;
+    const c: RentContract = { contractCode: code, itemTitle: selected.title, renterName: renter.trim(), days: parsedDays, totalXof, depositXof: selected.deposit, stage: 'reserve' };
+    const next = [c, ...contracts];
+    setContracts(next);
+    writeLocalCache(RENT_KEY, next);
+
     const res = await saveRecord('rental_bookings', 'nenyo_v23_rental_bookings', {
-      type: 'rental_booking',
-      item_ref: selected.id,
+      market_id: 'rent',
+      contract_code: code,
       item_title: selected.title,
-      requester_name: requester.trim(),
-      detail_primary: extra1.trim() || undefined,
-      detail_secondary: extra2.trim() || undefined,
-      territory_name: territoryName,
+      renter_name: renter.trim(),
+      days: parsedDays,
+      total_fcfa: totalXof,
+      deposit_fcfa: selected.deposit,
+      territory: territoryName,
+      status: 'reserve',
       created_at: new Date().toISOString(),
     });
-    setDataSource(res.source);
+    setSaveState(res.savedRemote ? 'server_live' : 'local_saved');
     const msg = res.savedRemote
-      ? `Enregistré sur Supabase (${selected.title})`
-      : `Enregistré en file locale synchronisable (${selected.title})`;
+      ? `Contrat de location ${code} créé sur le serveur.`
+      : `Contrat ${code} sauvegardé localement en attente de sync.`;
     setStatusMsg(msg);
-    setRequester('');
-    setExtra1('');
-    setExtra2('');
-    if (onNotify) onNotify(msg);
+    onNotify?.(msg);
+    setRenter('');
+    setRefreshTick((n) => n + 1);
+  };
+
+  const advanceContract = (code: string) => {
+    const order: RentStage[] = ['reserve', 'remis', 'restitue'];
+    const next = contracts.map((c) =>
+      c.contractCode === code ? { ...c, stage: order[Math.min(order.indexOf(c.stage) + 1, order.length - 1)] } : c
+    );
+    setContracts(next);
+    writeLocalCache(RENT_KEY, next);
   };
 
   return (
-    <section className="v22-pilot-box">
+    <section className="v22-pilot-box" style={{ borderColor: '#0D948833' }}>
       <div className="v22-pilot-head">
         <div>
-          <span className="v22-pilot-kicker">NENYO Rent · Location d’actifs & Matériel</span>
-          <h3>Engins, véhicules utilitaires & salles équipées — {territoryName}</h3>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span className="v23-source-badge" data-source={dataSource}>
-            <Database size={12} /> {dataSource === 'supabase' ? 'Catalogue actif' : 'Catalogue disponible'}
+          <span className="v22-pilot-kicker" style={{ color: '#0D9488' }}>
+            <KeyRound size={12} /> NENYO RENT · CONTRAT, CAUTION &amp; RESTITUTION
           </span>
-          <div className="v22-filter-pills">
-            {FILTERS.map((f) => (
-              <button key={f} type="button" className={activeFilter === f ? 'active' : ''} onClick={() => setActiveFilter(f)}>
-                {f}
-              </button>
-            ))}
-          </div>
+          <h3>Calcul durée/caution séquestre &amp; état des lieux</h3>
         </div>
       </div>
 
-      <div className="v22-pilot-grid">
-        {visibleOffers.map((item) => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8, marginBottom: 12 }}>
+        {RENTALS.map((r) => (
           <button
-            key={item.id}
+            key={r.id}
             type="button"
-            className={`v22-spec-card ${item.id === selected.id ? 'active' : ''}`}
-            onClick={() => setSelected(item)}
+            onClick={() => setSelected(r)}
+            style={{
+              textAlign: 'left',
+              padding: 10,
+              borderRadius: 10,
+              cursor: 'pointer',
+              border: selected.id === r.id ? '2px solid #0D9488' : '1px solid #e2e8f0',
+              background: selected.id === r.id ? '#f0fdfa' : '#fff',
+            }}
           >
-            <strong>{item.title}</strong>
-            <span>{item.group}</span>
-            <span>{item.meta1}</span>
-            <span>{item.meta2}</span>
-            <span className="v22-spec-price">{item.price}</span>
+            <strong style={{ fontSize: '0.82rem', display: 'block' }}>{r.title}</strong>
+            <div style={{ fontSize: '0.72rem', color: '#0D9488', fontWeight: 700, marginTop: 2 }}>
+              {r.dailyRate.toLocaleString('fr-FR')} FCFA / jour
+            </div>
+            <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Caution : {r.deposit.toLocaleString('fr-FR')} FCFA</div>
           </button>
         ))}
       </div>
 
-      <form className="v22-pilot-form" onSubmit={handleSubmit}>
-        <div className="v22-form-title">
-          <Send size={15} /> Réserver un actif en location : {selected.title}
+      <form className="v22-pilot-form" onSubmit={handleBook}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+          <div className="v22-form-title">Contrat de location — {selected.title}</div>
+          {saveState && <DataOriginBadge state={saveState} />}
         </div>
         <div className="v22-form-row">
-          <input
-            type="text"
-            value={requester}
-            onChange={(e) => setRequester(e.target.value)}
-            placeholder="Locataire / structure"
-            required
-          />
-          <input
-            type="text"
-            value={extra1}
-            onChange={(e) => setExtra1(e.target.value)}
-            placeholder="Durée (jours) (ex. 3)"
-          />
-          <input
-            type="text"
-            value={extra2}
-            onChange={(e) => setExtra2(e.target.value)}
-            placeholder="Date de début (ex. 2026-12-27)"
-          />
+          <input type="text" value={renter} onChange={(e) => setRenter(e.target.value)} placeholder="Locataire / Entreprise *" required />
+          <input type="number" min={1} value={days} onChange={(e) => setDays(e.target.value)} placeholder="Nombre de jours" />
         </div>
-        <button type="submit" className="v22-submit-btn">Envoyer la demande de location</button>
-        {statusMsg && (
-          <p className="v22-status-note">
-            <CheckCircle2 size={14} /> {statusMsg}
-          </p>
-        )}
+        <div className="v22-estimate-line">
+          Location ({parsedDays} j) : <strong>{totalXof.toLocaleString('fr-FR')} FCFA</strong> · Caution remboursable : <strong>{selected.deposit.toLocaleString('fr-FR')} FCFA</strong>
+        </div>
+        <button type="submit" className="v22-submit-btn" style={{ background: '#0D9488' }}>
+          Générer le contrat de location
+        </button>
+        {statusMsg && <div className="v22-status-note">{statusMsg}</div>}
       </form>
-    
-      <MarketPipelinePanel marketId="rent" tableName="rental_bookings" localCacheKey="nenyo_v23_rental_bookings" title="Réservations de location" accentColor="#0D9488" />
+
+      {contracts.length > 0 && (
+        <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {contracts.slice(0, 4).map((c) => (
+            <div key={c.contractCode} style={{ padding: 9, borderRadius: 10, border: '1px solid #99f6e4', background: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+              <div>
+                <strong style={{ fontSize: '0.8rem', color: '#0f766e' }}>{c.contractCode} — {c.itemTitle}</strong>
+                <div style={{ fontSize: '0.7rem', color: '#64748b' }}>{c.renterName} · {c.days} j · Statut : <strong>{c.stage === 'reserve' ? 'Réservé' : c.stage === 'remis' ? 'Remis (en cours)' : 'Restitué & caution libérée'}</strong></div>
+              </div>
+              {c.stage !== 'restitue' ? (
+                <button type="button" className="v6-btn-ghost" style={{ fontSize: '0.7rem', padding: '4px 8px' }} onClick={() => advanceContract(c.contractCode)}>
+                  <ShieldCheck size={12} /> {c.stage === 'reserve' ? 'Remettre le bien' : 'Restituer & libérer caution'}
+                </button>
+              ) : (
+                <span style={{ fontSize: '0.7rem', color: '#166534', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <CheckCircle2 size={12} /> Clôturé
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      <MarketPipelinePanel marketId="rent" tableName="rental_bookings" localCacheKey="nenyo_v23_rental_bookings" title="Réservations de location" accentColor="#0D9488" refreshTrigger={refreshTick} />
     </section>
   );
 };

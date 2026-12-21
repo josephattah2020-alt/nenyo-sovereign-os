@@ -3,6 +3,7 @@ import { Download, RefreshCw } from 'lucide-react';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
 import { exportRowsToCsv, exportRowsToJson } from '../../services/dataExport';
 import { fetchFromSupabaseTable } from '../../services/supabaseClient';
+import { DataOriginBadge } from '../../components/v6/DataOriginBadge';
 
 interface MarketPipelinePanelProps {
   marketId: string;
@@ -54,8 +55,8 @@ export const MarketPipelinePanel: React.FC<MarketPipelinePanelProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
         <div>
           <strong style={{ fontSize: '0.82rem', color: accentColor }}>{title} ({rows.length})</strong>
-          <span style={{ marginLeft: 8, fontSize: '0.68rem', padding: '2px 7px', borderRadius: 99, background: syncState === 'live' ? '#dcfce7' : '#e2e8f0', color: syncState === 'live' ? '#166534' : '#334155', fontWeight: 700 }}>
-            {syncState === 'live' ? 'Supabase LIVE' : syncState === 'syncing' ? 'Synchro…' : 'Cache local'}
+          <span style={{ marginLeft: 8 }}>
+            <DataOriginBadge state={syncState === 'live' ? 'server_live' : syncState === 'syncing' ? 'pending_sync' : 'local_saved'} />
           </span>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
