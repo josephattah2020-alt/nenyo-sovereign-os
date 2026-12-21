@@ -1,0 +1,30 @@
+name: Deploy Supabase Edge Functions
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-supabase-functions.yml'
+      - 'supabase/functions/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy all 7 functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase link --project-ref jotstjqnqgycerlenlev
+          supabase functions deploy submit-feedback --no-verify-jwt
+          supabase functions deploy seal-document --no-verify-jwt
+          supabase functions deploy nenyo-api-gateway --no-verify-jwt
+          supabase functions deploy nenyo-ai-rag --no-verify-jwt
+          supabase functions deploy create-payment-intent --no-verify-jwt
+          supabase functions deploy mobile-money-webhook --no-verify-jwt
+          supabase functions deploy ussd-africas-talking --no-verify-jwt
