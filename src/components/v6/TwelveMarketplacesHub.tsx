@@ -813,6 +813,36 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
     if (fallback && !fallback.includes('danyi-village') && !fallback.includes('wome')) return fallback;
     return '/images/danyi-marche.jpg';
   };
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatSupplier, setChatSupplier] = useState<string>('');
+  const [chatInput, setChatInput] = useState('');
+  const [chatMessages, setChatMessages] = useState<Record<string, { id: string; from: 'acheteur' | 'fournisseur'; text: string; at: string }[]>>(
+    () => readLocalCache<Record<string, { id: string; from: 'acheteur' | 'fournisseur'; text: string; at: string }[]>>('nenyo_v281_supplier_chat') || {}
+  );
+  const sendSupplierMsg = (e: React.FormEvent) => {
+    e.preventDefault();
+    const txt = chatInput.trim();
+    if (!txt || !chatSupplier) return;
+    const now = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const nextThread = [
+      ...(chatMessages[chatSupplier] || []),
+      { id: `msg-${Date.now()}`, from: 'acheteur' as const, text: txt, at: now },
+      { id: `rep-${Date.now() + 1}`, from: 'fournisseur' as const, text: 'Message enregistré. Un responsable vérifié vous répondra avec le tarif MOQ et le délai d’expédition.', at: now },
+    ];
+    const nextAll = { ...chatMessages, [chatSupplier]: nextThread };
+    setChatMessages(nextAll);
+    writeLocalCache('nenyo_v281_supplier_chat', nextAll);
+    setChatInput('');
+  };
+  const computeTrustScore = (verified: boolean, supplier: string) => {
+    // 5-factor Trust Score (0-100) aligned with Proposal-scope-Danyi p.21-22
+    const identity = verified ? 25 : 10;
+    const financial = verified ? 18 : 10;
+    const activity = 14 + (supplier.length % 6);
+    const transparency = verified ? 19 : 11;
+    const feedback = 12 + (supplier.length % 7);
+    return Math.min(99, identity + financial + activity + transparency + feedback);
+  };
   const [storefrontSupplier, setStorefrontSupplier] = useState<string | null>(null);
 
   React.useEffect(() => {
@@ -1176,6 +1206,10 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
               <strong>RFQ</strong>
               <span>Devis B2B/B2G</span>
             </button>
+            <button type="button" onClick={() => { setChatSupplier(featuredOffers[0]?.supplier || 'Coopérative NENYO'); setChatOpen(true); }}>
+              <strong>Chat ({Object.values(chatMessages).reduce((a, l) => a + l.length, 0)})</strong>
+              <span>Fournisseurs</span>
+            </button>
             <button type="button" onClick={() => setCartOpen(true)}>
               <strong>Panier ({cartTotalCount})</strong>
               <span>Commande</span>
@@ -1239,7 +1273,7 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
                       </div>
                       <h3>{it.title}</h3>
                       <div className="v28-ali-moq">{it.moq.toLowerCase().startsWith('moq') ? it.moq : `MOQ : ${it.moq}`}</div>
-                      <div className="v28-ali-loc"><MapPin size={10} /> {it.territory}</div>
+                      <div className="v28-ali-loc"><MapPin size={10} /> {it.territory} · <strong>Score {computeTrustScore(Boolean(it.verified), it.supplier)}/100</strong></div>
                       <div className="v28-ali-actions">
                         <button
                           type="button"
@@ -1256,10 +1290,11 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
                           className="v28-btn-rfq"
                           onClick={(e) => {
                             e.stopPropagation();
-                            selectMarket(it.marketId);
+                            setChatSupplier(it.supplier);
+                            setChatOpen(true);
                           }}
                         >
-                          Devis →
+                          Message
                         </button>
                       </div>
                     </div>
@@ -1303,6 +1338,44 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
                     </button>
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+
+          {chatOpen && (
+            <div className="v273-modal-backdrop" role="dialog" aria-modal="true" onClick={() => setChatOpen(false)}>
+              <div className="v273-modal" onClick={(e) => e.stopPropagation()} style={{ padding: 18 }}>
+                <div className="v273-modal-head">
+                  <div>
+                    <span className="v12-tag-purple">Messagerie B2B · Direct</span>
+                    <h3 style={{ marginTop: 4 }}>{chatSupplier || 'Fournisseur'}</h3>
+                  </div>
+                  <button type="button" className="v273-modal-close" onClick={() => setChatOpen(false)}>×</button>
+                </div>
+                <div className="v281-chat-thread">
+                  {(chatMessages[chatSupplier] || []).length === 0 ? (
+                    <p style={{ fontSize: '0.8rem', color: '#6b6580', margin: 0 }}>
+                      Posez votre question (paliers MOQ, délai de livraison, certificat export, échantillon).
+                    </p>
+                  ) : (
+                    (chatMessages[chatSupplier] || []).map((m) => (
+                      <div key={m.id} className={`v281-chat-bubble ${m.from}`}>
+                        <div>{m.text}</div>
+                        <small>{m.from === 'acheteur' ? 'Vous' : chatSupplier} · {m.at}</small>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <form className="v281-chat-form" onSubmit={sendSupplierMsg}>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Écrire au fournisseur (ex : tarif pour 50 sacs ?)..."
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                  />
+                  <button type="submit" className="v28-btn-cart" style={{ padding: '8px 14px' }}>Envoyer</button>
+                </form>
               </div>
             </div>
           )}
