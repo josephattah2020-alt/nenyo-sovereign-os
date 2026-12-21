@@ -1,3 +1,4 @@
+import { withDemoFallback } from '../../../services/demoConfig';
 import React, { useState } from 'react';
 import { Briefcase, CheckCircle2, UserCheck, Users } from 'lucide-react';
 import { MarketPipelinePanel } from '../MarketPipelinePanel';
@@ -52,7 +53,7 @@ export const CareersWorkspace: React.FC<CareersWorkspaceProps> = ({ territoryNam
   const [saveState, setSaveState] = useState<'server_live' | 'local_saved' | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
-  const [candidates, setCandidates] = useState<AtsCandidate[]>(() => readLocalCache<AtsCandidate[]>(ATS_KEY) || SEED_CANDIDATES);
+  const [candidates, setCandidates] = useState<AtsCandidate[]>(() => withDemoFallback(readLocalCache<AtsCandidate[]>(ATS_KEY), SEED_CANDIDATES));
 
   const computeMatch = (skills: string[], reqs: string[]) => {
     if (!reqs.length || !skills.length) return 60;

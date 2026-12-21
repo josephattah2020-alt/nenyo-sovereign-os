@@ -1,3 +1,4 @@
+import { withDemoFallback } from '../../services/demoConfig';
 import React, { useEffect, useState } from 'react';
 import { BookOpen, CheckCircle2, Download, Plus, RefreshCw, ShieldCheck, Users, Vote } from 'lucide-react';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
@@ -92,17 +93,17 @@ export const CommunityCivicFintechHub: React.FC<CommunityCivicFintechHubProps> =
   territoryName,
 }) => {
   const [tab, setTab] = useState<'tontine' | 'budget' | 'ledger'>('tontine');
-  const [tontines, setTontines] = useState<TontineGroup[]>(() => readLocalCache<TontineGroup[]>(TONTINE_KEY) || SEED_TONTINES);
+  const [tontines, setTontines] = useState<TontineGroup[]>(() => withDemoFallback(readLocalCache<TontineGroup[]>(TONTINE_KEY), SEED_TONTINES));
   const [newTontineTitle, setNewTontineTitle] = useState('');
   const [newTontineAmount, setNewTontineAmount] = useState('10000');
 
-  const [proposals, setProposals] = useState<BudgetProposal[]>(() => readLocalCache<BudgetProposal[]>(BUDGET_KEY) || SEED_BUDGET);
+  const [proposals, setProposals] = useState<BudgetProposal[]>(() => withDemoFallback(readLocalCache<BudgetProposal[]>(BUDGET_KEY), SEED_BUDGET));
   const [votedIds, setVotedIds] = useState<string[]>(() => readLocalCache<string[]>(VOTES_KEY) || []);
   const [newPropTitle, setNewPropTitle] = useState('');
   const [newPropCost, setNewPropCost] = useState('500000');
 
   const [ledger, setLedger] = useState<LedgerPair[]>(() => readLocalCache<LedgerPair[]>(LEDGER_KEY) || []);
-  const [govItems, setGovItems] = useState<GovWorkflowItem[]>(() => readLocalCache<GovWorkflowItem[]>(GOV_KEY) || SEED_GOV);
+  const [govItems, setGovItems] = useState<GovWorkflowItem[]>(() => withDemoFallback(readLocalCache<GovWorkflowItem[]>(GOV_KEY), SEED_GOV));
   const [syncState, setSyncState] = useState<'idle' | 'syncing' | 'live' | 'local'>('idle');
 
   const hydrateAll = async () => {

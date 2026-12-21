@@ -1,3 +1,4 @@
+import { withDemoFallback } from '../../services/demoConfig';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Download, FileText, Package, RefreshCw, ShieldCheck, Truck, X } from 'lucide-react';
 import { readLocalCache, writeLocalCache } from '../../services/dataRepository';
@@ -113,10 +114,7 @@ interface B2BSellerRfqDashboardProps {
 }
 
 export const B2BSellerRfqDashboard: React.FC<B2BSellerRfqDashboardProps> = ({ open, onClose }) => {
-  const [items, setItems] = useState<VendorRfqItem[]>(() => {
-    const saved = readLocalCache<VendorRfqItem[]>(RFQ_CACHE_KEY);
-    return saved && saved.length > 0 ? saved : SEED_RFQS;
-  });
+  const [items, setItems] = useState<VendorRfqItem[]>(() => withDemoFallback(readLocalCache<VendorRfqItem[]>(RFQ_CACHE_KEY), SEED_RFQS));
   const [syncState, setSyncState] = useState<'idle' | 'syncing' | 'live' | 'local'>('idle');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftUnitPrice, setDraftUnitPrice] = useState<string>('');

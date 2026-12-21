@@ -1,3 +1,4 @@
+import { withDemoFallback } from '../../../services/demoConfig';
 import React, { useState } from 'react';
 import { CheckCircle2, MapPin, PackageCheck, Truck } from 'lucide-react';
 import { MarketPipelinePanel } from '../MarketPipelinePanel';
@@ -40,7 +41,7 @@ export const LogisticsWorkspace: React.FC<LogisticsWorkspaceProps> = ({ territor
   const [saveState, setSaveState] = useState<'server_live' | 'local_saved' | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
-  const [tracks, setTracks] = useState<ActiveShipment[]>(() => readLocalCache<ActiveShipment[]>(TRACK_KEY) || SEED_SHIPMENTS);
+  const [tracks, setTracks] = useState<ActiveShipment[]>(() => withDemoFallback(readLocalCache<ActiveShipment[]>(TRACK_KEY), SEED_SHIPMENTS));
 
   const parsedKg = Math.max(10, Number(weightKg) || 10);
   const estimatedXof = parsedKg * corridor.ratePerKg;

@@ -74,11 +74,11 @@ test('SQL consolidation archived loose root scripts and enforced RBAC/ABAC RLS p
   assert.equal(rlsSql.includes('with check (true)'), false);
 });
 
-test('package.json and README.md versions are synchronized (30.1.0)', () => {
+test('package.json and README.md versions are synchronized (30.2.0)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.equal(pkg.version, '30.1.0');
-  assert.ok(readme.includes('30.1.0'));
+  assert.equal(pkg.version, '30.2.0');
+  assert.ok(readme.includes('30.2.0'));
   assert.equal(readme.includes('V6.2'), false);
 });
 
@@ -393,7 +393,7 @@ test('V27.2 zero direct localStorage calls remain in src/components/ or src/apps
   scan(path.join(root, 'src', 'apps'));
 });
 
-test('V30.1.0 strictly separates Marchés (TwelveMarketplacesHub) from Projets (DevelopmentAndFundingHub)', () => {
+test('V30.2.0 strictly separates Marchés (TwelveMarketplacesHub) from Projets (DevelopmentAndFundingHub)', () => {
   const econ = fs.readFileSync(path.join(root, 'src/components/v6/EconomyAndProjectsView.tsx'), 'utf8');
   const projectsIdx = econ.indexOf("if (mode === 'projects')");
   const devHubIdx = econ.indexOf('<DevelopmentAndFundingHub');
@@ -406,7 +406,7 @@ test('V30.1.0 strictly separates Marchés (TwelveMarketplacesHub) from Projets (
   assert.ok(mktSrc.includes('Copier le lien direct'), 'Each standalone marketplace must expose a direct share link action');
 });
 
-test('V30.1.0 isolates EcosystemLivingHub into directory section and tab-separates Projets', () => {
+test('V30.2.0 isolates EcosystemLivingHub into directory section and tab-separates Projets', () => {
   const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
   assert.ok(app.includes("section === 'directory'"));
   assert.ok(app.includes("(section === 'home' || section === 'territories') && !standaloneMarket"));
@@ -417,7 +417,7 @@ test('V30.1.0 isolates EcosystemLivingHub into directory section and tab-separat
   assert.ok(v4.includes("('diaspora_map')"));
 });
 
-test('V30.1.0 B2B Alibaba engine migration and B2BProductDetailModal are complete and wired', () => {
+test('V30.2.0 B2B Alibaba engine migration and B2BProductDetailModal are complete and wired', () => {
   const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261224_01_b2b_alibaba_engine.sql'), 'utf8');
   for (const tbl of ['b2b_supplier_kyc', 'b2b_products', 'b2b_product_price_tiers', 'b2b_product_variants', 'b2b_rfq_quotes', 'b2b_orders', 'b2b_order_milestones']) {
     assert.ok(sql.includes(tbl), `Missing table ${tbl}`);
@@ -430,7 +430,7 @@ test('V30.1.0 B2B Alibaba engine migration and B2BProductDetailModal are complet
   assert.ok(hub.includes('<B2BProductDetailModal'), 'TwelveMarketplacesHub must mount B2BProductDetailModal');
 });
 
-test('V30.1.0 delivers Seller RFQ, Ledger/Tontine/Budget SQL & UI, Éwé/Kabyè i18n, and /media + /admin separation', () => {
+test('V30.2.0 delivers Seller RFQ, Ledger/Tontine/Budget SQL & UI, Éwé/Kabyè i18n, and /media + /admin separation', () => {
   const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261225_01_ledger_governance_tontine_budget.sql'), 'utf8');
   for (const tbl of ['financial_ledger_entries', 'governance_validation_log', 'digital_tontines', 'tontine_members', 'tontine_rounds', 'participatory_budget_proposals', 'participatory_budget_votes']) {
     assert.ok(sql.includes(tbl), `Missing table ${tbl}`);
@@ -445,7 +445,7 @@ test('V30.1.0 delivers Seller RFQ, Ledger/Tontine/Budget SQL & UI, Éwé/Kabyè 
   assert.ok(app.includes("section === 'media'") && app.includes("section === 'admin'"), '/media and /admin must be dedicated sections');
 });
 
-test('V30.1.0 adds bidirectional Supabase sync, ledger/votes/rounds persistence, CSV/JSON export, 5 official languages, and lazy splitting', () => {
+test('V30.2.0 adds bidirectional Supabase sync, ledger/votes/rounds persistence, CSV/JSON export, 5 official languages, and lazy splitting', () => {
   const rfq = fs.readFileSync(path.join(root, 'src/apps/markets/B2BSellerRfqDashboard.tsx'), 'utf8');
   assert.ok(rfq.includes('fetchFromSupabaseTable') && rfq.includes('enqueueOfflineMutation') && rfq.includes('exportRowsToCsv'));
   const hub = fs.readFileSync(path.join(root, 'src/components/v6/CommunityCivicFintechHub.tsx'), 'utf8');
@@ -459,7 +459,7 @@ test('V30.1.0 adds bidirectional Supabase sync, ledger/votes/rounds persistence,
   }
 });
 
-test('V30.1.0 completes true lazy chunk splitting, online auto-flush queue, and MarketPipelinePanel across core verticals', () => {
+test('V30.2.0 completes true lazy chunk splitting, online auto-flush queue, and MarketPipelinePanel across core verticals', () => {
   const gov = fs.readFileSync(path.join(root, 'src/components/v6/GovernanceObservatoryView.tsx'), 'utf8');
   assert.ok(gov.includes('lazy(') && !gov.includes("import { RoleDashboardsAndAdminHub }"), 'GovernanceObservatoryView must lazy-load RoleDashboardsAndAdminHub');
   const cms = fs.readFileSync(path.join(root, 'src/components/v6/TerritorialShowcaseCMS.tsx'), 'utf8');
@@ -474,7 +474,7 @@ test('V30.1.0 completes true lazy chunk splitting, online auto-flush queue, and 
   }
 });
 
-test('V30.1.0 deploys MarketPipelinePanel across ALL 12 vertical workspaces and configures feature chunk splitting', () => {
+test('V30.2.0 deploys MarketPipelinePanel across ALL 12 vertical workspaces and configures feature chunk splitting', () => {
   const allWorkspaces = [
     'agri/AgriWorkspace.tsx',
     'careers/CareersWorkspace.tsx',
@@ -498,7 +498,7 @@ test('V30.1.0 deploys MarketPipelinePanel across ALL 12 vertical workspaces and 
   assert.ok(vite.includes('chunk-markets') && vite.includes('chunk-territories'), 'vite.config.ts must split feature chunks');
 });
 
-test('V30.1.0 delivers ContinentalEcosystemHeader, DataOriginBadge, 8-stage ProjectLifecycleTracker, NenyoStudioConsole, and ATS/Logistics deep engines', () => {
+test('V30.2.0 delivers ContinentalEcosystemHeader, DataOriginBadge, 8-stage ProjectLifecycleTracker, NenyoStudioConsole, and ATS/Logistics deep engines', () => {
   for (const rel of [
     'src/components/v6/DataOriginBadge.tsx',
     'src/components/v6/ProjectLifecycleTracker.tsx',
@@ -516,7 +516,7 @@ test('V30.1.0 delivers ContinentalEcosystemHeader, DataOriginBadge, 8-stage Proj
   assert.ok(app.includes('<ContinentalEcosystemHeader') && app.includes('<ProjectLifecycleTracker') && app.includes('<NenyoStudioConsole'), 'App.tsx must mount V30 components');
 });
 
-test('V30.1.0 deepens RealEstate, Events, Learning, Rent, and Tourism into specialized operational engines with DataOriginBadge', () => {
+test('V30.2.0 deepens RealEstate, Events, Learning, Rent, and Tourism into specialized operational engines with DataOriginBadge', () => {
   const re = fs.readFileSync(path.join(root, 'src/apps/markets/realestate/RealEstateWorkspace.tsx'), 'utf8');
   assert.ok(re.includes('DEAL_STAGES') && re.includes('titreFoncier') && re.includes('<DataOriginBadge'));
   const ev = fs.readFileSync(path.join(root, 'src/apps/markets/events/EventsWorkspace.tsx'), 'utf8');
@@ -527,4 +527,16 @@ test('V30.1.0 deepens RealEstate, Events, Learning, Rent, and Tourism into speci
   assert.ok(rn.includes('NYO-LOC-') && rn.includes('advanceContract') && rn.includes('<DataOriginBadge'));
   const tr = fs.readFileSync(path.join(root, 'src/apps/markets/tourism/TourismWorkspace.tsx'), 'utf8');
   assert.ok(tr.includes('NYO-TOUR-') && tr.includes('<DataOriginBadge'));
+});
+
+test('V30.2.0 Lot 1 delivers non-destructive canonical SQL views, nenyo_studio_configs & indicator dictionary, Supabase-wired Studio workflow, and VITE_ENABLE_DEMO_SEEDS gating', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261226_01_lot1_canonical_studio_and_views.sql'), 'utf8');
+  for (const name of ['nenyo_studio_configs', 'nenyo_indicator_dictionary', 'v_canonical_civic_reports', 'v_canonical_logistics_shipments', 'v_canonical_territorial_workspaces']) {
+    assert.ok(sql.includes(name), `Missing ${name} in Lot 1 migration`);
+  }
+  const demo = fs.readFileSync(path.join(root, 'src/services/demoConfig.ts'), 'utf8');
+  assert.ok(demo.includes('VITE_ENABLE_DEMO_SEEDS') && demo.includes('withDemoFallback'));
+  const studio = fs.readFileSync(path.join(root, 'src/components/v6/NenyoStudioConsole.tsx'), 'utf8');
+  assert.ok(studio.includes('nenyo_studio_configs') && studio.includes('fetchFromSupabaseTable') && studio.includes('persistToSupabaseTable'));
+  assert.equal(studio.includes('localStorage'), false);
 });

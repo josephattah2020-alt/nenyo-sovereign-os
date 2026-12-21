@@ -1,3 +1,4 @@
+import { withDemoFallback } from '../../../services/demoConfig';
 import React, { useState } from 'react';
 import { Building2, Calendar, CheckCircle2, FileCheck2, ShieldCheck } from 'lucide-react';
 import { MarketPipelinePanel } from '../MarketPipelinePanel';
@@ -63,7 +64,7 @@ export const RealEstateWorkspace: React.FC<RealEstateWorkspaceProps> = ({ territ
   const [saveState, setSaveState] = useState<'server_live' | 'local_saved' | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
-  const [dossiers, setDossiers] = useState<VisitDossier[]>(() => readLocalCache<VisitDossier[]>(DOSSIER_KEY) || SEED_DOSSIERS);
+  const [dossiers, setDossiers] = useState<VisitDossier[]>(() => withDemoFallback(readLocalCache<VisitDossier[]>(DOSSIER_KEY), SEED_DOSSIERS));
 
   const handleSchedule = async (e: React.FormEvent) => {
     e.preventDefault();
