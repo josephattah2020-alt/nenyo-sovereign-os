@@ -59,6 +59,7 @@ import { SocialShareFeedbackBar } from './components/v6/SocialShareFeedbackBar';
 import { EcosystemLivingHub } from './components/v6/EcosystemLivingHub';
 import { ContinentalEcosystemHeader } from './components/v6/ContinentalEcosystemHeader';
 import { PwaInstallPrompt } from './components/v6/PwaInstallPrompt';
+import { LegalFaqModal, LegalModalTab } from './components/v6/LegalFaqModal';
 import { ProjectLifecycleTracker } from './components/v6/ProjectLifecycleTracker';
 
 const NenyoIntelligenceHub = lazy(() =>
@@ -129,6 +130,7 @@ export function App() {
   }, []);
 
   const [launcherOpen, setLauncherOpen] = useState(false);
+  const [legalTab, setLegalTab] = useState<LegalModalTab | null>(null);
   const [standaloneMarket, setStandaloneMarket] = useState<string | null>(() => {
     try {
       const res = resolveTenantFromLocation(window.location.hostname, window.location.pathname);
@@ -189,6 +191,23 @@ export function App() {
     () => units.find((u) => u.id === activeUnitId) || units[0],
     [units, activeUnitId]
   );
+
+  useEffect(() => {
+    const titleMap: Record<AppSection, string> = {
+      home: 'NENYO — Infrastructure Numérique Territoriale Panafricaine & 12 Marketplaces B2B/B2C',
+      territories: `${activeUnit?.name || 'Portails Territoriaux'} — NENYO`,
+      economy: standaloneMarket
+        ? `Marketplace ${standaloneMarket.toUpperCase()} B2B/B2C — NENYO`
+        : '12 Marketplaces B2B/B2C & Sourcing RFQ — NENYO',
+      projects: 'Projets & Impact Local — NENYO',
+      governance: 'Observatoire & Gouvernance Territoriale — NENYO',
+      directory: 'Annuaire, Diaspora & Acteurs Locaux — NENYO',
+      media: 'NENYO Media & Studio — Actualités Territoriales',
+      account: 'Espace Membre, Famille & Compte — NENYO',
+      admin: 'NENYO Control — Administration Souveraine',
+    };
+    document.title = titleMap[section] || titleMap.home;
+  }, [section, activeUnit?.name, standaloneMarket]);
 
   const activeCountry = useMemo(
     () => countries.find((c) => c.iso2 === activeUnit.countryIso2) || countries[0],
@@ -865,31 +884,58 @@ export function App() {
         <SocialShareFeedbackBar activeTerritoryName={activeUnit?.name || 'NENYO'} activeTerritoryId={activeUnit?.id || 'africa'} />
       )}
 
-      {/* PIED DE PAGE INSTITUTIONNEL */}
-      <footer className="v6-footer">
-        <div className="v6-container v6-footer-inner">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <NenyoBrand compact inverted />
-            <p className="v6-muted" style={{ fontSize: '0.82rem', maxWidth: 460 }}>
-              Infrastructure numérique territoriale panafricaine. Propriété officielle de <strong>HorizonXpert</strong>.
-            </p>
+      {/* PIED DE PAGE INSTITUTIONNEL MULTI-COLONNES */}
+      <footer className="v6-footer" role="contentinfo">
+        <div className="v6-container">
+          <div className="ns-footer-grid">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <NenyoBrand compact inverted />
+              <p style={{ margin: 0, fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.55, maxWidth: 340 }}>
+                Infrastructure numérique territoriale panafricaine reliant le village au continent : portails locaux, 12 marketplaces B2B/B2C avec RFQ, projets financés et observatoire. Propriété officielle de <strong style={{ color: '#e2e8f0' }}>HorizonXpert</strong>.
+              </p>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.7rem', padding: '3px 8px', borderRadius: 99, border: '1px solid #334155', color: '#cbd5e1' }}>FR · EN · PT · ES · AR</span>
+                <span style={{ fontSize: '0.7rem', padding: '3px 8px', borderRadius: 99, border: '1px solid #334155', color: '#86efac' }}>PWA Hors-ligne</span>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="ns-footer-col-title">Écosystème</h4>
+              <div className="ns-footer-links">
+                <button type="button" className="v6-link-btn" onClick={() => handleNavigate('territories')}>Portails territoriaux</button>
+                <button type="button" className="v6-link-btn" onClick={() => handleNavigate('economy')}>12 Marketplaces B2B/B2C</button>
+                <button type="button" className="v6-link-btn" onClick={() => handleNavigate('projects')}>Projets &amp; Impact</button>
+                <button type="button" className="v6-link-btn" onClick={() => handleNavigate('account', 'family')}>NENYO Family</button>
+                <button type="button" className="v6-link-btn" onClick={() => handleNavigate('governance')}>Observatoire &amp; Données</button>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="ns-footer-col-title">Ressources &amp; Aide</h4>
+              <div className="ns-footer-links">
+                <button type="button" className="v6-link-btn" onClick={() => setLegalTab('faq')}>FAQ &amp; Centre d’aide</button>
+                <button type="button" className="v6-link-btn" onClick={() => handleNavigate('directory')}>Annuaire &amp; Diaspora</button>
+                <button type="button" className="v6-link-btn" onClick={() => handleNavigate('media')}>Médias &amp; Actualités</button>
+                <button type="button" className="v6-link-btn" onClick={() => handleNavigate('account')}>Espace Vendeur / Pro</button>
+                <a className="v6-link-btn" href="/sitemap.xml" style={{ textDecoration: 'none' }}>Plan du site (SEO)</a>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="ns-footer-col-title">Politiques &amp; Légal</h4>
+              <div className="ns-footer-links">
+                <button type="button" className="v6-link-btn" onClick={() => setLegalTab('privacy')}>Confidentialité &amp; Données</button>
+                <button type="button" className="v6-link-btn" onClick={() => setLegalTab('terms')}>Conditions d’utilisation (CGU)</button>
+                <button type="button" className="v6-link-btn" onClick={() => setLegalTab('cookies')}>Cookies &amp; Stockage PWA</button>
+                <button type="button" className="v6-link-btn" onClick={() => setLegalTab('kyc')}>Charte KYC &amp; Modération</button>
+                <button type="button" className="v6-link-btn" onClick={() => setLegalTab('legal')}>Mentions légales</button>
+              </div>
+            </div>
           </div>
-          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: '0.82rem' }}>
-            <button type="button" className="v6-link-btn" onClick={() => handleNavigate('territories')}>
-              Portails territoriaux
-            </button>
-            <button type="button" className="v6-link-btn" onClick={() => handleNavigate('account', 'family')}>
-              NENYO Family
-            </button>
-            <button type="button" className="v6-link-btn" onClick={() => handleNavigate('economy')}>
-              12 Marchés
-            </button>
-            <button type="button" className="v6-link-btn" onClick={() => handleNavigate('governance')}>
-              Observatoire
-            </button>
-          </div>
-          <div className="v6-muted" style={{ fontSize: '0.78rem' }}>
-            © {new Date().getFullYear()} NENYO · Propriété d’HorizonXpert · Tous droits réservés
+
+          <div className="ns-footer-bottom">
+            <span>© {new Date().getFullYear()} NENYO · Propriété d’HorizonXpert · Tous droits réservés</span>
+            <span>Version v35.4.1 · Indexation publique SEO &amp; OpenGraph</span>
           </div>
         </div>
       </footer>
@@ -918,6 +964,7 @@ export function App() {
       )}
 
       <PwaInstallPrompt />
+      <LegalFaqModal openTab={legalTab} onSelectTab={setLegalTab} onClose={() => setLegalTab(null)} />
       <EcosystemAppLauncher
         open={launcherOpen}
         onClose={() => setLauncherOpen(false)}

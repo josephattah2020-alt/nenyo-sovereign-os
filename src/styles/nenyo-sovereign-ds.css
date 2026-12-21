@@ -478,3 +478,296 @@ body {
   background: #0f172a !important;
   border-top: 1px solid #1e293b !important;
 }
+
+
+/* ==========================================================================
+   V35.4.0 — RAILS HORIZONTAUX FLUIDES (SCROLL-SNAP), GRILLES AÉRÉES,
+             PIED DE PAGE INSTITUTIONNEL & PERFORMANCE CSS
+   ========================================================================== */
+
+/* Rail de chips sur une seule ligne scrollable */
+.ns-hchip-rail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.ns-hchip-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Rail horizontal des 6 grands domaines (mobile swipe, desktop grille) */
+.ns-hrail-pillars {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 2px 2px 6px;
+}
+
+.ns-hrail-pillars::-webkit-scrollbar {
+  display: none;
+}
+
+.ns-hrail-pillar-card {
+  flex: 0 0 172px;
+  scroll-snap-align: start;
+  text-align: left;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.ns-hrail-pillar-card:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
+}
+
+@media (min-width: 768px) {
+  .ns-hrail-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+    padding: 0;
+  }
+  .ns-hrail-pillar-card {
+    flex: initial;
+  }
+}
+
+@media (min-width: 1120px) {
+  .ns-hrail-pillars {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Portails territoriaux (Préfecture, Communes, Villes, Cantons, Villages) :
+   Rail horizontal swipeable sur mobile (carte suivante qui dépasse),
+   grille compacte 3-4 colonnes sur desktop */
+.v13-portal-grid {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  scroll-snap-type: x mandatory !important;
+  scrollbar-width: none !important;
+  padding: 2px 2px 8px !important;
+}
+
+.v13-portal-grid::-webkit-scrollbar {
+  display: none !important;
+}
+
+.v13-portal-grid > * {
+  flex: 0 0 232px !important;
+  scroll-snap-align: start !important;
+  min-width: 0 !important;
+}
+
+@media (min-width: 768px) {
+  .v13-portal-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    overflow-x: visible !important;
+    padding: 0 !important;
+  }
+  .v13-portal-grid > * {
+    flex: initial !important;
+  }
+}
+
+@media (min-width: 1120px) {
+  .v13-portal-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Barre des 8 piliers : rail horizontal fluide */
+.v15-pillars-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  scroll-snap-type: x mandatory !important;
+  scrollbar-width: none !important;
+  padding: 4px 2px 8px !important;
+}
+
+.v15-pillars-bar::-webkit-scrollbar {
+  display: none !important;
+}
+
+.v15-pillars-bar > .v15-pillar-tile {
+  flex: 0 0 184px !important;
+  scroll-snap-align: start !important;
+}
+
+@media (min-width: 1024px) {
+  .v15-pillars-bar {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    overflow-x: visible !important;
+  }
+  .v15-pillars-bar > .v15-pillar-tile {
+    flex: initial !important;
+  }
+}
+
+/* 4 pôles transversaux : grille compacte 2x2 sur mobile, 4 colonnes sur desktop */
+.v13-modules-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.v13-module-card {
+  padding: 12px !important;
+  border-radius: 14px !important;
+  gap: 8px !important;
+  align-items: flex-start !important;
+  flex-direction: column !important;
+  text-align: left !important;
+  min-width: 0 !important;
+}
+
+.v13-module-card strong {
+  font-size: 0.86rem !important;
+  line-height: 1.25 !important;
+}
+
+.v13-module-card span {
+  font-size: 0.72rem !important;
+  line-height: 1.35 !important;
+}
+
+.v13-module-arrow {
+  display: none !important;
+}
+
+@media (min-width: 900px) {
+  .v13-modules-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .v13-module-card {
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 14px !important;
+  }
+  .v13-module-arrow {
+    display: inline-flex !important;
+    margin-left: auto !important;
+  }
+}
+
+/* Suppression de l'espace blanc entre le bandeau de partage et le footer */
+.v251-share-band {
+  margin-bottom: 0 !important;
+}
+
+main.v6-main {
+  padding-bottom: 24px !important;
+}
+
+/* Pied de page institutionnel structuré multi-colonnes */
+.v6-footer {
+  background: #0f172a !important;
+  border-top: 1px solid #1e293b !important;
+  color: #cbd5e1 !important;
+  margin-top: 0 !important;
+  padding: 36px 0 156px !important;
+}
+
+@media (min-width: 900px) {
+  .v6-footer {
+    padding: 44px 0 36px !important;
+  }
+}
+
+.ns-footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+@media (min-width: 640px) {
+  .ns-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ns-footer-grid {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 32px;
+  }
+}
+
+.ns-footer-col-title {
+  margin: 0 0 12px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.ns-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.ns-footer-links .v6-link-btn {
+  color: #e2e8f0 !important;
+  font-size: 0.84rem !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  transition: color 0.14s ease;
+}
+
+.ns-footer-links .v6-link-btn:hover {
+  color: #a5b4fc !important;
+}
+
+.ns-footer-bottom {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid #1e293b;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+/* Optimisation de rendu légère */
+.v15-pillars-panel,
+.v251-share-band,
+.v6-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}

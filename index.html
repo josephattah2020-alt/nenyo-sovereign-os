@@ -3,18 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-    <meta name="theme-color" content="#5B2D8E" />
-    <title>NENYO — Connecter les territoires. Transformer les vies.</title>
-    <meta name="description" content="NENYO relie les territoires africains du village au continent : portails locaux, marchés Products &amp; Agri avec assistant vendeur IA, projets et gouvernance. Propriété d'HorizonXpert." />
-    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>NENYO — Infrastructure Numérique Territoriale Panafricaine &amp; 12 Marketplaces B2B/B2C</title>
+    <meta name="description" content="NENYO relie l'Afrique du village au continent : portails territoriaux (Togo, Danyi, Lomé, Afrique), 12 marketplaces B2B/B2C avec RFQ et fournisseurs vérifiés, projets locaux financés, budget participatif, tontines digitales et observatoire. Propriété d'HorizonXpert." />
+    <meta name="keywords" content="NENYO, HorizonXpert, infrastructure numérique africaine, portail territorial Togo, Danyi, Lomé, DAGL, marketplace B2B Afrique, commerce de gros Afrique, RFQ, fournisseurs vérifiés, agriculture Togo, café Robusta Danyi, gari, coopératives agricoles, crowdfunding local, budget participatif, tontine digitale, diaspora africaine, NENYO Family, généalogie africaine, gouvernance territoriale, smart city Afrique" />
+    <meta name="author" content="HorizonXpert" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://nenyo-sovereign-os.phattah6.workers.dev/" />
+
+    <!-- Multilingue (hreflang) -->
+    <link rel="alternate" hreflang="fr" href="https://nenyo-sovereign-os.phattah6.workers.dev/" />
+    <link rel="alternate" hreflang="en" href="https://nenyo-sovereign-os.phattah6.workers.dev/?lang=en" />
+    <link rel="alternate" hreflang="pt" href="https://nenyo-sovereign-os.phattah6.workers.dev/?lang=pt" />
+    <link rel="alternate" hreflang="es" href="https://nenyo-sovereign-os.phattah6.workers.dev/?lang=es" />
+    <link rel="alternate" hreflang="ar" href="https://nenyo-sovereign-os.phattah6.workers.dev/?lang=ar" />
+    <link rel="alternate" hreflang="x-default" href="https://nenyo-sovereign-os.phattah6.workers.dev/" />
 
     <!-- Open Graph (WhatsApp, Facebook, LinkedIn, Telegram) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="pt_PT" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="ar_AR" />
     <meta property="og:site_name" content="NENYO — HorizonXpert" />
     <meta property="og:title" content="NENYO — Connecter les territoires. Transformer les vies." />
-    <meta property="og:description" content="Découvrez les portails territoriaux du village au continent, les marchés NENYO Products &amp; Agri avec IA vendeur, et donnez votre avis pour améliorer la plateforme." />
+    <meta property="og:description" content="Portails territoriaux du village au continent, 12 marketplaces B2B/B2C avec RFQ et fournisseurs vérifiés, projets locaux financés et observatoire panafricain." />
     <meta property="og:url" content="https://nenyo-sovereign-os.phattah6.workers.dev/" />
     <meta property="og:image" content="https://nenyo-sovereign-os.phattah6.workers.dev/images/og-nenyo.jpg" />
     <meta property="og:image:secure_url" content="https://nenyo-sovereign-os.phattah6.workers.dev/images/og-nenyo.jpg" />
@@ -25,28 +39,93 @@
 
     <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="NENYO — Connecter les territoires. Transformer les vies." />
-    <meta name="twitter:description" content="Portails territoriaux du village au continent, marchés Products &amp; Agri avec IA vendeur et suivi des projets locaux." />
+    <meta name="twitter:title" content="NENYO — Infrastructure Numérique Territoriale Panafricaine" />
+    <meta name="twitter:description" content="Portails territoriaux du village au continent, 12 marketplaces B2B/B2C avec RFQ, projets locaux et observatoire de gouvernance." />
     <meta name="twitter:image" content="https://nenyo-sovereign-os.phattah6.workers.dev/images/og-nenyo.jpg" />
     <meta name="twitter:image:alt" content="NENYO — Infrastructure numérique territoriale panafricaine" />
 
-    <!-- Données structurées JSON-LD -->
+    <!-- Données structurées JSON-LD (@graph complet SEO & Rich Snippets) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "NENYO",
-        "url": "https://nenyo-sovereign-os.phattah6.workers.dev/",
-        "description": "Infrastructure numérique territoriale panafricaine connectant les villages, communes, préfectures et marchés Products & Agri.",
-        "inLanguage": "fr",
-        "publisher": {
-          "@type": "Organization",
-          "name": "HorizonXpert",
-          "url": "https://nenyo-sovereign-os.phattah6.workers.dev/"
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://nenyo-sovereign-os.phattah6.workers.dev/#website",
+            "name": "NENYO",
+            "alternateName": "NENYO Sovereign OS",
+            "url": "https://nenyo-sovereign-os.phattah6.workers.dev/",
+            "description": "Infrastructure numérique territoriale panafricaine connectant les villages, communes, préfectures et 12 marketplaces B2B/B2C.",
+            "inLanguage": ["fr", "en", "pt", "es", "ar"],
+            "publisher": { "@id": "https://nenyo-sovereign-os.phattah6.workers.dev/#organization" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://nenyo-sovereign-os.phattah6.workers.dev/?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://nenyo-sovereign-os.phattah6.workers.dev/#organization",
+            "name": "HorizonXpert",
+            "url": "https://nenyo-sovereign-os.phattah6.workers.dev/",
+            "logo": "https://nenyo-sovereign-os.phattah6.workers.dev/icons/icon-512.png"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "NENYO",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web, Android, iOS (PWA)",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "XOF"
+            },
+            "url": "https://nenyo-sovereign-os.phattah6.workers.dev/",
+            "description": "Application web progressive (PWA) souveraine reliant les portails territoriaux africains, les 12 marketplaces B2B/B2C avec RFQ, les projets locaux et l'observatoire."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Qu'est-ce que NENYO ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "NENYO est une infrastructure numérique territoriale panafricaine développée par HorizonXpert. Elle connecte 8 niveaux territoriaux (du continent au village) et intègre 12 marketplaces B2B/B2C avec négociation RFQ, des projets locaux financés et un observatoire."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Comment acheter en gros ou demander un devis (RFQ) sur NENYO ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ouvrez l'une des 12 marketplaces (Agri, Produits, Équipements, Services, Immobilier, Logistique…), choisissez un produit vérifié avec son MOQ et cliquez sur Demander un devis (RFQ) pour négocier directement avec la coopérative ou le fournisseur."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Comment installer l'application mobile NENYO (PWA) ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sur Android (Chrome) ou ordinateur, cliquez sur le bouton Installer de la bannière NENYO. Sur iPhone (Safari), touchez Partager puis Sur l'écran d'accueil pour un accès rapide et hors-ligne."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Les données personnelles sont-elles protégées sur NENYO ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Oui. NENYO applique un cloisonnement strict par ligne (Row Level Security sur Supabase), une authentification sécurisée et des contrôles de délégation par territoire. Aucune donnée personnelle privée n'est vendue à des tiers."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
 
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -57,6 +136,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body>
+    <noscript>
+      <h1>NENYO — Infrastructure Numérique Territoriale Panafricaine</h1>
+      <p>Connecter les territoires africains du village au continent : portails locaux (Togo, Danyi, Lomé, DAGL), 12 marketplaces B2B/B2C avec RFQ et fournisseurs vérifiés, projets locaux financés et observatoire. Propriété officielle d'HorizonXpert.</p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

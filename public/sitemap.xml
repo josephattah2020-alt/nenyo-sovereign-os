@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- Portail principal -->
+  <url>
+    <loc>https://nenyo-sovereign-os.phattah6.workers.dev/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nenyo-sovereign-os.phattah6.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nenyo-sovereign-os.phattah6.workers.dev/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://nenyo-sovereign-os.phattah6.workers.dev/?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nenyo-sovereign-os.phattah6.workers.dev/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nenyo-sovereign-os.phattah6.workers.dev/?lang=ar" />
+  </url>
+
+  <!-- Portails Territoriaux (Échelle Continent → Village) -->
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/africa</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/dagl</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/danyi</loc><lastmod>2026-12-21</lastmod><changefreq>daily</changefreq><priority>0.95</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/danyi/danyi-1</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/danyi/danyi-2</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/danyi/danyi-1/atigba</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/danyi/danyi-1/yikpa</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/danyi/danyi-1/kakpa</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/danyi/danyi-2/elavagnon</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/danyi/danyi-2/ahlon</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/site/tg/danyi/danyi-2/kpeto-evita</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+
+  <!-- Les 12 Marketplaces Spécialisées B2B/B2C -->
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/agri</loc><lastmod>2026-12-21</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/equipment</loc><lastmod>2026-12-21</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/products</loc><lastmod>2026-12-21</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/services</loc><lastmod>2026-12-21</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/real_estate</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/rent</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/careers</loc><lastmod>2026-12-21</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/tourism</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/learning</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/opportunities</loc><lastmod>2026-12-21</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/logistics</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nenyo-sovereign-os.phattah6.workers.dev/markets/events</loc><lastmod>2026-12-21</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+</urlset>

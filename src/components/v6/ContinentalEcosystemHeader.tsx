@@ -25,64 +25,56 @@ export const ContinentalEcosystemHeader: React.FC<ContinentalEcosystemHeaderProp
   onOpenLauncher,
 }) => {
   return (
-    <section className="ns-ecosystem-hero" style={{ marginBottom: 14, padding: 16, borderRadius: 16, background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', color: '#fff', border: '1px solid #334155' }}>
+    <section className="ns-ecosystem-hero">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
         <div>
           <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', color: '#38bdf8', textTransform: 'uppercase' }}>
             INFRASTRUCTURE NUMÉRIQUE PANAFRICAINE · NENYO V35
           </div>
-          <h2 style={{ margin: '4px 0 2px', fontSize: '1.15rem', color: '#fff' }}>
+          <h2 style={{ margin: '4px 0 2px', fontSize: '1.12rem', color: '#fff', lineHeight: 1.25 }}>
             Découvrir · Connecter · Commercer · Financer · Piloter
           </h2>
           <div style={{ fontSize: '0.78rem', color: '#cbd5e1' }}>
-            6 grands domaines intégrés reliant le village au continent.
+            6 grands domaines intégrés — glissez horizontalement pour explorer.
           </div>
         </div>
         <button
           type="button"
           onClick={onOpenLauncher}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 99, border: '1px solid #475569', background: '#1e293b', color: '#fff', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 99, border: '1px solid #475569', background: 'rgba(255,255,255,0.08)', color: '#fff', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}
         >
           <Layers size={14} /> Lanceur d’apps
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
+      {/* Rail horizontal fluide (scroll-snap) sur mobile, grille 3x2 / 6 col sur desktop */}
+      <div className="ns-hrail-pillars" role="list" aria-label="6 domaines de l'écosystème NENYO">
         {PILLARS.map((p) => (
           <button
             key={p.id}
             type="button"
+            role="listitem"
+            className="ns-hrail-pillar-card"
             onClick={() => onNavigate(p.section)}
-            style={{
-              textAlign: 'left',
-              padding: '10px 11px',
-              borderRadius: 11,
-              border: '1px solid rgba(255,255,255,0.14)',
-              background: 'rgba(255,255,255,0.06)',
-              color: '#fff',
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 3,
-            }}
           >
-            <span style={{ color: '#fff', background: p.color, width: 26, height: 26, borderRadius: 7, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ color: '#fff', background: p.color, width: 28, height: 28, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               {p.icon}
             </span>
-            <strong style={{ fontSize: '0.8rem', marginTop: 2 }}>{p.title}</strong>
-            <span style={{ fontSize: '0.68rem', color: '#cbd5e1' }}>{p.subtitle}</span>
+            <strong style={{ fontSize: '0.82rem', marginTop: 4, color: '#fff' }}>{p.title}</strong>
+            <span style={{ fontSize: '0.7rem', color: '#cbd5e1' }}>{p.subtitle}</span>
           </button>
         ))}
       </div>
 
-      <div style={{ marginTop: 10, paddingTop: 9, borderTop: '1px solid rgba(255,255,255,0.12)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-        <span style={{ fontSize: '0.67rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase', marginRight: 2 }}>Espaces :</span>
+      {/* Ligne unique scrollable horizontalement pour les espaces par profil */}
+      <div className="ns-hchip-rail" style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+        <span style={{ fontSize: '0.67rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase', flexShrink: 0, marginRight: 2 }}>Espaces :</span>
         {WORKSPACE_ROLES.map((role) => (
           <button
             key={role}
             type="button"
             onClick={() => onNavigate(role === 'Administrateur' ? 'admin' : role === 'Diaspora' || role === 'ONG' ? 'projects' : role === 'Institution' ? 'governance' : role === 'Vendeur' || role === 'Acheteur' || role === 'Producteur' ? 'economy' : 'account')}
-            style={{ fontSize: '0.68rem', padding: '2px 8px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.18)', background: 'transparent', color: '#e2e8f0', cursor: 'pointer' }}
+            style={{ fontSize: '0.7rem', padding: '4px 10px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.04)', color: '#e2e8f0', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}
           >
             {role}
           </button>
