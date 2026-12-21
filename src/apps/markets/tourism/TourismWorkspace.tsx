@@ -1,3 +1,4 @@
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, Send } from 'lucide-react';
 import { loadCollection, saveRecord } from '../../../services/dataRepository';
@@ -144,6 +145,8 @@ export const TourismWorkspace: React.FC<TourismWorkspaceProps> = ({ territoryNam
           </p>
         )}
       </form>
+    
+      <MarketPipelinePanel marketId="tourism" tableName="tourism_bookings" localCacheKey="nenyo_v23_tourism_bookings" title="Réservations touristiques" accentColor="#15803D" />
     </section>
   );
 };

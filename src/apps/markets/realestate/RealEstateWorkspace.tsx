@@ -1,3 +1,4 @@
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, Send } from 'lucide-react';
 import { loadCollection, saveRecord } from '../../../services/dataRepository';
@@ -144,6 +145,8 @@ export const RealEstateWorkspace: React.FC<RealEstateWorkspaceProps> = ({ territ
           </p>
         )}
       </form>
+    
+      <MarketPipelinePanel marketId="realestate" tableName="realestate_inquiries" localCacheKey="nenyo_v23_realestate_inquiries" title="Demandes & visites immobilières" accentColor="#1D4ED8" />
     </section>
   );
 };

@@ -1,3 +1,4 @@
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import { SellerAiAssistant } from '../SellerAiAssistant';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, Send } from 'lucide-react';
@@ -146,6 +147,8 @@ export const ProductsWorkspace: React.FC<ProductsWorkspaceProps> = ({ territoryN
         )}
       </form>
       <SellerAiAssistant territoryName={territoryName} tableName="product_orders" localKey="nenyo_v24_products" onNotify={onNotify} />
+    
+      <MarketPipelinePanel marketId="products" tableName="product_orders" localCacheKey="nenyo_v23_product_orders" title="Commandes produits suivies" accentColor="#EA580C" />
     </section>
   );
 };

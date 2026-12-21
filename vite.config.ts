@@ -8,10 +8,19 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-icons': ['lucide-react'],
-          'vendor-gis': ['leaflet'],
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('leaflet')) return 'vendor-gis';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('/react/') || id.includes('/react-dom/')) return 'vendor-react';
+          }
+          if (id.includes('/src/apps/markets/') || id.includes('TwelveMarketplacesHub')) {
+            return 'chunk-markets';
+          }
+          if (id.includes('TerritorialShowcaseCMS') || id.includes('TerritoryExplorerView')) {
+            return 'chunk-territories';
+          }
+          return undefined;
         },
       },
     },

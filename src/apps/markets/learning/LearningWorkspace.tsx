@@ -1,3 +1,4 @@
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, Send } from 'lucide-react';
 import { loadCollection, saveRecord } from '../../../services/dataRepository';
@@ -144,6 +145,8 @@ export const LearningWorkspace: React.FC<LearningWorkspaceProps> = ({ territoryN
           </p>
         )}
       </form>
+    
+      <MarketPipelinePanel marketId="learning" tableName="learning_enrollments" localCacheKey="nenyo_v23_learning_enrollments" title="Inscriptions & parcours de formation" accentColor="#4338CA" />
     </section>
   );
 };

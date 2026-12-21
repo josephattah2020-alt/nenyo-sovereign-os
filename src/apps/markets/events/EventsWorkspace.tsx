@@ -1,3 +1,4 @@
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, Send } from 'lucide-react';
 import { loadCollection, saveRecord } from '../../../services/dataRepository';
@@ -144,6 +145,8 @@ export const EventsWorkspace: React.FC<EventsWorkspaceProps> = ({ territoryName,
           </p>
         )}
       </form>
+    
+      <MarketPipelinePanel marketId="events" tableName="event_registrations" localCacheKey="nenyo_v23_event_registrations" title="Inscriptions & billetterie" accentColor="#B45309" />
     </section>
   );
 };

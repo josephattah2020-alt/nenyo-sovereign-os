@@ -1,3 +1,4 @@
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, Send } from 'lucide-react';
 import { loadCollection, saveRecord } from '../../../services/dataRepository';
@@ -144,6 +145,8 @@ export const OpportunitiesWorkspace: React.FC<OpportunitiesWorkspaceProps> = ({ 
           </p>
         )}
       </form>
+    
+      <MarketPipelinePanel marketId="opportunities" tableName="opportunity_applications" localCacheKey="nenyo_v23_opportunity_applications" title="Dossiers d’opportunités" accentColor="#7C3AED" />
     </section>
   );
 };

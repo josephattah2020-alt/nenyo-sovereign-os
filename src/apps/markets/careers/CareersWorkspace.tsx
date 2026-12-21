@@ -1,3 +1,4 @@
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, Send } from 'lucide-react';
 import { loadCollection, saveRecord } from '../../../services/dataRepository';
@@ -144,6 +145,8 @@ export const CareersWorkspace: React.FC<CareersWorkspaceProps> = ({ territoryNam
           </p>
         )}
       </form>
+    
+      <MarketPipelinePanel marketId="careers" tableName="career_applications" localCacheKey="nenyo_v23_career_applications" title="Candidatures & dossiers RH" accentColor="#0369A1" />
     </section>
   );
 };

@@ -1,3 +1,4 @@
+import { MarketPipelinePanel } from '../MarketPipelinePanel';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Database, Send } from 'lucide-react';
 import { loadCollection, saveRecord } from '../../../services/dataRepository';
@@ -144,6 +145,8 @@ export const LogisticsWorkspace: React.FC<LogisticsWorkspaceProps> = ({ territor
           </p>
         )}
       </form>
+    
+      <MarketPipelinePanel marketId="logistics" tableName="logistics_shipments" localCacheKey="nenyo_v23_logistics_shipments" title="Expéditions & colis suivis" accentColor="#0F766E" />
     </section>
   );
 };

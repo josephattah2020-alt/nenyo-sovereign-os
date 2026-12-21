@@ -6,6 +6,7 @@ import { fetchFromSupabaseTable } from '../../services/supabaseClient';
 
 interface MarketPipelinePanelProps {
   marketId: string;
+  tableName?: string;
   localCacheKey: string;
   title: string;
   accentColor?: string;
@@ -14,6 +15,7 @@ interface MarketPipelinePanelProps {
 
 export const MarketPipelinePanel: React.FC<MarketPipelinePanelProps> = ({
   marketId,
+  tableName = 'marketplace_requests',
   localCacheKey,
   title,
   accentColor = '#0f766e',
@@ -27,10 +29,11 @@ export const MarketPipelinePanel: React.FC<MarketPipelinePanelProps> = ({
 
   const hydrate = async () => {
     setSyncState('syncing');
-    const remote = await fetchFromSupabaseTable<Record<string, unknown>>(
-      'marketplace_requests',
-      `?market_id=eq.${encodeURIComponent(marketId)}&order=created_at.desc&limit=30`
-    );
+    const query =
+      tableName === 'marketplace_requests'
+        ? `?market_id=eq.${encodeURIComponent(marketId)}&order=created_at.desc&limit=30`
+        : '?order=created_at.desc&limit=30';
+    const remote = await fetchFromSupabaseTable<Record<string, unknown>>(tableName, query);
     if (remote && remote.length > 0) {
       setRows(remote);
       writeLocalCache(localCacheKey, remote);
@@ -44,7 +47,7 @@ export const MarketPipelinePanel: React.FC<MarketPipelinePanelProps> = ({
 
   useEffect(() => {
     void hydrate();
-  }, [marketId, refreshTrigger]);
+  }, [marketId, tableName, refreshTrigger]);
 
   return (
     <div style={{ marginTop: 12, padding: 12, borderRadius: 12, border: `1px solid ${accentColor}33`, background: '#f8fafc' }}>
