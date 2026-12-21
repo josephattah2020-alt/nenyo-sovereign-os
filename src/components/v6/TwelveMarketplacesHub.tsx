@@ -778,6 +778,41 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
 
   const [activeMarketId, setActiveMarketId] = useState<MarketplaceId | null>(initialMarketId);
   const [hubSearch, setHubSearch] = useState('');
+  const [aliMode, setAliMode] = useState<'produits' | 'fabricants' | 'b2b' | 'mondial'>('produits');
+  const [aliFilter, setAliFilter] = useState<'all' | 'agro' | 'equip' | 'b2b' | 'verifie'>('all');
+  const [cartOpen, setCartOpen] = useState(false);
+  const [cartItems, setCartItems] = useState<{ id: string; title: string; priceLabel: string; supplier: string; qty: number }[]>(
+    () => readLocalCache<{ id: string; title: string; priceLabel: string; supplier: string; qty: number }[]>('nenyo_v28_cart') || []
+  );
+  const addToCart = (it: { id: string; title: string; priceLabel: string; supplier: string }) => {
+    setCartItems((prev) => {
+      const existing = prev.find((c) => c.id === it.id);
+      const next = existing
+        ? prev.map((c) => (c.id === it.id ? { ...c, qty: c.qty + 1 } : c))
+        : [...prev, { ...it, qty: 1 }];
+      writeLocalCache('nenyo_v28_cart', next);
+      return next;
+    });
+  };
+  const updateCartQty = (id: string, delta: number) => {
+    setCartItems((prev) => {
+      const next = prev
+        .map((c) => (c.id === id ? { ...c, qty: c.qty + delta } : c))
+        .filter((c) => c.qty > 0);
+      writeLocalCache('nenyo_v28_cart', next);
+      return next;
+    });
+  };
+  const cartTotalCount = cartItems.reduce((acc, c) => acc + c.qty, 0);
+  const pickSmartProductImage = (title: string, category: string, fallback?: string) => {
+    const t = `${title} ${category}`.toLowerCase();
+    if (/café|cafe|cacao|gari|manioc|miel|agro|riz|maïs|mais|soja|haricot|karité/.test(t)) return '/images/promo-agri.jpg';
+    if (/solaire|machine|équip|equip|pompe|moteur|moulin|tracteur|générateur|panneau/.test(t)) return '/images/promo-equipment.jpg';
+    if (/hôtel|hotel|circuit|touris|guide|héberg/.test(t)) return '/images/promo-tourism.jpg';
+    if (/chantier|ciment|bâtiment|batiment|immobilier|terrain|construction/.test(t)) return '/images/chantier-danyi-wetrope.jpg';
+    if (fallback && !fallback.includes('danyi-village') && !fallback.includes('wome')) return fallback;
+    return '/images/danyi-marche.jpg';
+  };
   const [storefrontSupplier, setStorefrontSupplier] = useState<string | null>(null);
 
   React.useEffect(() => {
@@ -1076,112 +1111,199 @@ export const TwelveMarketplacesHub: React.FC<TwelveMarketplacesHubProps> = ({
           `${it.title} ${it.supplier} ${it.category} ${it.territory}`.toLowerCase().includes(q)
         )
       : items
-    ).slice(0, 6);
+    ).filter((it) => {
+      const blob = `${it.title} ${it.category} ${it.moq}`.toLowerCase();
+      if (aliFilter === 'agro') return /café|cafe|cacao|gari|manioc|miel|agro/.test(blob);
+      if (aliFilter === 'equip') return /solaire|machine|équip|equip|pompe|moulin|panneau/.test(blob);
+      if (aliFilter === 'b2b') return /moq|tonne|sac|lot|gros/.test(blob);
+      if (aliFilter === 'verifie') return Boolean(it.verified);
+      return true;
+    });
 
     return (
       <div className="v14-mkt-hub">
-        <div className="v18-mkt-hero">
-          <img src="/images/danyi-marche.jpg" alt="Marchés & commerce africain" className="v18-mkt-hero-bg" />
-          <div className="v18-mkt-hero-scrim" />
-          <div className="v18-mkt-hero-inner">
-            <span className="v18-mkt-kicker">
-              <Store size={13} /> NENYO MARKET · 12 PLATEFORMES B2B & SECTORIELLES
-            </span>
-            <h1>Sourcez, achetez et exportez directement depuis les territoires africains</h1>
-            <p>
-              Coopératives vérifiées, industriels, prestataires, immobilier, appels d’offres et export ZLECAf avec paliers MOQ et négociation RFQ.
-            </p>
-            <div className="v18-mkt-searchbar">
-              <Search size={17} />
-              <input
-                type="search"
-                value={hubSearch}
-                onChange={(e) => setHubSearch(e.target.value)}
-                placeholder="Rechercher un produit, lot, service, territoire (ex : café, solaire, Danyi)…"
-              />
+        {/* BARRE SUPÉRIEURE STYLE ALIBABA (PRODUITS VISIBLES DÈS LE 1ER ÉCRAN) */}
+        <div className="v28-ali-shell">
+          <div className="v28-ali-tabs" role="tablist">
+            {[
+              { id: 'produits', label: 'Produits' },
+              { id: 'fabricants', label: 'Fabricants' },
+              { id: 'b2b', label: 'B2B / B2G' },
+              { id: 'mondial', label: 'Mondial' },
+            ].map((t) => (
               <button
+                key={t.id}
                 type="button"
+                role="tab"
+                aria-selected={aliMode === t.id}
+                className={`v28-ali-tab ${aliMode === t.id ? 'active' : ''}`}
                 onClick={() => {
-                  const first = featuredOffers[0];
-                  if (first) selectMarket(first.marketId);
+                  setAliMode(t.id as typeof aliMode);
+                  if (t.id === 'b2b') setAliFilter('b2b');
+                  else if (t.id === 'produits') setAliFilter('all');
                 }}
               >
-                Rechercher
+                {t.label}
               </button>
-            </div>
-            <div className="v18-mkt-stats">
-              <div><strong>12</strong><span>Verticales</span></div>
-              <div><strong>{items.length}</strong><span>Offres cataloguées</span></div>
-              <div><strong>{orders.length}</strong><span>RFQ / Demandes</span></div>
-              <div><strong>MOQ · RFQ</strong><span>B2B / B2G</span></div>
-            </div>
+            ))}
+          </div>
+
+          <div className="v28-ali-search">
+            <Search size={16} color="#ea580c" />
+            <input
+              type="search"
+              value={hubSearch}
+              onChange={(e) => setHubSearch(e.target.value)}
+              placeholder="Rechercher café, cacao, solaire, gari, Danyi…"
+            />
+            <button
+              type="button"
+              className="v28-ali-search-btn"
+              onClick={() => {
+                if (featuredOffers[0]) selectMarket(featuredOffers[0].marketId);
+              }}
+            >
+              Chercher
+            </button>
+          </div>
+
+          <div className="v28-ali-quick">
+            <button type="button" onClick={() => setAliFilter('all')}>
+              <strong>12</strong>
+              <span>Catégories</span>
+            </button>
+            <button type="button" onClick={() => setAliFilter('b2b')}>
+              <strong>RFQ</strong>
+              <span>Devis B2B/B2G</span>
+            </button>
+            <button type="button" onClick={() => setCartOpen(true)}>
+              <strong>Panier ({cartTotalCount})</strong>
+              <span>Commande</span>
+            </button>
+          </div>
+
+          <div className="v28-ali-pills">
+            {[
+              { id: 'all', label: `Tous (${items.length})` },
+              { id: 'verifie', label: 'Vérifiés' },
+              { id: 'agro', label: 'Agro & Terroir' },
+              { id: 'equip', label: 'Équipements' },
+              { id: 'b2b', label: 'Paliers MOQ' },
+            ].map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={`v28-ali-pill ${aliFilter === p.id ? 'active' : ''}`}
+                onClick={() => setAliFilter(p.id as typeof aliFilter)}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* PRODUITS & LOTS EN VEDETTE (VISUELS IMMÉDIATS STYLE ALIBABA) */}
-        <section className="v18-featured-section">
-          <div className="v18-section-head">
+        {/* GRILLE PRODUITS DENSE 2 COLONNES STYLE ALIBABA */}
+        <section className="v28-ali-grid-sec">
+          <div className="v18-section-head" style={{ marginBottom: 8 }}>
             <div>
-              <span className="v18-sec-kicker">SOURCING EN DIRECT</span>
-              <h2>{q ? `Résultats pour « ${hubSearch} » (${featuredOffers.length})` : 'Offres & opportunités en vedette'}</h2>
+              <span className="v18-sec-kicker">SOURCING EN DIRECT · {aliMode.toUpperCase()}</span>
+              <h2>{q ? `Résultats pour « ${hubSearch} » (${featuredOffers.length})` : `${featuredOffers.length} offres disponibles`}</h2>
             </div>
-            {q && (
-              <button type="button" className="v18-clear-btn" onClick={() => setHubSearch('')}>
-                Réinitialiser
+            {(q || aliFilter !== 'all') && (
+              <button type="button" className="v18-clear-btn" onClick={() => { setHubSearch(''); setAliFilter('all'); }}>
+                Tout voir
               </button>
             )}
           </div>
           {featuredOffers.length === 0 ? (
-            <div className="v18-empty-box">Aucune offre ne correspond à cette recherche. Essayez « café », « solaire » ou « Danyi ».</div>
+            <div className="v18-empty-box">Aucune offre ne correspond à ce filtre. Essayez « Tous » ou « café ».</div>
           ) : (
-            <div className="v18-offer-grid">
+            <div className="v28-ali-grid">
               {featuredOffers.map((it) => {
                 const parentMkt = MARKET_DEFINITIONS.find((md) => md.id === it.marketId);
+                const smartImg = pickSmartProductImage(it.title, it.category, it.imageUrl);
                 return (
-                  <article key={it.id} className="v18-offer-card" onClick={() => selectMarket(it.marketId)}>
-                    <div className="v18-offer-media">
-                      <img src={it.imageUrl || '/images/danyi-marche.jpg'} alt={it.title} />
-                      <span className="v18-offer-mkt-badge" style={{ background: parentMkt?.accent || '#5B2D8E' }}>
-                        {parentMkt?.brandName || it.marketId}
-                      </span>
+                  <article key={it.id} className="v28-ali-card" onClick={() => selectMarket(it.marketId)}>
+                    <div className="v28-ali-media">
+                      <img src={smartImg} alt={it.title} loading="lazy" />
+                      <span className="v28-ali-price-pill">{it.priceLabel}</span>
                       {it.verified && (
-                        <span className="v18-offer-verified">
-                          <CheckCircle2 size={11} /> Vérifié
+                        <span className="v28-ali-ver">
+                          <CheckCircle2 size={10} /> Vérifié
                         </span>
                       )}
                     </div>
-                    <div className="v18-offer-body">
-                      <div className="v18-offer-cat">{it.category}</div>
-                      <h3>{it.title}</h3>
-                      <div className="v18-offer-price">{it.priceLabel}</div>
-                      <div className="v18-offer-moq">{it.moq.toLowerCase().startsWith('moq') ? it.moq : `MOQ : ${it.moq}`}</div>
-                      <div className="v18-offer-meta">
-                        <MapPin size={12} /> {it.territory}
+                    <div className="v28-ali-body">
+                      <div className="v28-ali-cat" style={{ color: parentMkt?.accent || '#4c1d95' }}>
+                        {parentMkt?.brandName || it.category}
                       </div>
-                      <button
-                        type="button"
-                        className="v20-supplier-link"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setStorefrontSupplier(it.supplier);
-                        }}
-                      >
-                        <Store size={11} /> {it.supplier} — Voir la boutique →
-                      </button>
-                      <button
-                        type="button"
-                        className="v18-offer-cta"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          selectMarket(it.marketId);
-                        }}
-                      >
-                        Ouvrir & Demander un devis →
-                      </button>
+                      <h3>{it.title}</h3>
+                      <div className="v28-ali-moq">{it.moq.toLowerCase().startsWith('moq') ? it.moq : `MOQ : ${it.moq}`}</div>
+                      <div className="v28-ali-loc"><MapPin size={10} /> {it.territory}</div>
+                      <div className="v28-ali-actions">
+                        <button
+                          type="button"
+                          className="v28-btn-cart"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            addToCart({ id: it.id, title: it.title, priceLabel: it.priceLabel, supplier: it.supplier });
+                          }}
+                        >
+                          + Panier
+                        </button>
+                        <button
+                          type="button"
+                          className="v28-btn-rfq"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            selectMarket(it.marketId);
+                          }}
+                        >
+                          Devis →
+                        </button>
+                      </div>
                     </div>
                   </article>
                 );
               })}
+            </div>
+          )}
+
+          {cartOpen && (
+            <div className="v273-modal-backdrop" role="dialog" aria-modal="true" onClick={() => setCartOpen(false)}>
+              <div className="v273-modal" onClick={(e) => e.stopPropagation()} style={{ padding: 18 }}>
+                <div className="v273-modal-head">
+                  <h3>Panier &amp; Demande groupée ({cartTotalCount})</h3>
+                  <button type="button" className="v273-modal-close" onClick={() => setCartOpen(false)}>×</button>
+                </div>
+                {cartItems.length === 0 ? (
+                  <p style={{ fontSize: '0.85rem', color: '#6b6580' }}>Votre panier est vide. Appuyez sur « + Panier » sur n’importe quel produit.</p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {cartItems.map((ci) => (
+                      <div key={ci.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 10, background: '#f8f7fc', border: '1px solid #ede9fe' }}>
+                        <div style={{ flex: 1 }}>
+                          <strong style={{ fontSize: '0.82rem', display: 'block' }}>{ci.title}</strong>
+                          <span style={{ fontSize: '0.72rem', color: '#6b6580' }}>{ci.priceLabel} · {ci.supplier}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <button type="button" className="v273-action-btn" onClick={() => updateCartQty(ci.id, -1)}>−</button>
+                          <strong style={{ fontSize: '0.82rem' }}>{ci.qty}</strong>
+                          <button type="button" className="v273-action-btn" onClick={() => updateCartQty(ci.id, 1)}>+</button>
+                        </div>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="v273-action-btn primary"
+                      style={{ justifyContent: 'center', padding: '10px 14px', marginTop: 6 }}
+                      onClick={() => { setCartOpen(false); window.print(); }}
+                    >
+                      Générer bon de commande / Proforma PDF
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </section>
